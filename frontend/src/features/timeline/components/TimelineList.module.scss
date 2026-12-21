@@ -1,0 +1,58 @@
+@use "tokens";
+
+// md 이상에서는 간트가 같은 내용을 보여 주므로 목록은 숨긴다
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include tokens.respond-up(md) {
+    display: none;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--layout-category-marker) minmax(0, 1fr) auto;
+  gap: var(--space-2-5);
+  align-items: baseline;
+  padding: var(--space-2-5) 0;
+  border-bottom: var(--border-width) solid var(--color-section-fold-line);
+}
+
+.marker {
+  width: var(--layout-category-marker);
+  height: var(--layout-category-marker);
+  background: var(--color-section-date);
+  border-radius: var(--radius-full);
+
+  .row[data-category="project"] & {
+    background: var(--color-timeline-project);
+  }
+
+  .row[data-category="career"] & {
+    background: var(--color-timeline-career);
+  }
+
+  .row[data-category="activity"] & {
+    background: var(--color-timeline-activity);
+  }
+
+  .row[data-category="education"] & {
+    background: var(--color-timeline-education);
+  }
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-record);
+  color: var(--color-section-ink);
+}
+
+.date {
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-section-date);
+  text-align: right;
+}

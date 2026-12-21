@@ -1,0 +1,75 @@
+@use "tokens";
+
+.viewport {
+  position: relative;
+}
+
+// 이전/다음 버튼이 있으므로 스크롤바는 숨긴다. 링크는 키보드로 계속 닿는다
+.strip {
+  display: flex;
+  gap: var(--space-3-5);
+  margin: 0;
+  padding: 0 0 var(--space-1-5);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  @include tokens.respond-up(sm) {
+    gap: var(--space-6-5);
+  }
+}
+
+.item {
+  flex: 0 0 var(--layout-post-card);
+  scroll-snap-align: start;
+
+  @include tokens.respond-up(sm) {
+    flex-basis: var(--layout-post-card-mid);
+  }
+
+  @include tokens.respond-up(lg) {
+    flex-basis: var(--layout-post-card-wide);
+  }
+}
+
+// 카드 줄 양끝에 겹쳐 놓는 세로 띠 버튼. 끝에 닿으면 숨는다
+.control {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: max(var(--layout-touch-target), var(--layout-post-control-share));
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-3xl);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: opacity var(--duration-fast);
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+
+.previous {
+  left: calc(-1 * var(--space-2));
+  background: linear-gradient(to right, var(--color-paper), transparent);
+}
+
+.next {
+  right: calc(-1 * var(--space-2));
+  background: linear-gradient(to left, var(--color-paper), transparent);
+}

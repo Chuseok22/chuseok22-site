@@ -1,0 +1,12 @@
+// 푸터와 겹치는 구간에 올라가는 장식이라 클릭을 가로채지 않는다
+.canvas {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  display: block;
+  width: 100%;
+  height: var(--layout-shore-height);
+  pointer-events: none;
+}
