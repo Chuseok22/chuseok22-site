@@ -1,0 +1,18 @@
+// 모바일 우선(min-width). 미디어쿼리는 CSS 변수를 쓸 수 없어 SCSS 맵으로 둔다
+$breakpoints: (
+  "sm": 40rem,
+  "md": 48rem,
+  "lg": 64rem,
+  "xl": 80rem,
+  "2xl": 96rem,
+);
+
+@mixin respond-up($name) {
+  @if not map-has-key($breakpoints, $name) {
+    @error "알 수 없는 브레이크포인트: #{$name}";
+  }
+
+  @media (min-width: map-get($breakpoints, $name)) {
+    @content;
+  }
+}

@@ -1,0 +1,34 @@
+@use "tokens";
+
+$token-maps: (
+  tokens.$spacing,
+  tokens.$typography,
+  tokens.$radius,
+  tokens.$border,
+  tokens.$shadow,
+  tokens.$z-index,
+  tokens.$motion,
+  tokens.$color
+);
+
+:root {
+  @each $map in $token-maps {
+    @each $name, $value in $map {
+      --#{$name}: #{$value};
+    }
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
