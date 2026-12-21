@@ -1,0 +1,17 @@
+@use "tokens";
+@use "mixins";
+
+.section {
+  padding: var(--space-section) 0;
+}
+
+.wrap {
+  @include mixins.page-container;
+}
+
+.title {
+  @include mixins.section-title;
+
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-width-strong) solid var(--color-ink);
+}

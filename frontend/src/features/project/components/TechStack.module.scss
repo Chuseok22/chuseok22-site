@@ -1,0 +1,77 @@
+@use "tokens";
+@use "mixins";
+
+.stack {
+  border-block: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(md) {
+    border-bottom: 0;
+  }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2-5);
+  align-items: center;
+  padding: var(--space-2-5) 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+
+  @include mixins.summary-reset;
+}
+
+.preview {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marker {
+  line-height: var(--line-height-normal);
+  font-size: var(--font-size-md);
+
+  @include mixins.disclosure-marker(".stack");
+}
+
+.group + .group {
+  margin-top: var(--space-3);
+}
+
+.groupLabel {
+  margin: 0 0 var(--space-1-25);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  margin: var(--space-0-75) 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-chip-height);
+  padding: var(--space-1) var(--space-2-25);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-chip);
+  color: var(--color-text-secondary);
+  background: var(--color-paper);
+  border: var(--border-width) solid var(--color-control-line);
+  border-radius: var(--radius-chip);
+}
