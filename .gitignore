@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+.env.*
+application-*.yml
+.report/
+docs/projectops/
+docs/superpowers/
+.superpowers/
+.playwright-mcp/
+
+# ====================================================================
+# projectops: Auto-added entries
+# ====================================================================
+/.claude/settings.local.json

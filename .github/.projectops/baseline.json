@@ -1,0 +1,73 @@
+{
+  "templateVersion": "4.158.1",
+  "installedAt": "2026-12-21 08:35:14",
+  "files": {
+    "PROJECT-COMMON-CLOSE-ISSUES-ON-RELEASE.yaml": {
+      "installed": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3",
+      "rendered": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3"
+    },
+    "PROJECT-COMMON-QA-ISSUE-CREATION-BOT.yaml": {
+      "installed": "sha256:600ec6bc777c50d2b7c8d725ee9fc4557b79abbca0fb9374312aab2ea8d99afd",
+      "rendered": "sha256:600ec6bc777c50d2b7c8d725ee9fc4557b79abbca0fb9374312aab2ea8d99afd"
+    },
+    "PROJECT-COMMON-README-VERSION-UPDATE.yaml": {
+      "installed": "sha256:3b3689d4a0269aec3765ee9e45e2fffcd183e24ccde8cff118895920a2c8069e",
+      "rendered": "sha256:3b3689d4a0269aec3765ee9e45e2fffcd183e24ccde8cff118895920a2c8069e"
+    },
+    "PROJECT-COMMON-RELEASE-CHANGELOG.yaml": {
+      "installed": "sha256:e766661e34b9541ccb408a9ceaf4fd525565a9dc1e4a5bf4c5ff1a7ad97f9aac",
+      "rendered": "sha256:e766661e34b9541ccb408a9ceaf4fd525565a9dc1e4a5bf4c5ff1a7ad97f9aac"
+    },
+    "PROJECT-COMMON-SUH-ISSUE-HELPER.yaml": {
+      "installed": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f",
+      "rendered": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f"
+    },
+    "PROJECT-COMMON-SYNC-ISSUE-LABELS.yaml": {
+      "installed": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c",
+      "rendered": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c"
+    },
+    "PROJECT-COMMON-VERSION-CONTROL.yaml": {
+      "installed": "sha256:c269d0c25337753fba31ef0cba3db0fc87c05ab7b73d25c35b9352cbc775d616",
+      "rendered": "sha256:c269d0c25337753fba31ef0cba3db0fc87c05ab7b73d25c35b9352cbc775d616"
+    },
+    "PROJECT-SPRING-NONSTOP-NGINX-CICD.yaml": {
+      "installed": "sha256:787e34d604457d2c976837e4df9232e2597325a96935c2d183b383443e89d313",
+      "rendered": "sha256:787e34d604457d2c976837e4df9232e2597325a96935c2d183b383443e89d313"
+    },
+    "PROJECT-SPRING-NONSTOP-TRAEFIK-CICD.yaml": {
+      "installed": "sha256:378e1ee1d45d1e5b50f630f21566e26fe4c34ce52af3039e199a58297bacd536",
+      "rendered": "sha256:378e1ee1d45d1e5b50f630f21566e26fe4c34ce52af3039e199a58297bacd536"
+    },
+    "PROJECT-SPRING-PR-PREVIEW.yaml": {
+      "installed": "sha256:c3830352c92684d2b06653d4b7fdbe93acd584ba8d497a83f7cd2660436e18a5",
+      "rendered": "sha256:c3830352c92684d2b06653d4b7fdbe93acd584ba8d497a83f7cd2660436e18a5"
+    },
+    "PROJECT-SPRING-SIMPLE-CICD.yaml": {
+      "installed": "sha256:381612918fcdb3261f8f96697412f8fb24dda55e9bdc8cf70d7110ceb87f65dd",
+      "rendered": "sha256:381612918fcdb3261f8f96697412f8fb24dda55e9bdc8cf70d7110ceb87f65dd"
+    },
+    "PROJECT-REACT-CI.yaml": {
+      "installed": "sha256:e5129b0d7492a78acd560422ddff174c1691e02299442ce66e4def5dace07136",
+      "rendered": "sha256:e5129b0d7492a78acd560422ddff174c1691e02299442ce66e4def5dace07136"
+    },
+    "PROJECT-REACT-CICD.yaml": {
+      "installed": "sha256:9376d03880291eef3541d878998d575ce1f1986bc7dd319605053fc706e2a6ff",
+      "rendered": "sha256:9376d03880291eef3541d878998d575ce1f1986bc7dd319605053fc706e2a6ff"
+    },
+    "PROJECT-COMMON-AI-PR-SUMMARY.yaml": {
+      "installed": "sha256:9271c1e43f51186723e606cff098281139c24eb1772c43bf789303ab4d0f2b97",
+      "rendered": "sha256:9271c1e43f51186723e606cff098281139c24eb1772c43bf789303ab4d0f2b97"
+    }
+  },
+  "templates": {
+    ".github/ISSUE_TEMPLATE/bug_report.md": "0cbb388714abcaee",
+    ".github/ISSUE_TEMPLATE/config.yml": "1f103c6a9dd07cd1",
+    ".github/ISSUE_TEMPLATE/design_request.md": "bd69b52c47657059",
+    ".github/ISSUE_TEMPLATE/feature_request.md": "d53926720463595b",
+    ".github/ISSUE_TEMPLATE/qa_request.md": "a92d25c316f68529",
+    ".github/DISCUSSION_TEMPLATE/announcements.yaml": "62fd546b7d650383",
+    ".github/DISCUSSION_TEMPLATE/documents.yaml": "17371ad27a5ae04a",
+    ".github/PULL_REQUEST_TEMPLATE.md": "7d6be9f998989e68",
+    ".github/config/issue-labels.yml": "d8591784c991c4f0"
+  }
+}
