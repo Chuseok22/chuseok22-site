@@ -1,0 +1,74 @@
+@use "tokens";
+@use "mixins";
+
+.fold {
+  border-top: var(--border-width) solid var(--color-section-fold-line);
+
+  &:last-child {
+    border-bottom: var(--border-width) solid var(--color-section-fold-line);
+  }
+}
+
+// 모바일은 제목과 요약을 한 열에 쌓고 마커를 오른쪽에 둔다
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1-5) var(--space-3);
+  padding: var(--space-4) 0;
+  cursor: pointer;
+
+  @include mixins.summary-reset;
+
+  @include tokens.respond-up(lg) {
+    grid-template-columns: var(--layout-fold-label) minmax(0, 1fr) auto;
+    gap: var(--space-2-5) var(--space-5-5);
+  }
+}
+
+.label {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--font-size-record);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-fold-title);
+  letter-spacing: var(--letter-spacing-fold);
+
+  @include tokens.respond-up(lg) {
+    font-size: var(--font-size-xl);
+  }
+}
+
+.preview {
+  grid-column: 1;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  color: var(--color-section-text-summary);
+
+  @include tokens.respond-up(lg) {
+    grid-column: 2;
+    font-size: var(--font-size-body-sm);
+  }
+}
+
+.marker {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: var(--layout-fold-marker);
+  text-align: center;
+
+  @include tokens.respond-up(lg) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  @include mixins.disclosure-marker(".fold");
+}
+
+.copy {
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-lead);
+  color: var(--color-section-text-body);
+}

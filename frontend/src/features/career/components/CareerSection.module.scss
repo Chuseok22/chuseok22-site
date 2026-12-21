@@ -1,0 +1,21 @@
+@use "tokens";
+@use "mixins";
+
+.section {
+  color: var(--color-section-ink);
+  background: var(--color-section-bg);
+}
+
+.wrap {
+  padding: var(--space-12) 0 var(--space-14);
+  border-top: var(--border-width) solid var(--color-section-rule);
+
+  @include mixins.page-container;
+}
+
+.title {
+  @include mixins.section-title;
+
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-width-strong) solid var(--color-section-line);
+}

@@ -1,0 +1,131 @@
+@use "tokens";
+
+.group + .group {
+  margin-block: var(--space-8);
+}
+
+.groupTitle {
+  margin: 0;
+  padding-bottom: var(--space-2-5);
+  font-size: var(--font-size-group);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-group);
+  border-bottom: var(--border-width-strong) solid var(--color-ink);
+}
+
+// 모바일: 제목 + 로고 / 기간 / 설명 순으로 쌓는다. sm부터 기간·로고·본문 3열
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--layout-history-logo-compact);
+  grid-template-areas:
+    "title logo"
+    "period ."
+    "description description";
+  gap: var(--space-0-75) var(--space-3);
+  padding: var(--space-4-75) 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(sm) {
+    grid-template-columns: var(--layout-history-period) var(--layout-history-logo) minmax(0, 1fr);
+    grid-template-areas:
+      "period logo title"
+      ". . description";
+    gap: 0 var(--space-4);
+  }
+}
+
+.rowTitle {
+  grid-area: title;
+  margin: 0;
+  font-size: var(--font-size-record);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-record);
+  letter-spacing: var(--letter-spacing-record);
+
+  @include tokens.respond-up(xl) {
+    font-size: var(--font-size-title-sm);
+  }
+}
+
+.period {
+  grid-area: period;
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+
+  @include tokens.respond-up(sm) {
+    padding-top: var(--space-1);
+  }
+}
+
+// 기관 로고 자리. 이미지가 생기면 이 칸에 넣는다
+.logo {
+  grid-area: logo;
+  box-sizing: border-box;
+  width: var(--layout-logo-width-compact);
+  height: var(--layout-logo-height-compact);
+  padding: var(--space-0-5);
+
+  @include tokens.respond-up(sm) {
+    width: var(--layout-logo-width);
+    height: var(--layout-logo-height);
+  }
+}
+
+.description {
+  grid-area: description;
+  margin: var(--space-1) 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-desc);
+  color: var(--color-text-secondary);
+}
+
+.qualification {
+  display: grid;
+  gap: var(--space-0-75);
+  padding: var(--space-3-5) 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(sm) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
+  }
+}
+
+.qualificationName {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-record);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-record);
+  letter-spacing: var(--letter-spacing-record);
+}
+
+.qualificationDescription {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-desc);
+  color: var(--color-text-muted);
+}
+
+.qualificationMeta {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+
+  @include tokens.respond-up(sm) {
+    justify-content: normal;
+  }
+}
+
+.date {
+  letter-spacing: var(--letter-spacing-title);
+}
