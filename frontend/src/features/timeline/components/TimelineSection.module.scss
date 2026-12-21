@@ -1,0 +1,21 @@
+@use "tokens";
+@use "mixins";
+
+// 아래쪽 여백은 해안선 높이만큼 푸터와 겹치는 구간을 포함한다
+.section {
+  position: relative;
+  padding: var(--space-10) 0 calc(var(--layout-shore-height) + var(--space-11-5));
+  color: var(--color-section-ink);
+  background: var(--color-section-bg);
+
+  @include tokens.respond-up(md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: var(--layout-timeline-min-height);
+  }
+}
+
+.wrap {
+  @include mixins.page-container;
+}

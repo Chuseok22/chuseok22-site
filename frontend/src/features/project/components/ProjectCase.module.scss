@@ -1,0 +1,110 @@
+@use "tokens";
+
+.case {
+  padding: var(--space-case-padding) 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--color-accent);
+}
+
+// 모바일에서는 두 열 래퍼를 풀어 한 열로 쌓고, md부터 2열로 나눈다
+.columns {
+  display: grid;
+  gap: var(--space-4-5);
+  margin-top: var(--space-2);
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: minmax(0, var(--layout-case-text-share)) minmax(0, var(--layout-case-media-share));
+    gap: 0 var(--space-case-gap);
+  }
+}
+
+.textColumn,
+.mediaColumn {
+  display: contents;
+
+  @include tokens.respond-up(md) {
+    display: grid;
+    gap: var(--space-7);
+    align-content: start;
+  }
+}
+
+.title {
+  margin: 0 0 var(--space-3-5);
+  font-size: var(--font-size-case-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-case-title);
+  letter-spacing: var(--letter-spacing-display);
+  white-space: pre-line;
+}
+
+.lead {
+  margin: var(--space-lead-gap) 0 0;
+  font-size: var(--font-size-case-lead);
+  line-height: var(--line-height-lead);
+  letter-spacing: var(--letter-spacing-compact);
+  color: var(--color-text-secondary);
+
+  // 제목 바로 아래 첫 문단은 간격을 더하지 않는다
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-0-5) var(--space-3);
+  margin: var(--space-3-5) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+
+  @include tokens.respond-up(md) {
+    gap: var(--space-0-75) var(--space-3-75);
+    margin-top: var(--space-5);
+  }
+}
+
+// dt 폭을 모든 행이 공유하도록 행 묶음을 풀어 한 그리드로 둔다
+.fact {
+  display: contents;
+}
+
+.factLabel {
+  color: var(--color-text-muted);
+}
+
+.factValue {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.details {
+  border-bottom: var(--border-width) solid var(--color-border-muted);
+}
+
+.groupTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-accent);
+}
+
+.details section + section {
+  margin-top: var(--space-4);
+}

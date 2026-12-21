@@ -1,0 +1,64 @@
+@use "tokens";
+
+// 페이지 가로 폭 컨테이너. 좁은 화면 폭 비율만 호출처가 고른다(헤더·푸터는 더 넓게 쓴다)
+@mixin page-container($narrow-width: var(--layout-inline-narrow)) {
+  width: $narrow-width;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+
+  @include tokens.respond-up(sm) {
+    width: var(--layout-inline);
+  }
+}
+
+// 브라우저 기본 details 마커를 지운다. 대신 disclosure-marker로 + / − 를 그린다
+@mixin summary-reset {
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+// 열림 상태를 + / − 로 보여 준다. $details-selector는 [open]이 붙는 details의 클래스다
+@mixin disclosure-marker($details-selector) {
+  &::before {
+    content: "+";
+  }
+
+  @at-root #{$details-selector}[open] #{&}::before {
+    content: "−";
+  }
+}
+
+// 화면에서는 숨기고 보조 기술에는 읽히게 한다
+@mixin visually-hidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  margin: calc(-1 * var(--border-width));
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+// 섹션 제목의 글자 스타일. 밑줄·여백은 호출처가 더한다
+@mixin section-title {
+  margin: 0;
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+// 밝은 섹션의 위 구분선과 세로 여백
+@mixin section-band {
+  padding: var(--space-13-75) 0;
+  border-top: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(sm) {
+    padding: var(--space-15) 0;
+  }
+}

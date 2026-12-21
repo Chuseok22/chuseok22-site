@@ -1,0 +1,52 @@
+@use "tokens";
+
+.approach {
+  padding: var(--space-5) 0 var(--space-6-5);
+
+  @include tokens.respond-up(lg) {
+    padding: 0;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-approach-title-compact);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+
+  @include tokens.respond-up(lg) {
+    font-size: var(--font-size-approach-title);
+  }
+}
+
+.item {
+  margin-top: var(--space-5);
+}
+
+.itemTitle {
+  margin: 0;
+  font-size: var(--font-size-record);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-subheading);
+  letter-spacing: var(--letter-spacing-subheading);
+
+  @include tokens.respond-up(xl) {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.itemBody {
+  margin: var(--space-0-75) 0 0;
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-prose);
+  letter-spacing: var(--letter-spacing-prose);
+  color: var(--color-text-secondary);
+}
+
+.draft {
+  display: block;
+  margin-top: var(--space-5);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}

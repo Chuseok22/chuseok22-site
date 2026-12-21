@@ -1,0 +1,31 @@
+@use "tokens";
+@use "mixins";
+
+.section {
+  @include mixins.section-band;
+}
+
+// 제목은 왼쪽 26%, 본문은 오른쪽 68%. lg 미만에서는 한 열로 쌓는다
+.wrap {
+  display: grid;
+  gap: var(--space-7);
+
+  @include mixins.page-container;
+
+  @include tokens.respond-up(lg) {
+    grid-template-columns: var(--layout-split-title) minmax(0, 1fr);
+    column-gap: var(--layout-split-gap);
+  }
+}
+
+.title {
+  @include mixins.section-title;
+}
+
+.compactTitle {
+  font-size: var(--font-size-heading-compact);
+
+  @include tokens.respond-up(sm) {
+    font-size: var(--font-size-section-title);
+  }
+}

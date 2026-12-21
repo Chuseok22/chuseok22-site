@@ -36,8 +36,13 @@
 - Claude는 해당 작업이 필요해지는 시점에 무엇이 필요한지만 알린다.
 - projectops 설치와 재실행은 사용자가 한다.
 
-## Report
+## Report and issue completion
 
-- 작업을 마치면 `.report/`(추적하지 않음)에 보고서를 쓴다. 파일명은 `[YYYYMMDD]_[ISSUE#]_[간단한설명].md`이다.
-- 포함할 내용: 변경 목적, 변경 파일, 위험 요소, 검증 결과(명령과 PASS/FAIL), 남은 이슈.
-- 작성자와 작성일 필드는 넣지 않는다(파일명에 날짜가 있다). 민감 정보는 `{TOKEN}`, `{API_KEY}`, `{PASSWORD}`로 가린다.
+- 이슈 작업이 끝나면 아래 순서로 마무리한다.
+  1. `/pro-report`로 보고서를 만들어 이슈에 올린다.
+  2. `/pro-brain`으로 노트를 남긴다.
+  3. `/pro-github`의 `finish-issue`로 `status: done`으로 바꾸고 이슈를 닫는다.
+- 보고서까지 끝난 이슈만 닫는다. 작업이 남았으면 닫지 않고 `status: in progress`를 유지한다. 취소한 이슈는 `finish-issue --outcome cancelled`로 닫는다.
+- 이 흐름은 이슈 번호가 들어간 브랜치(`YYYYMMDD_#N_제목`), `status:` 라벨, `/pro-github`이 있어야 동작한다. projectops 설치로 충족된다.
+- 보고서에 포함할 내용: 변경 목적, 변경 파일, 위험 요소, 검증 결과(명령과 PASS/FAIL), 남은 이슈. 이슈에 올린 보고서가 기준이고 PR 본문은 이를 바탕으로 쓴다.
+- 작성자와 작성일 필드는 넣지 않는다. 민감 정보는 `{TOKEN}`, `{API_KEY}`, `{PASSWORD}`로 가린다.

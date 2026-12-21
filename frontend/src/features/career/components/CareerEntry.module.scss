@@ -1,0 +1,153 @@
+@use "tokens";
+
+.entry {
+  padding: var(--space-6-25) 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  align-items: flex-start;
+  justify-content: space-between;
+
+  @include tokens.respond-up(md) {
+    flex-direction: row;
+    gap: var(--space-5-5);
+    align-items: center;
+  }
+}
+
+.employer {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+
+  @include tokens.respond-up(md) {
+    gap: var(--space-5-5);
+  }
+}
+
+.logo {
+  flex: none;
+  width: var(--layout-employer-logo);
+  aspect-ratio: var(--layout-employer-logo-ratio);
+}
+
+.organization {
+  margin: var(--space-1) 0;
+  font-size: var(--font-size-company);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.role {
+  font-size: var(--font-size-sm);
+  color: var(--color-section-text-soft);
+}
+
+.tenure {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  color: var(--color-section-text-soft);
+
+  @include tokens.respond-up(md) {
+    text-align: right;
+  }
+}
+
+.employerName {
+  margin: 0;
+}
+
+.period {
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-title);
+  color: var(--color-section-text-dim);
+}
+
+.feature {
+  padding-top: var(--space-4-5);
+  margin: var(--space-5-5) 0;
+  border-top: var(--border-width) solid var(--color-section-divider);
+}
+
+.overview {
+  display: grid;
+  gap: var(--layout-feature-gap-compact);
+  padding: var(--space-3-5) 0 var(--space-3);
+  margin-inline: var(--layout-feature-inset-compact);
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--layout-feature-gap-mid);
+    margin-inline: var(--layout-feature-inset);
+  }
+
+  @include tokens.respond-up(lg) {
+    gap: var(--layout-feature-gap);
+  }
+}
+
+.overviewSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.featureTitle {
+  margin: 0;
+  font-size: var(--font-size-feature-title);
+  font-weight: var(--font-weight-feature);
+  line-height: var(--line-height-case-title);
+  letter-spacing: var(--letter-spacing-feature);
+  white-space: pre-line;
+}
+
+.featureBody {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-feature-body);
+  line-height: var(--line-height-lead);
+  letter-spacing: var(--letter-spacing-feature-body);
+  color: var(--color-section-text-body);
+}
+
+.card {
+  align-self: start;
+  padding: var(--space-6);
+  background: var(--color-section-card);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-subheading);
+  color: var(--color-section-card-title);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+// 값을 라벨 위에 보이되 마크업은 용어(dt) 다음 설명(dd) 순서를 지킨다
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.statValue {
+  margin: 0;
+  font-size: var(--font-size-stat);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-tight);
+}
+
+.statLabel {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  color: var(--color-section-card-label);
+}

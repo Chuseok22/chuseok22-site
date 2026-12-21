@@ -1,0 +1,38 @@
+@use "tokens";
+@use "mixins";
+
+.section {
+  @include mixins.section-band;
+}
+
+.wrap {
+  @include mixins.page-container;
+}
+
+.heading {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-4-5);
+
+  @include tokens.respond-up(sm) {
+    margin-bottom: var(--space-7-5);
+  }
+}
+
+.title {
+  @include mixins.section-title;
+}
+
+.allPosts {
+  padding-block: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

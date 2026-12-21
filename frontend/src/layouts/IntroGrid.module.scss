@@ -1,0 +1,12 @@
+@use "tokens";
+@use "mixins";
+
+.intro {
+  @include mixins.page-container;
+
+  @include tokens.respond-up(lg) {
+    display: grid;
+    grid-template-columns: var(--layout-intro-hero-share) var(--layout-intro-approach-share);
+    column-gap: var(--layout-intro-gap);
+  }
+}
