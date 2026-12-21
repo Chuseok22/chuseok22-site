@@ -1,0 +1,72 @@
+@use "tokens";
+@use "mixins";
+
+.row {
+  border-top: var(--border-width) solid var(--color-border-muted);
+
+  &:first-child {
+    border-top-color: var(--color-control-line);
+  }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: var(--layout-row-label-compact) minmax(0, 1fr) auto;
+  gap: var(--space-1-25);
+  align-items: center;
+  padding: var(--space-2-75) var(--space-0-25);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-emphasis);
+  line-height: var(--line-height-normal);
+  letter-spacing: var(--letter-spacing-row);
+  cursor: pointer;
+
+  @include mixins.summary-reset;
+
+  // 레퍼런스 측정: 한 열로 넓은 sm~md(760)는 16px, 두 열 케이스의 좁은 md~lg(820)는 15px
+  @include tokens.respond-up(sm) {
+    font-size: var(--font-size-md);
+  }
+
+  @include tokens.respond-up(md) {
+    font-size: var(--font-size-body-sm);
+  }
+
+  @include tokens.respond-up(lg) {
+    grid-template-columns: var(--layout-row-label) minmax(0, 1fr) auto;
+    gap: var(--space-2-5);
+    padding-inline: var(--space-1-25);
+    font-size: var(--font-size-md);
+  }
+}
+
+.preview {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include tokens.respond-up(lg) {
+    font-size: var(--font-size-body-sm);
+  }
+}
+
+// 열림 상태를 + / − 로 보여 준다. 마커의 줄 높이가 행 높이(48px)를 정한다
+.marker {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+
+  @include mixins.disclosure-marker(".row");
+}
+
+.row[open] {
+  padding-bottom: var(--space-3-5);
+}
+
+.copy {
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+}

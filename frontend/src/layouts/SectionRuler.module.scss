@@ -1,0 +1,56 @@
+@use "tokens";
+
+// 우측 가장자리의 섹션 눈금이다. 넓은 화면(lg 이상)에서만 보인다
+.ruler {
+  display: none;
+
+  @include tokens.respond-up(lg) {
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: var(--layout-ruler-inset);
+    z-index: var(--z-dropdown);
+    width: var(--layout-ruler-width);
+    height: var(--layout-ruler-height);
+    transform: translateY(-50%);
+  }
+}
+
+.ticks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.longTick {
+  position: relative;
+  display: block;
+  width: var(--space-5);
+  height: var(--border-width);
+  background: var(--color-control-line);
+  transition: width var(--duration-fast) var(--ease-standard);
+
+  // 눈금이 가늘어 누르기 어려우므로 눌리는 영역을 넓힌다
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+  }
+
+  &[aria-current="true"] {
+    width: var(--layout-ruler-width);
+    height: var(--space-0-75);
+    background: var(--color-accent);
+  }
+}
+
+.shortTick {
+  width: var(--space-2-5);
+  height: var(--border-width);
+  background: var(--color-border-muted);
+}

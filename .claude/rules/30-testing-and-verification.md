@@ -22,3 +22,7 @@
 
 - 검증 결과는 완료 보고서의 "검증 결과"에 명령과 함께 적는다(`40-delivery-and-review.md`).
 - 전체 빌드나 테스트를 돌렸다면, 내 변경과 무관한 실패도 이름을 들어 보고한다.
+
+## Frontend commands
+
+- 프론트엔드 검증: `cd frontend && npm test && npm run lint && npm run build`. 화면 변경은 standalone 빌드를 띄워 기준 폭에서 레퍼런스 측정값(`data-part` 훅)과 대조하고 가로 넘침을 확인한다.

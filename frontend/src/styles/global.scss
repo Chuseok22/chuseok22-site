@@ -8,7 +8,8 @@ $token-maps: (
   tokens.$shadow,
   tokens.$z-index,
   tokens.$motion,
-  tokens.$color
+  tokens.$color,
+  tokens.$layout
 );
 
 :root {
@@ -17,6 +18,18 @@ $token-maps: (
       --#{$name}: #{$value};
     }
   }
+
+  // 미디어쿼리는 변수를 쓸 수 없지만, JS(matchMedia)가 같은 값을 읽도록 내보낸다
+  @each $name, $value in tokens.$breakpoints {
+    --breakpoint-#{$name}: #{$value};
+  }
+}
+
+// 쉼표(U+002C)만 로컬 Times 계열로 그려 쉼표 모양을 맞춘다
+@font-face {
+  font-family: "Site Comma";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Times");
+  unicode-range: U+002C;
 }
 
 *,
@@ -25,10 +38,34 @@ $token-maps: (
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: light;
+  // 고정 헤더에 앵커 제목이 가리지 않게 한다
+  scroll-padding-top: var(--scroll-padding);
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: var(--font-family-base);
-  line-height: var(--line-height-normal);
-  color: var(--color-text-primary);
-  background: var(--color-surface);
+  font: var(--font-weight-regular) 1rem / var(--line-height-body) var(--font-family-base);
+  word-break: keep-all;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

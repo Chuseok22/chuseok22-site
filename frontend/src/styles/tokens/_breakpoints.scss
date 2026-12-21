@@ -1,18 +1,21 @@
+@use "sass:map";
+
 // 모바일 우선(min-width). 미디어쿼리는 CSS 변수를 쓸 수 없어 SCSS 맵으로 둔다
+// 쓰임: sm 헤더 높이·제목 단계, md 프로젝트 케이스 2열, lg 헤더 메뉴 펼침·눈금·소개 2열,
+// xl 메뉴 링크 글자 크기. JS는 global.scss가 내보내는 --breakpoint-* 변수를 읽는다
 $breakpoints: (
   "sm": 40rem,
   "md": 48rem,
   "lg": 64rem,
   "xl": 80rem,
-  "2xl": 96rem,
 );
 
 @mixin respond-up($name) {
-  @if not map-has-key($breakpoints, $name) {
+  @if not map.has-key($breakpoints, $name) {
     @error "알 수 없는 브레이크포인트: #{$name}";
   }
 
-  @media (min-width: map-get($breakpoints, $name)) {
+  @media (min-width: map.get($breakpoints, $name)) {
     @content;
   }
 }

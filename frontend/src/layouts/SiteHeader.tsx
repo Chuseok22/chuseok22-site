@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { useActiveSectionId } from "@/shared/hooks/useActiveSectionId";
+import { useScrollFrame } from "@/shared/hooks/useScrollFrame";
+import type { NavigationItem } from "./navigationItems";
+import { getReadingProgress } from "./readingProgress";
+import styles from "./SiteHeader.module.scss";
+
+export function SiteHeader({ items }: { items: readonly NavigationItem[] }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const activeId = useActiveSectionId(items.map((item) => item.id));
+
+  // lg 이상에서는 메뉴가 인라인으로 펼쳐지므로 모바일 패널의 열림 상태를 되돌린다
+  useEffect(() => {
+    const lgWidth = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-lg").trim();
+    const query = window.matchMedia(`(min-width: ${lgWidth})`);
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsMenuOpen(false);
+    };
+    query.addEventListener("change", closeOnDesktop);
+    return () => query.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  // 진행 막대는 스크롤마다 바뀌므로 리렌더 없이 DOM만 갱신한다
+  useScrollFrame(() => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = getReadingProgress(window.scrollY, maxScroll);
+    if (progressRef.current) progressRef.current.style.setProperty("--progress", String(progress));
+  });
+
+  const closeMenuOnEscape = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape" && isMenuOpen) {
+      setIsMenuOpen(false);
+      toggleRef.current?.focus();
+    }
+  };
+
+  return (
+    <>
+      <a className={styles.skip} href="#main" data-part="skip">
+        본문 바로가기
+      </a>
+      <header className={styles.mast} data-part="mast" onKeyDown={closeMenuOnEscape}>
+        <div className={styles.inner}>
+          <Link className={styles.logo} href="/" data-part="logo" aria-label="chuseok22 홈">
+            <span data-part="signature">chuseok22.</span>
+          </Link>
+          <nav aria-label="주요 메뉴">
+            <button
+              ref={toggleRef}
+              type="button"
+              className={styles.toggle}
+              data-part="menuToggle"
+              aria-expanded={isMenuOpen}
+              aria-controls={menuId}
+              onClick={() => setIsMenuOpen((current) => !current)}
+            >
+              Menu
+              <span aria-hidden="true">{isMenuOpen ? "−" : "+"}</span>
+            </button>
+            <ul
+              id={menuId}
+              className={`${styles.menu} ${isMenuOpen ? styles.menuOpen : ""}`}
+              data-part="mainMenu"
+            >
+              {items.map((item) => (
+                <li key={item.id}>
+                  <a
+                    className={styles.link}
+                    href={`#${item.id}`}
+                    data-part="navLink"
+                    aria-current={item.id === activeId ? "true" : undefined}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div ref={progressRef} className={styles.progress} data-part="readingProgress" aria-hidden="true" />
+      </header>
+    </>
+  );
+}
