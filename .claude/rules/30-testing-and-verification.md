@@ -26,3 +26,12 @@
 ## Frontend commands
 
 - 프론트엔드 검증: `cd frontend && npm test && npm run lint && npm run build`. 화면 변경은 standalone 빌드를 띄워 기준 폭에서 레퍼런스 측정값(`data-part` 훅)과 대조하고 가로 넘침을 확인한다.
+
+## Backend
+
+- 자동 테스트는 단위 테스트만 둔다. 통합, DB, 파일 저장 테스트는 만들지 않는다.
+- 핵심 로직은 실패하는 테스트를 먼저 쓴다(RED, GREEN).
+- Mockito는 협력 객체를 대체하는 용도다. 호출 여부만 검증하는 테스트는 쓰지 않고 결과를 단언한다.
+- DB 연동은 `dev` 프로파일로 산출물(`app.jar`)을 띄워 확인한다. 마이그레이션 적용, 헬스체크, 실제 요청 응답을 증거로 남긴다.
+- 파일 저장과 서빙, 운영 DB 마이그레이션은 로컬에서 검증하지 못한다. 보고서에 미검증으로 명시한다.
+- 백엔드 검증: `cd backend && ./gradlew clean build`. 기동은 `java -jar build/libs/app.jar --spring.profiles.active=dev`.
