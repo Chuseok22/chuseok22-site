@@ -33,10 +33,10 @@ public class AdminAuthService {
   }
 
   public TokenResponse login(String username, String password) {
-    boolean usernameMatches = isConfiguredUsername(username);
-    String hashToCompare = usernameMatches ? adminProperties.passwordHash() : dummyPasswordHash;
-    boolean passwordMatches = passwordEncoder.matches(password, hashToCompare);
-    if (!usernameMatches || !passwordMatches) {
+    boolean isUsernameValid = isConfiguredUsername(username);
+    String hashToCompare = isUsernameValid ? adminProperties.passwordHash() : dummyPasswordHash;
+    boolean isPasswordValid = passwordEncoder.matches(password, hashToCompare);
+    if (!isUsernameValid || !isPasswordValid) {
       throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
     }
     return toTokenResponse(refreshTokenService.issue(adminProperties.username(), AuthRole.ADMIN));
