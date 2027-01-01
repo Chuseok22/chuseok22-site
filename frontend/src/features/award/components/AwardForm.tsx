@@ -1,32 +1,27 @@
 "use client";
 
 import { Textarea, TextInput } from "@mantine/core";
-import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
-import { runAction } from "@/shared/lib/runAction";
+import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
 import { createAward, updateAward } from "../api/actions";
 import { awardAdminPath, type AwardFormValues, awardMaxLengths, toAwardRequest } from "../model/awardForm";
 import { AwardYearGroup } from "./AwardYearGroup";
 
 export function AwardForm({ id, initialValues }: { id?: string; initialValues: AwardFormValues }) {
-  const router = useRouter();
   const { control, register, handleSubmit, reset, setValue, formState } = useForm<AwardFormValues>({
     defaultValues: initialValues,
   });
   const { year, ...item } = toAwardRequest(useWatch({ control, compute: (values) => values }));
   const field = (name: keyof typeof awardMaxLengths) => ({ ...register(name), maxLength: awardMaxLengths[name] });
 
-  const save = handleSubmit(async (values) => {
+  const saveEntry = useSaveEntry({ id, listPath: awardAdminPath, reset, onCreate: createAward, onUpdate: updateAward });
+  const save = handleSubmit((values) => {
     const saved = toAwardRequest(values);
     // 저장될 표기를 입력 칸에서도 보게 한다
     setValue("year", saved.year, { shouldDirty: true });
     setValue("date", saved.date, { shouldDirty: true });
-    if (!(await runAction(() => (id ? updateAward(id, saved) : createAward(saved))))) return;
-    // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
-    reset(saved, { keepValues: true });
-    // 같은 화면에 남으면 다시 저장할 때 항목이 하나 더 생긴다
-    if (!id) router.replace(awardAdminPath);
+    return saveEntry(saved);
   });
 
   return (
