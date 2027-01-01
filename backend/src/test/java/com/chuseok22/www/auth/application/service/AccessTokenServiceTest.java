@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,7 +18,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 class AccessTokenServiceTest {
 
-  private static final Instant NOW = Instant.parse("2026-12-23T00:00:00Z");
+  // 디코더가 실제 시각으로 만료를 검사하므로 날짜를 고정하면 그날이 지난 뒤 실패한다
+  private static final Instant NOW = Instant.now().truncatedTo(ChronoUnit.SECONDS);
 
   private final AuthProperties authProperties =
       new AuthProperties("synthetic-secret-key-for-unit-test-0123456789", Duration.ofHours(1), null, null);

@@ -33,7 +33,7 @@ on:
     # exist, so this workflow never ran once (#565).
     # Release PRs (develop->main) have base main and are naturally excluded, which also removes
     # runs cut off at merge time and left as failures.
-    branches: ["main"]
+    branches: ["develop"]
 
 permissions:
   contents: read
