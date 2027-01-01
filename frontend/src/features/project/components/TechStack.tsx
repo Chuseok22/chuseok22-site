@@ -11,12 +11,12 @@ export function TechStack({ groups }: { groups: Project["techGroups"] }) {
         <span className={styles.preview}>{preview}</span>
         <span className={styles.marker} aria-hidden="true" />
       </summary>
-      {groups.map((group) => (
-        <div className={styles.group} key={group.label}>
+      {groups.map((group, groupIndex) => (
+        <div className={styles.group} key={groupIndex}>
           <p className={styles.groupLabel}>{group.label}</p>
           <ul className={styles.chips}>
-            {group.items.map((item) => (
-              <li className={styles.item} key={item} data-part="chip">
+            {group.items.map((item, itemIndex) => (
+              <li className={styles.item} key={itemIndex} data-part="chip">
                 <span className={styles.chip}>{item}</span>
               </li>
             ))}

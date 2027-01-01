@@ -10,8 +10,8 @@ interface AccordionProps {
 export function Accordion({ rows, parts }: AccordionProps) {
   return (
     <div className={styles.accordion}>
-      {rows.map((row) => (
-        <details className={styles.row} key={row.label}>
+      {rows.map((row, index) => (
+        <details className={styles.row} key={index}>
           <summary className={styles.summary} data-part={parts?.summary}>
             <span className={styles.label}>{row.label}</span>
             <span className={styles.preview}>{row.summary}</span>

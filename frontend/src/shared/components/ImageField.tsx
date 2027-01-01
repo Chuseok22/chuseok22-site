@@ -4,22 +4,11 @@ import { Button, Input, Text } from "@mantine/core";
 import { Dropzone, type FileRejection } from "@mantine/dropzone";
 import { IconPhotoUp } from "@tabler/icons-react";
 import Image from "next/image";
-import { unstable_rethrow } from "next/navigation";
-import { useId, useRef, useState } from "react";
-import { requestFailedMessage } from "../lib/runAction";
+import { useEffect, useId, useRef, useState } from "react";
+import { acceptedImageTypes, maxImageBytes, toRejectionMessage, uploadImageFile } from "../lib/imageFile";
 import type { StoredImage } from "../lib/storedImage";
-import { uploadImage, type UploadResult } from "../lib/uploadImage";
+import { useUploadGuard } from "../lib/uploadGuard";
 import styles from "./ImageField.module.scss";
-
-// 백엔드 제한과 같다
-const maxFileBytes = 10 * 1024 * 1024;
-const acceptedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-const rejectionMessages: Record<string, string> = {
-  "file-too-large": "파일은 10MB 이하만 올릴 수 있습니다",
-  "file-invalid-type": "JPG, PNG, WebP 이미지만 올릴 수 있습니다",
-  "too-many-files": "이미지를 하나만 골라 주세요",
-};
 
 interface ImageFieldProps {
   label: string;
@@ -34,26 +23,28 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
   const openPicker = useRef<() => void>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useUploadGuard(isUploading);
+
+  // 올리는 동안 줄의 순서가 바뀌거나 줄이 사라져도 다른 줄에 넣지 않게 끝났을 때의 onChange를 부른다
+  const latestOnChange = useRef<ImageFieldProps["onChange"]>(null);
+  useEffect(() => {
+    latestOnChange.current = onChange;
+    return () => {
+      latestOnChange.current = null;
+    };
+  }, [onChange]);
 
   const upload = async ([file]: File[]) => {
     if (!file) return;
-    const formData = new FormData();
-    formData.set("file", file);
     setError(null);
     setIsUploading(true);
-    const result = await uploadImage(formData).catch((failure: unknown): UploadResult => {
-      unstable_rethrow(failure);
-      return { message: requestFailedMessage };
-    });
+    const result = await uploadImageFile(file);
     setIsUploading(false);
-    if ("image" in result) onChange(result.image);
+    if ("image" in result) latestOnChange.current?.(result.image);
     else setError(result.message);
   };
 
-  const reject = ([rejection]: FileRejection[]) => {
-    const code = rejection?.errors[0]?.code ?? "";
-    setError(rejectionMessages[code] ?? "이 파일은 올릴 수 없습니다");
-  };
+  const reject = ([rejection]: FileRejection[]) => setError(toRejectionMessage(rejection?.errors[0]?.code));
 
   return (
     <Input.Wrapper
@@ -70,8 +61,8 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
       <Dropzone
         className={styles.dropzone}
         openRef={openPicker}
-        accept={acceptedTypes}
-        maxSize={maxFileBytes}
+        accept={acceptedImageTypes}
+        maxSize={maxImageBytes}
         multiple={false}
         loading={isUploading}
         rejectColor="var(--color-ink)"
