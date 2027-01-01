@@ -1,6 +1,9 @@
 @use "tokens";
 
 .approach {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
   padding: var(--space-5) 0 var(--space-6-5);
 
   @include tokens.respond-up(lg) {
@@ -20,33 +23,18 @@
   }
 }
 
-.item {
-  margin-top: var(--space-5);
-}
-
-.itemTitle {
+.empty {
   margin: 0;
-  font-size: var(--font-size-record);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-subheading);
-  letter-spacing: var(--letter-spacing-subheading);
-
-  @include tokens.respond-up(xl) {
-    font-size: var(--font-size-lg);
-  }
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
 }
 
-.itemBody {
-  margin: var(--space-0-75) 0 0;
-  font-size: var(--font-size-body-sm);
-  line-height: var(--line-height-prose);
-  letter-spacing: var(--letter-spacing-prose);
-  color: var(--color-text-secondary);
+// 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 둔다
+.loading {
+  visibility: hidden;
 }
 
 .draft {
-  display: block;
-  margin-top: var(--space-5);
   font-size: var(--font-size-caption);
   color: var(--color-text-muted);
 }

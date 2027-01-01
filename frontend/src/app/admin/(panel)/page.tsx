@@ -1,3 +1,5 @@
+import { getApproach } from "@/features/approach/api/getApproach";
+import { getApproachStatus } from "@/features/approach/model/approachForm";
 import { getProfile } from "@/features/profile/api/getProfile";
 import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { getProfileStatus } from "@/features/profile/model/profileForm";
@@ -8,10 +10,13 @@ import { requireAdmin } from "@/shared/lib/adminSession";
 
 async function Overview() {
   await requireAdmin();
-  const profile = await getProfile();
+  const [profile, approach] = await Promise.all([getProfile(), getApproach()]);
   return (
     <AdminOverview
-      areas={[{ ...adminAreas.profile, ...getProfileStatus(profile) }]}
+      areas={[
+        { ...adminAreas.profile, ...getProfileStatus(profile) },
+        { ...adminAreas.approach, ...getApproachStatus(approach) },
+      ]}
       links={[{ label: "공개 사이트", href: "/" }, ...(profile ? toExternalLinks(profile) : [])]}
     />
   );
