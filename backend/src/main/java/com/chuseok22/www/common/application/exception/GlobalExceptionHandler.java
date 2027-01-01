@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -78,6 +81,17 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ErrorResponse> handleMalformedBody(HttpMessageNotReadableException e) {
     log.warn("요청 본문 파싱 실패: {}", e.getMessage());
+    return toResponse(ErrorResponse.of(ErrorCode.MALFORMED_REQUEST_BODY), ErrorCode.MALFORMED_REQUEST_BODY);
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleFileTooLarge(MaxUploadSizeExceededException e) {
+    return toResponse(ErrorResponse.of(ErrorCode.FILE_TOO_LARGE), ErrorCode.FILE_TOO_LARGE);
+  }
+
+  @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})
+  public ResponseEntity<ErrorResponse> handleMalformedMultipart(Exception e) {
+    log.warn("파일 요청 파싱 실패: {}", e.getMessage());
     return toResponse(ErrorResponse.of(ErrorCode.MALFORMED_REQUEST_BODY), ErrorCode.MALFORMED_REQUEST_BODY);
   }
 

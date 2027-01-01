@@ -9,6 +9,7 @@ import com.chuseok22.www.common.application.exception.ErrorCode;
 import com.chuseok22.www.profile.application.dto.response.ProfileResponse;
 import com.chuseok22.www.profile.infrastructure.entity.Profile;
 import com.chuseok22.www.profile.infrastructure.repository.ProfileRepository;
+import com.chuseok22.www.storedfile.application.service.StoredFileService;
 import com.chuseok22.www.storedfile.application.service.StoredFileUrlResolver;
 import com.chuseok22.www.storedfile.core.constant.StoredFileKind;
 import com.chuseok22.www.storedfile.core.constant.StoredFileVisibility;
@@ -30,11 +31,15 @@ class ProfileServiceTest {
   @Mock
   private ProfileRepository profileRepository;
 
+  @Mock
+  private StoredFileService storedFileService;
+
   private ProfileService profileService;
 
   @BeforeEach
   void setUp() {
-    profileService = new ProfileService(profileRepository, new StoredFileUrlResolver(new MediaProperties(BASE_URL)));
+    profileService = new ProfileService(profileRepository, storedFileService,
+        new StoredFileUrlResolver(new MediaProperties(BASE_URL, "/media")));
   }
 
   @Test

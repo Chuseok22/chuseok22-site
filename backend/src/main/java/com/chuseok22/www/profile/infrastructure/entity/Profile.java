@@ -49,9 +49,8 @@ public class Profile extends BaseEntity {
   @JoinColumn(name = "avatar_file_id")
   private StoredFile avatarFile;
 
-  // avatarFile은 별도 흐름에서 바꾸므로 여기서 건드리지 않는다
   public void update(String name, String englishName, String role, String introLineFirst, String introLineSecond,
-      String email, String githubUrl, String linkedinUrl) {
+      String email, String githubUrl, String linkedinUrl, StoredFile avatarFile) {
     this.name = name;
     this.englishName = englishName;
     this.role = role;
@@ -60,5 +59,6 @@ public class Profile extends BaseEntity {
     this.email = email;
     this.githubUrl = githubUrl;
     this.linkedinUrl = linkedinUrl;
+    this.avatarFile = avatarFile;
   }
 }
