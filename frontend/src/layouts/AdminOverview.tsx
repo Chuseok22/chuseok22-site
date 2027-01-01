@@ -82,16 +82,18 @@ export function AdminOverview({ areas, links }: { areas: readonly AdminAreaStatu
                 {area.filled === area.total ? "완료" : "채우는 중"}
               </Badge>
             </span>
-            <span className={styles.areaCount}>
-              {area.filled}
-              <small> / {area.total}</small>
+            <span className={styles.areaProgress}>
+              <span className={styles.areaCount}>
+                {area.filled}
+                <small> / {area.total}</small>
+              </span>
+              <Progress value={toPercent(area.filled, area.total)} aria-label={`${area.label} 완성도`} />
             </span>
-            <Progress value={toPercent(area.filled, area.total)} aria-label={`${area.label} 완성도`} />
           </Paper>
         ))}
       </section>
 
-      <Paper component="section" withBorder className={styles.card} aria-labelledby="overview-links">
+      <Paper component="section" withBorder className={`${styles.card} ${styles.links}`} aria-labelledby="overview-links">
         <div className={styles.cardHead}>
           <Title order={2} id="overview-links">
             바로 가기

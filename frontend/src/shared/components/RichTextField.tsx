@@ -76,7 +76,7 @@ export function RichTextField({ label, value, onChange, className }: RichTextFie
       <RichTextEditor
         editor={editor}
         labels={{ boldControlLabel: "굵게", underlineControlLabel: "밑줄" }}
-        classNames={{ control: styles.control }}
+        classNames={{ control: styles.control, content: styles.content }}
       >
         <RichTextEditor.Toolbar>
           <RichTextEditor.ControlsGroup>

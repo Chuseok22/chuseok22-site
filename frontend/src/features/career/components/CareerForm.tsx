@@ -1,14 +1,13 @@
 "use client";
 
 import { Textarea, TextInput } from "@mantine/core";
-import { useRouter } from "next/navigation";
 import { type Control, Controller, useForm, type UseFormRegister, useWatch } from "react-hook-form";
 import { AccordionRowFields } from "@/shared/components/AccordionRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { RichTextField } from "@/shared/components/RichTextField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
+import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
 import { emptyAccordionRow } from "@/shared/lib/accordionRow";
-import { runAction } from "@/shared/lib/runAction";
 import { createCareer, updateCareer } from "../api/actions";
 import {
   careerAdminPath,
@@ -23,19 +22,12 @@ import { CareerEntry } from "./CareerEntry";
 import styles from "./CareerForm.module.scss";
 
 export function CareerForm({ id, initialValues }: { id?: string; initialValues: CareerFormValues }) {
-  const router = useRouter();
   const { control, register, handleSubmit, reset, getValues, formState } = useForm<CareerFormValues>({
     defaultValues: initialValues,
   });
   const draft = useWatch({ control, compute: (values) => values });
 
-  const save = handleSubmit(async (values) => {
-    if (!(await runAction(() => (id ? updateCareer(id, values) : createCareer(values))))) return;
-    // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
-    reset(values, { keepValues: true });
-    // 같은 화면에 남으면 다시 저장할 때 경력이 하나 더 생긴다
-    if (!id) router.replace(careerAdminPath);
-  });
+  const save = handleSubmit(useSaveEntry({ id, listPath: careerAdminPath, reset, onCreate: createCareer, onUpdate: updateCareer }));
 
   const describeFeature = (index: number) => {
     const feature = getValues(`features.${index}`);

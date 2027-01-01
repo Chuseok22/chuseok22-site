@@ -4,7 +4,7 @@ import { ActionIcon, Badge, Button, Paper, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
-import { startTransition, useId, useOptimistic } from "react";
+import { startTransition, useId, useOptimistic, useRef } from "react";
 import type { ActionResult } from "../lib/actionResult";
 import { moveInGroups } from "../lib/moveInGroups";
 import { runAction } from "../lib/runAction";
@@ -34,6 +34,7 @@ interface AdminSortableListProps {
 // 놓으면 바로 저장하는 목록. 저장에 실패하면 서버가 준 순서로 돌아간다
 export function AdminSortableList({ title, items, basePath, emptyMessage, onSaveOrder, onDelete }: AdminSortableListProps) {
   const titleId = useId();
+  const addLink = useRef<HTMLAnchorElement>(null);
   const [shownItems, showItems] = useOptimistic(items);
 
   const moveItem = (moved: AdminListItem[]) =>
@@ -42,12 +43,17 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
       await runAction(() => onSaveOrder(moved.map(({ id }) => id)));
     });
 
+  const deleteItem = async (id: string) => {
+    // 누른 버튼이 사라져도 키보드 위치를 잃지 않게 한다
+    if (await runAction(() => onDelete(id))) addLink.current?.focus();
+  };
+
   const confirmDelete = (item: AdminListItem) =>
     modals.openConfirmModal({
       title: "지울까요?",
       children: `"${item.title}"을(를) 지웁니다. 되돌릴 수 없습니다.`,
       labels: { confirm: "지우기", cancel: "취소" },
-      onConfirm: () => runAction(() => onDelete(item.id)),
+      onConfirm: () => deleteItem(item.id),
     });
 
   return (
@@ -57,7 +63,7 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
           {title}
         </Title>
         <Badge variant="light">{shownItems.length}</Badge>
-        <Button component={Link} href={`${basePath}/new`} leftSection={<IconPlus />} className={styles.add}>
+        <Button ref={addLink} component={Link} href={`${basePath}/new`} leftSection={<IconPlus />} className={styles.add}>
           추가
         </Button>
       </header>

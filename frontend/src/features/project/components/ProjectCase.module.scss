@@ -17,6 +17,7 @@
 // 모바일에서는 두 열 래퍼를 풀어 한 열로 쌓고, md부터 2열로 나눈다
 .columns {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4-5);
   margin-top: var(--space-2);
 
@@ -37,6 +38,7 @@
 
   @include tokens.respond-up(md) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
     align-content: start;
   }

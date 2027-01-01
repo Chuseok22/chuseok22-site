@@ -53,6 +53,11 @@ body {
   background: var(--color-paper);
 }
 
+// 주소처럼 끊을 곳이 없는 긴 글이 화면을 옆으로 밀지 않게 한다. 글이 들어가지 않는 머리말과 꼬리말에는 쓰지 않는다
+main {
+  overflow-wrap: anywhere;
+}
+
 :focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;

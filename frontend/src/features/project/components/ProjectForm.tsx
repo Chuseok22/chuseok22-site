@@ -1,15 +1,14 @@
 "use client";
 
 import { SegmentedControl, TagsInput, Textarea, TextInput } from "@mantine/core";
-import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { AccordionRowFields } from "@/shared/components/AccordionRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { ImageField } from "@/shared/components/ImageField";
 import { RichTextField } from "@/shared/components/RichTextField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
+import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
 import { emptyAccordionRow } from "@/shared/lib/accordionRow";
-import { runAction } from "@/shared/lib/runAction";
 import { createProject, updateProject } from "../api/actions";
 import {
   emptyLabeledValue,
@@ -42,23 +41,12 @@ const panelKinds: { value: ProjectFormValues["panel"]["kind"]; label: string }[]
 ];
 
 export function ProjectForm({ id, initialValues }: { id?: string; initialValues: ProjectFormValues }) {
-  const router = useRouter();
   const { control, register, handleSubmit, reset, getValues, formState } = useForm<ProjectFormValues>({
     defaultValues: initialValues,
   });
   const draft = useWatch({ control, compute: (values) => values });
 
-  const save = handleSubmit(async (values) => {
-    if (!(await runAction(() => (id ? updateProject(id, values) : createProject(values))))) return;
-    if (id) {
-      // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
-      reset(values, { keepValues: true });
-      return;
-    }
-    // 떠난 화면도 입력을 기억하므로 비우지 않으면 다음 추가 화면에 방금 쓴 글이 남는다
-    reset();
-    router.replace(projectAdminPath);
-  });
+  const save = handleSubmit(useSaveEntry({ id, listPath: projectAdminPath, reset, onCreate: createProject, onUpdate: updateProject }));
 
   const describeSlide = (index: number) => {
     const slide = getValues(`slides.${index}`);
