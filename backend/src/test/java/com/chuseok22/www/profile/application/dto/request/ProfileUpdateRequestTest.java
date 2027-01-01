@@ -20,7 +20,7 @@ class ProfileUpdateRequestTest {
 
   @Test
   void missingRequiredFields_areRejected() {
-    ProfileUpdateRequest request = new ProfileUpdateRequest(" ", null, "", null, null, null, null);
+    ProfileUpdateRequest request = new ProfileUpdateRequest(" ", null, "", null, null, null, null, null);
 
     assertThat(messages(validator.validate(request))).contains(
         "이름을 입력해 주세요", "영문 이름을 입력해 주세요", "직무를 입력해 주세요", "소개 문장을 입력해 주세요");
@@ -61,13 +61,13 @@ class ProfileUpdateRequestTest {
   @Test
   void tooLongUrl_isRejected() {
     ProfileUpdateRequest request = new ProfileUpdateRequest("홍길동", "Gildong Hong", "Dev",
-        List.of("첫째", "둘째"), null, "h".repeat(501), null);
+        List.of("첫째", "둘째"), null, "h".repeat(501), null, null);
 
     assertThat(messages(validator.validate(request))).containsExactly("GitHub 주소는 500자 이하로 입력해 주세요");
   }
 
   private ProfileUpdateRequest request(String name, List<String> introLines, String email) {
-    return new ProfileUpdateRequest(name, "Gildong Hong", "Backend Developer", introLines, email, null, null);
+    return new ProfileUpdateRequest(name, "Gildong Hong", "Backend Developer", introLines, email, null, null, null);
   }
 
   private List<String> messages(Set<ConstraintViolation<ProfileUpdateRequest>> violations) {
