@@ -8,4 +8,9 @@
   p {
     margin: 0;
   }
+
+  // 어두운 섹션에서도 버튼의 테두리가 보이게 한다
+  button {
+    border-color: currentcolor;
+  }
 }

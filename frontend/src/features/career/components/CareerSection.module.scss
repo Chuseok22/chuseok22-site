@@ -19,3 +19,14 @@
   padding-bottom: var(--space-4);
   border-bottom: var(--border-width-strong) solid var(--color-section-line);
 }
+
+.empty {
+  margin: var(--space-6-25) 0 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-section-text-soft);
+}
+
+// 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 둔다
+.loading {
+  visibility: hidden;
+}
