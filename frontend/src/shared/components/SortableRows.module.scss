@@ -1,0 +1,34 @@
+.rows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.row {
+  padding: var(--space-2) 0;
+  background: var(--color-paper);
+  border-top: var(--border-width) solid var(--color-border-muted);
+}
+
+.dragging {
+  position: relative;
+  z-index: var(--z-raised);
+  box-shadow: var(--shadow-md);
+}
+
+.handle {
+  color: var(--color-text-muted);
+  cursor: grab;
+  // 휴대폰에서 손잡이를 끌 때 화면이 스크롤되지 않게 한다
+  touch-action: none;
+
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+
+// 손잡이가 없는 줄도 글의 시작 위치를 맞춘다
+.handlePlace {
+  flex: none;
+  width: var(--layout-touch-target);
+}
