@@ -30,7 +30,8 @@ public enum ErrorCode {
   UNSUPPORTED_IMAGE_FORMAT(HttpStatus.BAD_REQUEST, "JPG, PNG, WebP 이미지만 올릴 수 있습니다"),
   FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB 이하만 올릴 수 있습니다"),
   IMAGE_FILE_NOT_FOUND(HttpStatus.BAD_REQUEST, "이미지를 찾을 수 없습니다. 다시 올려 주세요"),
-  STORED_FILE_IN_USE(HttpStatus.BAD_REQUEST, "사용 중인 파일은 지울 수 없습니다");
+  STORED_FILE_IN_USE(HttpStatus.BAD_REQUEST, "사용 중인 파일은 지울 수 없습니다"),
+  PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND, "프로젝트를 찾을 수 없습니다");
 
   private final HttpStatus httpStatus;
   private final String message;
