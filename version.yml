@@ -65,10 +65,11 @@ metadata:
       intent: "manual"   # project kind (app/library/both/none/manual), drives the deploy questions
       deploy: "docker-ssh"
       publish: []
-      excluded_workflows:   # never installed again by an update (single-server deploy only, no PR preview, no zero-downtime)
+      excluded_workflows:   # never installed again by an update (deploys with Traefik only, no PR preview)
         - "PROJECT-SPRING-PR-PREVIEW.yaml"
         - "PROJECT-SPRING-NONSTOP-NGINX-CICD.yaml"
-        - "PROJECT-SPRING-NONSTOP-TRAEFIK-CICD.yaml"
+        - "PROJECT-SPRING-SIMPLE-CICD.yaml"
+        - "PROJECT-REACT-CICD.yaml"
       secret_backup: false
       semver_auto: true   # decide the version bump from commit titles (false means always patch)
       projects_sync: false   # include the GitHub Projects status sync workflow
@@ -91,7 +92,6 @@ deploy:                          # deploy settings remembered by the wizard (non
     VOLUME_HOST_PATH: "/volume1/project/chuseok22-site/backend"
     SSH_AUTH_METHOD: "password"
     VOLUME_CONTAINER_PATH: "/mnt/chuseok22-site-backend"
-    DEPLOY_PORT: "8095"
   react:
     PROJECT_NAME: "chuseok22-site"
-    DEPLOY_PORT: "3008"
+    SERVICE_DOMAIN: "www.chuseok22.com"

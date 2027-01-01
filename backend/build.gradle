@@ -38,6 +38,8 @@ tasks.named('jar') {
 
 tasks.named('bootJar') {
     archiveFileName = 'app.jar'
+    // 이미지가 공개라 운영 설정은 서버에 둔 파일을 연결한다
+    exclude '**/application-prod.yml'
 }
 
 tasks.named('test') {
