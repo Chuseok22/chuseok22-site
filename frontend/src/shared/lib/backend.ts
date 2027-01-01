@@ -19,21 +19,28 @@ interface BackendRequest {
   accessToken?: string;
 }
 
-export async function requestBackend<Result>(path: string, request: BackendRequest = {}): Promise<Result> {
+export async function requestBackendResponse(path: string, request: BackendRequest = {}): Promise<Response> {
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) throw new Error("API_BASE_URL 환경 변수가 없습니다");
 
   const headers = new Headers();
-  if (request.body !== undefined) headers.set("Content-Type", "application/json");
+  const { body } = request;
+  // 파일을 담은 FormData는 fetch가 구분자를 넣은 Content-Type을 직접 붙인다
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers.set("Content-Type", "application/json");
   if (request.accessToken) headers.set("Authorization", `Bearer ${request.accessToken}`);
 
-  const response = await fetch(new URL(path, baseUrl), {
+  return fetch(new URL(path, baseUrl), {
     method: request.method ?? "GET",
     headers,
-    body: request.body === undefined ? undefined : JSON.stringify(request.body),
+    body: body === undefined || isForm ? body : JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
+}
+
+export async function requestBackend<Result>(path: string, request: BackendRequest = {}): Promise<Result> {
+  const response = await requestBackendResponse(path, request);
 
   if (!response.ok) {
     const error = (await response.json().catch(() => null)) as { errorMessage?: string } | null;

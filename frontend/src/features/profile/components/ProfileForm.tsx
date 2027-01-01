@@ -1,18 +1,20 @@
 "use client";
 
 import { TextInput } from "@mantine/core";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
+import { ImageField } from "@/shared/components/ImageField";
 import { runAction } from "@/shared/lib/runAction";
 import { saveProfile } from "../api/saveProfile";
 import { toExternalLinks } from "../model/externalLinks";
 import { profileMaxLengths, type ProfileFormValues, toProfileRequest } from "../model/profileForm";
 import { Hero } from "./Hero";
 
-export function ProfileForm({ initialValues, avatarUrl }: { initialValues: ProfileFormValues; avatarUrl: string | null }) {
+export function ProfileForm({ initialValues }: { initialValues: ProfileFormValues }) {
   const { control, register, handleSubmit, reset, formState } = useForm<ProfileFormValues>({ defaultValues: initialValues });
-  const field = (name: keyof ProfileFormValues) => ({ ...register(name), maxLength: profileMaxLengths[name] });
-  const draft = { ...toProfileRequest(useWatch({ control, compute: (values) => values })), avatarUrl };
+  const field = (name: keyof typeof profileMaxLengths) => ({ ...register(name), maxLength: profileMaxLengths[name] });
+  const values = useWatch({ control, compute: (current) => current });
+  const draft = { ...toProfileRequest(values), avatarUrl: values.avatar?.url ?? null };
 
   const save = handleSubmit(async (values) => {
     // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
@@ -31,6 +33,11 @@ export function ProfileForm({ initialValues, avatarUrl }: { initialValues: Profi
         <TextInput label="이름" required {...field("name")} />
         <TextInput label="영문 이름" required {...field("englishName")} />
         <TextInput label="역할" required className={wideField} {...field("role")} />
+        <Controller
+          control={control}
+          name="avatar"
+          render={({ field: { value, onChange } }) => <ImageField label="프로필 사진" className={wideField} value={value} onChange={onChange} />}
+        />
       </AdminFormSection>
       <AdminFormSection title="소개" description="이름 아래에 두 줄로 보입니다.">
         <TextInput label="첫 줄" required className={wideField} {...field("introLineFirst")} />

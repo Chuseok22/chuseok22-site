@@ -61,9 +61,28 @@ class ProfileUpdateRequestTest {
   @Test
   void tooLongUrl_isRejected() {
     ProfileUpdateRequest request = new ProfileUpdateRequest("홍길동", "Gildong Hong", "Dev",
-        List.of("첫째", "둘째"), null, "h".repeat(501), null, null);
+        List.of("첫째", "둘째"), null, "https://" + "h".repeat(493), null, null);
 
     assertThat(messages(validator.validate(request))).containsExactly("GitHub 주소는 500자 이하로 입력해 주세요");
+  }
+
+  @Test
+  void nonWebUrl_isRejected() {
+    for (String url : List.of("foo:bar", "javascript:alert(1)", "https://", "github.com/example")) {
+      assertThat(messages(validator.validate(requestWithUrls(url)))).containsExactlyInAnyOrder(
+          "GitHub 주소는 http:// 또는 https://로 시작해야 합니다", "LinkedIn 주소는 http:// 또는 https://로 시작해야 합니다");
+    }
+  }
+
+  @Test
+  void webOrBlankUrl_isAccepted() {
+    for (String url : List.of("https://github.com/example", "http://example.com", "", " ")) {
+      assertThat(validator.validate(requestWithUrls(url))).isEmpty();
+    }
+  }
+
+  private ProfileUpdateRequest requestWithUrls(String url) {
+    return new ProfileUpdateRequest("홍길동", "Gildong Hong", "Dev", List.of("첫째", "둘째"), null, url, url, null);
   }
 
   private ProfileUpdateRequest request(String name, List<String> introLines, String email) {
