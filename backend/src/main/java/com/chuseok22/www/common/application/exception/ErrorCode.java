@@ -21,6 +21,8 @@ public enum ErrorCode {
   FORBIDDEN(HttpStatus.FORBIDDEN, "접근 권한이 없습니다"),
   PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "프로필을 찾을 수 없습니다"),
   APPROACH_NOT_FOUND(HttpStatus.NOT_FOUND, "일하는 방식 항목을 찾을 수 없습니다"),
+  RECORD_GROUP_NOT_FOUND(HttpStatus.NOT_FOUND, "학력과 활동 묶음을 찾을 수 없습니다"),
+  QUALIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "자격 항목을 찾을 수 없습니다"),
   AWARD_NOT_FOUND(HttpStatus.NOT_FOUND, "수상 항목을 찾을 수 없습니다"),
   EMPTY_FILE(HttpStatus.BAD_REQUEST, "빈 파일은 올릴 수 없습니다"),
   UNSUPPORTED_IMAGE_FORMAT(HttpStatus.BAD_REQUEST, "JPG, PNG, WebP 이미지만 올릴 수 있습니다"),
