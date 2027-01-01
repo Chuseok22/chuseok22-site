@@ -42,6 +42,11 @@ describe("renderPostBody", () => {
     expect(headings.map(({ level }) => level)).toEqual([2, 3]);
   });
 
+  it("문장 부호뿐인 제목은 목차에서 뺀다", async () => {
+    const { headings } = await render("## !!!\n\n## 준비");
+    expect(headings.map(({ text }) => text)).toEqual(["준비"]);
+  });
+
   it("media 이미지를 이 사이트의 주소와 크기로 바꾼다", async () => {
     const { html } = await render(`![구성도](media:${image.storedFileId.toUpperCase()})`);
     expect(html).toContain(encodeURIComponent(`/media/public/4a/${image.storedFileId}.png`));
