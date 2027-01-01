@@ -2,3 +2,8 @@
   width: var(--layout-touch-target);
   height: var(--layout-touch-target);
 }
+
+// 편집기 기본값은 끊을 곳이 없는 긴 글에서 입력 칸이 화면보다 넓어진다
+.content :global(.ProseMirror) {
+  overflow-wrap: anywhere;
+}

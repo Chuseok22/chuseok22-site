@@ -3,7 +3,7 @@
 import { Button, Paper, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { runAction } from "@/shared/lib/runAction";
 import { deleteFile } from "../api/deleteFile";
 import type { UnusedFile } from "../model/types";
@@ -22,11 +22,14 @@ function formatSize(bytes: number): string {
 
 export function UnusedFileList({ files }: { files: readonly UnusedFile[] }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   const remove = async (id: string) => {
     setDeletingId(id);
-    await runAction(() => deleteFile(id));
+    const isDeleted = await runAction(() => deleteFile(id));
     setDeletingId(null);
+    // 누른 버튼이 사라져도 키보드 위치를 잃지 않게 한다
+    if (isDeleted) list.current?.focus();
   };
 
   const confirmRemove = ({ id }: UnusedFile, name: string) =>
@@ -46,7 +49,7 @@ export function UnusedFileList({ files }: { files: readonly UnusedFile[] }) {
   }
 
   return (
-    <ul className={styles.list}>
+    <ul ref={list} tabIndex={-1} className={styles.list} aria-label="쓰지 않는 파일">
       {files.map((file) => {
         const name = file.originalFilename ?? "이름 없음";
         return (

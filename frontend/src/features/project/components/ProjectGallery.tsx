@@ -80,7 +80,6 @@ export function ProjectGallery({ slides, label, placeholderPanel }: ProjectGalle
   return (
     <figure
       className={styles.gallery}
-      role="group"
       aria-roledescription="갤러리"
       aria-label={`${label} 화면 갤러리`}
       onKeyDown={handleKeyDown}

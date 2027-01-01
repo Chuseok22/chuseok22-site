@@ -21,7 +21,8 @@ import { LoadBoundary } from "@/shared/components/LoadBoundary";
 // 프로필을 가져오지 못하면 루트의 기본 제목을 쓴다. 오류 안내는 본문이 맡는다
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile().catch(() => null);
-  return profile ? { title: `${profile.name} (${profile.englishName}) — ${profile.role}` } : {};
+  if (!profile) return {};
+  return { title: `${profile.name} (${profile.englishName}) — ${profile.role}`, description: profile.introLines.join(" ") };
 }
 
 async function ProfileFooter() {

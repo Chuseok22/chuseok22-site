@@ -1,10 +1,9 @@
 "use client";
 
 import { Checkbox, NativeSelect, TextInput } from "@mantine/core";
-import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
-import { runAction } from "@/shared/lib/runAction";
+import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
 import { createTimelineItem, updateTimelineItem } from "../api/actions";
 import { findEndProblem, timelineAdminPath, type TimelineFormValues, timelineTextMaxLength } from "../model/timelineForm";
 import { categoryNames } from "../model/types";
@@ -18,17 +17,12 @@ const tierOptions = [
 ];
 
 export function TimelineForm({ id, initialValues }: { id?: string; initialValues: TimelineFormValues }) {
-  const router = useRouter();
   const { control, register, handleSubmit, reset, formState } = useForm<TimelineFormValues>({ defaultValues: initialValues });
   const draft = useWatch({ control, compute: (values) => values });
 
-  const save = handleSubmit(async (values) => {
-    if (!(await runAction(() => (id ? updateTimelineItem(id, values) : createTimelineItem(values))))) return;
-    // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
-    reset(values, { keepValues: true });
-    // 같은 화면에 남으면 다시 저장할 때 항목이 하나 더 생긴다
-    if (!id) router.replace(timelineAdminPath);
-  });
+  const save = handleSubmit(
+    useSaveEntry({ id, listPath: timelineAdminPath, reset, onCreate: createTimelineItem, onUpdate: updateTimelineItem }),
+  );
 
   return (
     <AdminForm
