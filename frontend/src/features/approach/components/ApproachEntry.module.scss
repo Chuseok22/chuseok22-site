@@ -1,0 +1,21 @@
+@use "tokens";
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-record);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-subheading);
+  letter-spacing: var(--letter-spacing-subheading);
+
+  @include tokens.respond-up(xl) {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.body {
+  margin: var(--space-0-75) 0 0;
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-prose);
+  letter-spacing: var(--letter-spacing-prose);
+  color: var(--color-text-secondary);
+}

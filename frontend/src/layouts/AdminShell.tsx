@@ -84,9 +84,13 @@ export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
           </ActionIcon>
           <Breadcrumbs className={styles.crumbs}>
             {current !== home ? <Link href={adminHomePath}>{home.label}</Link> : null}
-            <Text span fw="var(--font-weight-semibold)" aria-current="page">
-              {current.label}
-            </Text>
+            {pathname.startsWith(`${current.href}/`) && current !== home ? (
+              <Link href={current.href}>{current.label}</Link>
+            ) : (
+              <Text span fw="var(--font-weight-semibold)" aria-current="page">
+                {current.label}
+              </Text>
+            )}
           </Breadcrumbs>
           <Button
             component="a"
