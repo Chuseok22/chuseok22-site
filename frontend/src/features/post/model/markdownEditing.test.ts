@@ -55,4 +55,17 @@ describe("블록 넣기", () => {
     expect(apply("가[]나", (state) => insertBlock(state, 1, "표"))).toBe("가\n\n표<>\n\n나");
     expect(apply("[]", (state) => insertBlock(state, 0, "![](a)", 2))).toBe("![<>](a)");
   });
+  it("대체 글을 쓰던 이미지를 깨지 않고 그 뒤에 넣는다", () => {
+    const insertInto = (doc: string, position: number) => {
+      const state = EditorState.create({ doc });
+      return state.update(insertBlock(state, position, "![](b)")).state.doc.toString();
+    };
+    expect(insertInto("![설명](a)", 4)).toBe("![설명](a)\n\n![](b)");
+    expect(insertInto("앞 ![](a)\n나", 4)).toBe("앞 ![](a)\n\n![](b)\n\n나");
+  });
+  it("빈 줄에 넣어도 바로 위아래 글과 붙지 않는다", () => {
+    expect(apply("가\n[]\n나", (state) => insertBlock(state, 2, "표"))).toBe("가\n\n표<>\n\n나");
+    expect(apply("가\n\n[]\n\n나", (state) => insertBlock(state, 3, "표"))).toBe("가\n\n표<>\n\n나");
+    expect(apply("가\n[]나", (state) => insertBlock(state, 2, "표"))).toBe("가\n\n표<>\n\n나");
+  });
 });
