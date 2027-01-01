@@ -151,3 +151,26 @@
   line-height: var(--line-height-normal);
   color: var(--color-section-card-label);
 }
+
+// 화면 폭으로 정한 배치를 모바일 배치로 되돌린다
+.compact {
+  .heading {
+    flex-direction: column;
+    gap: var(--space-1-5);
+    align-items: flex-start;
+  }
+
+  .employer {
+    flex-wrap: wrap;
+  }
+
+  .tenure {
+    text-align: left;
+  }
+
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--layout-feature-gap-compact);
+    margin-inline: var(--layout-feature-inset-compact);
+  }
+}
