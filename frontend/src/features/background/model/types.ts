@@ -5,11 +5,13 @@ export interface RecordRow {
 }
 
 export interface RecordGroup {
+  id: string;
   title: string;
   rows: readonly RecordRow[];
 }
 
-export interface QualificationRow {
+export interface Qualification {
+  id: string;
   name: string;
   description: string;
   issuer: string;
@@ -18,5 +20,5 @@ export interface QualificationRow {
 
 export interface Background {
   groups: readonly RecordGroup[];
-  qualifications: readonly QualificationRow[];
+  qualifications: readonly Qualification[];
 }

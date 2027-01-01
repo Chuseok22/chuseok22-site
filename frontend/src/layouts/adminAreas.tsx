@@ -1,4 +1,4 @@
-import { IconCompass, IconUser } from "@tabler/icons-react";
+import { IconCompass, IconSchool, IconUser } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 export interface AdminArea {
@@ -13,4 +13,5 @@ export const adminHomePath = "/admin";
 export const adminAreas = {
   profile: { href: "/admin/profile", label: "프로필", icon: <IconUser /> },
   approach: { href: "/admin/approach", label: "일하는 방식", icon: <IconCompass /> },
+  background: { href: "/admin/background", label: "학력과 활동", icon: <IconSchool /> },
 } satisfies Record<string, AdminArea>;
