@@ -3,3 +3,9 @@ export interface StoredImage {
   storedFileId: string;
   url: string;
 }
+
+// 크기를 함께 받아 이미지가 도착하기 전에 자리를 잡는다
+export interface SizedImage extends StoredImage {
+  width: number;
+  height: number;
+}

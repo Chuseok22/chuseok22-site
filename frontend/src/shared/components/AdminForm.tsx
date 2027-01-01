@@ -13,11 +13,13 @@ interface AdminFormProps {
   onReset: () => void;
   // 넓은 화면에서는 폼 옆에, 좁은 화면에서는 아래에 놓인다
   preview?: ReactNode;
+  // 저장 방법이 여럿인 폼이 저장 버튼 대신 넣는다. 이미지를 올리는 동안에는 잠가야 한다
+  renderActions?: (isUploading: boolean) => ReactNode;
   children: ReactNode;
 }
 
 // 관리자 편집 폼의 틀. 저장 막대는 길게 스크롤해도 아래에 붙어 있고, 저장하지 않고 떠나면 먼저 묻는다
-export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, children }: AdminFormProps) {
+export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, renderActions, children }: AdminFormProps) {
   useUnsavedChanges(isDirty, onReset);
   // 올리는 도중에 저장하면 새 이미지가 빠진 채 저장된다
   const [uploadCount, setUploadCount] = useState(0);
@@ -46,9 +48,11 @@ export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, child
         <Button variant="default" disabled={!isDirty || isSaving || isUploading} onClick={onReset}>
           되돌리기
         </Button>
-        <Button type="submit" disabled={!isDirty || isUploading} loading={isSaving}>
-          저장
-        </Button>
+        {renderActions?.(isUploading) ?? (
+          <Button type="submit" disabled={!isDirty || isUploading} loading={isSaving}>
+            저장
+          </Button>
+        )}
       </div>
     </form>
   );
