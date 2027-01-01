@@ -4,9 +4,9 @@
   display: grid;
   gap: var(--space-5);
 
-  // 바로 갈 때 위쪽 막대와 구역 버튼에 제목이 가리지 않게 한다
+  // 바로 갈 때 구역 버튼에 제목이 가리지 않게 한다. 위쪽 막대의 높이는 문서의 scroll-padding이 맡는다
   > section {
-    scroll-margin-top: calc(var(--layout-header-height) + var(--layout-touch-target) + var(--space-5));
+    scroll-margin-top: calc(var(--layout-touch-target) + var(--space-5));
   }
 }
 
