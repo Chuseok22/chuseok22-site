@@ -1,0 +1,19 @@
+@use "tokens";
+@use "mixins";
+
+.title {
+  @include mixins.section-title;
+
+  font-size: var(--font-size-timeline-title-compact);
+  text-transform: uppercase;
+
+  @include tokens.respond-up(sm) {
+    font-size: var(--font-size-section-title);
+  }
+}
+
+.note {
+  margin: var(--space-1-25) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-section-muted);
+}

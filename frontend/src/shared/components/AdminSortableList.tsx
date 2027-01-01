@@ -8,6 +8,7 @@ import {
   KeyboardSensor,
   PointerSensor,
   type UniqueIdentifier,
+  useDndContext,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -25,6 +26,8 @@ export interface AdminListItem {
   id: string;
   title: string;
   summary: string;
+  // 정하면 같은 묶음 안에서만 순서를 바꾼다. 같은 묶음은 이어져 있어야 하고, 혼자인 항목은 손잡이가 없다
+  group?: string;
 }
 
 interface AdminSortableListProps {
@@ -49,12 +52,23 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  const groups = new Map<string, AdminListItem[]>();
+  for (const item of shownItems) {
+    const key = item.group ?? contextId;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+
   const indexOf = (id: UniqueIdentifier) => shownItems.findIndex((item) => item.id === id);
   const describe = (id: UniqueIdentifier) => shownItems[indexOf(id)]?.title ?? "";
+  // 묶음이 있으면 묶음 안의 자리로 알린다
+  const describePlace = (id: UniqueIdentifier) => {
+    const siblings = [...groups.values()].find((items) => items.some((item) => item.id === id)) ?? [];
+    return `${siblings.length}개 중 ${siblings.findIndex((item) => item.id === id) + 1}번째 자리`;
+  };
   const announcements: Announcements = {
     onDragStart: ({ active }) => `${describe(active.id)}을(를) 잡았습니다.`,
-    onDragOver: ({ over }) => (over ? `${shownItems.length}개 중 ${indexOf(over.id) + 1}번째 자리입니다.` : undefined),
-    onDragEnd: ({ over }) => (over ? `${indexOf(over.id) + 1}번째 자리에 놓았습니다.` : "제자리에 놓았습니다."),
+    onDragOver: ({ over }) => (over ? `${describePlace(over.id)}입니다.` : undefined),
+    onDragEnd: ({ over }) => (over ? `${describePlace(over.id)}에 놓았습니다.` : "제자리에 놓았습니다."),
     onDragCancel: () => "취소했습니다.",
   };
 
@@ -98,22 +112,42 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
           accessibility={{ announcements, screenReaderInstructions: { draggable: instructions } }}
           onDragEnd={moveItem}
         >
-          <SortableContext items={shownItems.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
-            <ul className={styles.rows}>
-              {shownItems.map((item) => (
-                <SortableRow key={item.id} item={item} editHref={`${basePath}/${item.id}`} onDelete={() => confirmDelete(item)} />
-              ))}
-            </ul>
-          </SortableContext>
+          <ul className={styles.rows}>
+            {[...groups].map(([groupId, groupItems]) => (
+              <SortableContext key={groupId} id={groupId} items={groupItems.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+                {groupItems.map((item) => (
+                  <SortableRow
+                    key={item.id}
+                    item={item}
+                    groupId={groupId}
+                    isFixed={item.group !== undefined && groupItems.length === 1}
+                    editHref={`${basePath}/${item.id}`}
+                    onDelete={() => confirmDelete(item)}
+                  />
+                ))}
+              </SortableContext>
+            ))}
+          </ul>
         </DndContext>
       )}
     </Paper>
   );
 }
 
-function SortableRow({ item, editHref, onDelete }: { item: AdminListItem; editHref: string; onDelete: () => void }) {
+interface SortableRowProps {
+  item: AdminListItem;
+  groupId: string;
+  isFixed: boolean;
+  editHref: string;
+  onDelete: () => void;
+}
+
+function SortableRow({ item, groupId, isFixed, editHref, onDelete }: SortableRowProps) {
+  const { active } = useDndContext();
+  const isOtherGroupMoving = active !== null && active.data.current?.sortable.containerId !== groupId;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
+    disabled: { draggable: isFixed, droppable: isOtherGroupMoving },
     attributes: { roleDescription: "순서를 바꿀 수 있는 항목" },
   });
 
@@ -124,15 +158,19 @@ function SortableRow({ item, editHref, onDelete }: { item: AdminListItem; editHr
       // 세로로만 움직여 좁은 화면에서 옆으로 넘치지 않게 한다
       style={{ transform: transform ? `translateY(${transform.y}px)` : undefined, transition }}
     >
-      <ActionIcon
-        ref={setActivatorNodeRef}
-        className={styles.handle}
-        aria-label={`${item.title} 순서 바꾸기`}
-        {...attributes}
-        {...listeners}
-      >
-        <IconGripVertical />
-      </ActionIcon>
+      {isFixed ? (
+        <span className={styles.handlePlace} />
+      ) : (
+        <ActionIcon
+          ref={setActivatorNodeRef}
+          className={styles.handle}
+          aria-label={`${item.title} 순서 바꾸기`}
+          {...attributes}
+          {...listeners}
+        >
+          <IconGripVertical />
+        </ActionIcon>
+      )}
       <div className={styles.text}>
         <p className={styles.title}>{item.title}</p>
         <p className={styles.summary}>{item.summary}</p>

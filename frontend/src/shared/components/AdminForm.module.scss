@@ -1,10 +1,21 @@
 @use "tokens";
 
+// 내용이 짧아도 저장 막대가 화면 아래에 오도록 본문의 남은 높이를 채운다
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .body,
 .sections {
   display: grid;
   gap: var(--space-5);
   align-items: start;
+}
+
+.body {
+  margin-bottom: var(--space-6);
 }
 
 .withPreview {
@@ -74,7 +85,7 @@
   gap: var(--space-2);
   align-items: center;
   padding: var(--space-3) var(--space-4);
-  margin: var(--space-6) calc(-1 * var(--space-4)) 0;
+  margin: auto calc(-1 * var(--space-4)) 0;
   background: var(--color-paper);
   border-top: var(--border-width) solid var(--color-line);
 
