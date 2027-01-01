@@ -11,13 +11,14 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { ActionIcon, Badge, Button, Paper, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconGripVertical, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { startTransition, useId, useOptimistic } from "react";
 import type { ActionResult } from "../lib/actionResult";
+import { moveInGroups } from "../lib/moveInGroups";
 import { runAction } from "../lib/runAction";
 import styles from "./AdminSortableList.module.scss";
 
@@ -25,6 +26,8 @@ export interface AdminListItem {
   id: string;
   title: string;
   summary: string;
+  // 공개 화면에서 모이는 묶음의 이름. 같은 묶음은 이어져 있어야 한다
+  group?: string;
 }
 
 interface AdminSortableListProps {
@@ -50,17 +53,24 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
   );
 
   const indexOf = (id: UniqueIdentifier) => shownItems.findIndex((item) => item.id === id);
+  const moveItems = (from: UniqueIdentifier, to: UniqueIdentifier) => moveInGroups(shownItems, indexOf(from), indexOf(to));
   const describe = (id: UniqueIdentifier) => shownItems[indexOf(id)]?.title ?? "";
   const announcements: Announcements = {
     onDragStart: ({ active }) => `${describe(active.id)}을(를) 잡았습니다.`,
     onDragOver: ({ over }) => (over ? `${shownItems.length}개 중 ${indexOf(over.id) + 1}번째 자리입니다.` : undefined),
-    onDragEnd: ({ over }) => (over ? `${indexOf(over.id) + 1}번째 자리에 놓았습니다.` : "제자리에 놓았습니다."),
+    onDragEnd: ({ active, over }) => {
+      if (!over) return "제자리에 놓았습니다.";
+      const position = moveItems(active.id, over.id).findIndex(({ id }) => id === active.id);
+      return `${position + 1}번째 자리에 놓았습니다.`;
+    },
     onDragCancel: () => "취소했습니다.",
   };
 
   const moveItem = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    const moved = arrayMove([...shownItems], indexOf(active.id), indexOf(over.id));
+    const moved = moveItems(active.id, over.id);
+    // 묶음으로 모이면서 제자리로 돌아오면 저장할 것이 없다
+    if (moved.every(({ id }, index) => id === shownItems[index]?.id)) return;
     startTransition(async () => {
       showItems(moved);
       await runAction(() => onSaveOrder(moved.map(({ id }) => id)));
@@ -100,8 +110,14 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
         >
           <SortableContext items={shownItems.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
             <ul className={styles.rows}>
-              {shownItems.map((item) => (
-                <SortableRow key={item.id} item={item} editHref={`${basePath}/${item.id}`} onDelete={() => confirmDelete(item)} />
+              {shownItems.map((item, index) => (
+                <SortableRow
+                  key={item.id}
+                  item={item}
+                  startsGroup={item.group !== undefined && item.group !== shownItems[index - 1]?.group}
+                  editHref={`${basePath}/${item.id}`}
+                  onDelete={() => confirmDelete(item)}
+                />
               ))}
             </ul>
           </SortableContext>
@@ -111,7 +127,14 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
   );
 }
 
-function SortableRow({ item, editHref, onDelete }: { item: AdminListItem; editHref: string; onDelete: () => void }) {
+interface SortableRowProps {
+  item: AdminListItem;
+  startsGroup: boolean;
+  editHref: string;
+  onDelete: () => void;
+}
+
+function SortableRow({ item, startsGroup, editHref, onDelete }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     attributes: { roleDescription: "순서를 바꿀 수 있는 항목" },
@@ -124,6 +147,7 @@ function SortableRow({ item, editHref, onDelete }: { item: AdminListItem; editHr
       // 세로로만 움직여 좁은 화면에서 옆으로 넘치지 않게 한다
       style={{ transform: transform ? `translateY(${transform.y}px)` : undefined, transition }}
     >
+      {startsGroup ? <p className={styles.group}>{item.group}</p> : null}
       <ActionIcon
         ref={setActivatorNodeRef}
         className={styles.handle}
