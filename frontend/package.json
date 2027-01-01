@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "rm -f .next/standalone/.env .next/standalone/.env.production",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run"

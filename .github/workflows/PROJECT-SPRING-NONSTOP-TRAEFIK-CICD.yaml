@@ -1,0 +1,354 @@
+# ===================================================================
+# 서버 무중단 배포 (Traefik 블루그린, SSH + Docker)
+# ===================================================================
+#
+# 새 버전을 다른 색 컨테이너로 켜고, 정상인 것을 확인한 뒤 이전 컨테이너를 연결에서 빼고 끈다.
+#
+# 🔑 GitHub Secrets: APPLICATION_PROD_YML, DOCKERHUB_USERNAME, DOCKERHUB_TOKEN, SERVER_HOST, SERVER_USER, SERVER_PASSWORD, SERVER_FINGERPRINT(선택)
+#
+# 💡 서버에 미리 있어야 하는 것
+#   - traefik-network에서 도는 traefik 컨테이너
+#   - DSM 역방향 프록시: https://api.chuseok22.com → http://localhost:8079
+# ===================================================================
+
+name: PROJECT-SPRING-NONSTOP-TRAEFIK-CICD
+
+on:
+  push:
+    branches:
+      - main
+    paths: ['backend/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_NAME: "chuseok22-site"
+  PROJECT_PATH: "backend"
+  SPRING_PROFILE: "prod"
+  JAVA_VERSION: "21"
+
+  # 📦 설정 파일을 두는 NAS 폴더. 이미지는 공개라 설정 파일을 넣지 않는다
+  CONFIG_HOST_PATH: "/volume1/projects/chuseok22-site"
+
+  # 📁 업로드 파일 볼륨. true로 바꾸면 연결한다
+  ENABLE_VOLUME_MOUNT: "false"
+  VOLUME_HOST_PATH: "/volume1/project/chuseok22-site/backend"
+  VOLUME_CONTAINER_PATH: "/mnt/chuseok22-site-backend"
+
+  # 🔌 SSH
+  SSH_PORT: "2022"
+
+  # 🚦 Traefik
+  TRAEFIK_NETWORK: "traefik-network"
+  TRAEFIK_PORT: "8079"  # NAS 안에서만 열려 있다
+  ROUTER_HOST: "api.chuseok22.com"
+
+  # 🐳 컨테이너. 뒤에 -blue, -green이 붙는다. Traefik 라우터와 서비스 이름으로도 쓴다
+  CONTAINER_NAME: "chuseok22-site-server"
+  CONTAINER_INTERNAL_PORT: "8080"
+
+  # ⏱️ 상태 확인과 종료
+  HEALTHCHECK_PATH: "/actuator/health"
+  HEALTHCHECK_COMMAND: "curl -fsS -o /dev/null http://127.0.0.1:8080/actuator/health"
+  HEALTHCHECK_MAX_RETRIES: "90"  # 2초 간격으로 3분
+  STOP_TIMEOUT_SECONDS: "70"  # 처리하던 요청을 기다리는 60초보다 길게
+
+# 도는 배포는 끝까지 두고(도중에 끊으면 두 색이 남는다), 기다리는 배포는 마지막 하나만 남긴다
+concurrency:
+  group: deploy-chuseok22-site-server
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Spring Boot application
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_PATH }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      # 빠진 Secret은 빌드를 마친 뒤에야 원인을 알기 어려운 오류로 드러나므로 먼저 확인한다
+      - name: Preflight check
+        env:
+          APPLICATION_PROD_YML: ${{ secrets.APPLICATION_PROD_YML }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          fail=0
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error title=Preflight check::운영 배포는 main에서만 실행한다"
+            fail=1
+          fi
+          for name in APPLICATION_PROD_YML DOCKERHUB_USERNAME DOCKERHUB_TOKEN SERVER_HOST SERVER_USER SERVER_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Preflight check::Secret ${name} is missing. Add it under Settings > Secrets and variables > Actions > New repository secret"
+              fail=1
+            fi
+          done
+          [ "$fail" = "0" ] || exit 1
+          echo "✅ Preflight check passed"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Make Gradle Wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew clean build -x test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to DockerHub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Cache Docker layers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-backend-${{ hashFiles(format('{0}/Dockerfile', env.PROJECT_PATH)) }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-backend-
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
+        with:
+          context: ${{ env.PROJECT_PATH }}
+          file: ${{ env.PROJECT_PATH }}/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.PROJECT_NAME }}:${{ github.ref_name }}
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
+
+      - name: Move Docker cache
+        run: |
+          rm -rf /tmp/.buildx-cache
+          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+  deploy:
+    name: Deploy to remote server
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      # SSH 접속이 잠깐 끊겨 옛 버전으로 남지 않도록 30초 뒤 한 번 더 시도한다
+      - name: Deploy
+        id: deploy
+        continue-on-error: true
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        env: &deploy_env
+          BRANCH_REF: ${{ github.ref_name }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          APPLICATION_PROD_YML: ${{ secrets.APPLICATION_PROD_YML }}
+        with: &deploy_with
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: ${{ env.SSH_PORT }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}  # 비어 있으면 서버의 호스트 키를 확인하지 않는다
+          command_timeout: 20m
+          envs: SERVER_PASSWORD,BRANCH_REF,APPLICATION_PROD_YML
+          script: |
+            set -e
+            export PATH=$PATH:/usr/local/bin
+            SUDO() { printf '%s\n' "$SERVER_PASSWORD" | sudo -S -p '' "$@"; }
+
+            NAME="${{ env.CONTAINER_NAME }}"
+            IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.PROJECT_NAME }}:${BRANCH_REF}"
+            ROUTER_HOST="${{ env.ROUTER_HOST }}"
+            STOP_TIMEOUT=${{ env.STOP_TIMEOUT_SECONDS }}
+
+            # SSH가 끊겨 다시 시도할 때 앞선 실행이 서버에 남아 있을 수 있다. 끝날 때까지 기다린다
+            exec 9>"/tmp/$NAME-deploy.lock"
+            flock -w 300 9 || { echo "❌ 앞선 배포가 끝나지 않아 멈춥니다"; exit 1; }
+
+            has_container() { SUDO docker ps -a --format '{{.Names}}' | grep -Fxq -- "$1"; }
+            health_of() { SUDO docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$1" 2>/dev/null || true; }
+
+            # 도메인으로 확인하면 이전 컨테이너가 대신 답할 수 있어, 그 컨테이너의 상태를 직접 본다
+            wait_until_healthy() {
+              for i in $(seq 1 ${{ env.HEALTHCHECK_MAX_RETRIES }}); do
+                if [ "$(health_of "$1")" = "healthy" ]; then
+                  echo "✅ Health check passed: $1 (attempt $i)"
+                  return 0
+                fi
+                sleep 2
+              done
+              echo "❌ Health check failed: $1"
+              return 1
+            }
+
+            # 상태 확인을 일부러 실패시켜, 컨테이너는 켜 둔 채 Traefik이 새 요청을 보내지 않게 한다
+            drain() {
+              SUDO docker exec "$1" touch /tmp/drain
+              for i in $(seq 1 30); do
+                if [ "$(health_of "$1")" = "unhealthy" ]; then
+                  # Traefik이 바뀐 상태를 반영할 시간
+                  sleep 4
+                  echo "🚰 Drained: $1"
+                  return 0
+                fi
+                sleep 1
+              done
+              echo "❌ Not drained: $1"
+              return 1
+            }
+
+            # 배포하는 사이 다시 정상이 될 수 있어 지금 상태로 정하고, 읽지 못하면($2는 처음 상태) 연결돼 있다고 보고 뺀다
+            drain_if_routed() {
+              case "$(health_of "$1"):$2" in healthy:*|:healthy|:starting|:unhealthy) drain "$1" ;; esac
+            }
+
+            # 처리하던 요청을 끝낼 시간을 주고 끈 뒤, 그 컨테이너와 이미지만 지운다
+            remove_container() {
+              SUDO timeout $((STOP_TIMEOUT + 20)) docker stop -t "$STOP_TIMEOUT" "$1" >/dev/null || { echo "⚠️ $1 이 꺼지지 않습니다"; return 1; }
+              removed_image=$(SUDO docker inspect --format '{{.Image}}' "$1")
+              SUDO docker rm "$1" >/dev/null
+              SUDO docker rmi "$removed_image" >/dev/null 2>&1 || echo "ℹ️ 다른 컨테이너가 쓰는 이미지라 남깁니다"
+            }
+
+            check_route() {
+              for i in $(seq 1 5); do
+                code=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' -H "Host: $ROUTER_HOST" "http://127.0.0.1:${{ env.TRAEFIK_PORT }}${{ env.HEALTHCHECK_PATH }}" || true)
+                if [ "$code" = "200" ]; then
+                  echo "✅ Traefik route check passed: $ROUTER_HOST"
+                  return 0
+                fi
+                sleep 2
+              done
+              echo "❌ Traefik route check failed: $ROUTER_HOST (HTTP $code)"
+              return 1
+            }
+
+            if ! SUDO docker ps --format '{{.Names}}' | grep -Fxq traefik; then
+              echo "❌ Traefik이 꺼져 있어 배포를 시작하지 않습니다"
+              exit 1
+            fi
+
+            echo "⬇️ Pulling Docker image: $IMAGE"
+            SUDO docker pull "$IMAGE"
+
+            # ============================================================
+            # 요청을 받고 있는 색은 그대로 두고 다른 색에 새 버전을 켠다
+            # ============================================================
+            # 읽지 못한 것을 "없다"로 보면 서비스 중인 컨테이너를 지우게 되므로, 하나라도 모르면 지우기 전에 멈춘다
+            read_state() {
+              names=$(SUDO docker ps -a --format '{{.Names}}') || return 1
+              printf '%s\n' "$names" | grep -Fxq -- "$1" || { echo absent; return 0; }
+              state=$(health_of "$1")
+              case "$state" in healthy|unhealthy|starting) echo "$state" ;; *) return 1 ;; esac
+            }
+            BLUE_STATE=$(read_state "$NAME-blue") && GREEN_STATE=$(read_state "$NAME-green") || {
+              echo "❌ 컨테이너 상태를 읽지 못해 배포를 시작하지 않습니다. 켜져 있던 컨테이너는 그대로 둡니다"
+              exit 1
+            }
+
+            if [ "$BLUE_STATE" = "healthy" ]; then
+              OLD="$NAME-blue"; OLD_STATE="$BLUE_STATE"; NEW="$NAME-green"; NEW_STATE="$GREEN_STATE"
+            else
+              OLD="$NAME-green"; OLD_STATE="$GREEN_STATE"; NEW="$NAME-blue"; NEW_STATE="$BLUE_STATE"
+            fi
+            echo "🎨 $OLD($OLD_STATE) → $NEW($NEW_STATE)"
+
+            # Secret의 내용을 서버 파일로 두고 컨테이너에 연결한다
+            CONFIG_FILE="${{ env.CONFIG_HOST_PATH }}/application-prod.yml"
+            CONFIG_TEMP=$(umask 077 && mktemp)
+            printf '%s\n' "$APPLICATION_PROD_YML" > "$CONFIG_TEMP"
+            SUDO mkdir -p "${{ env.CONFIG_HOST_PATH }}"
+            SUDO cp "$CONFIG_TEMP" "$CONFIG_FILE"
+            SUDO chmod 600 "$CONFIG_FILE"
+            rm -f "$CONFIG_TEMP"
+
+            VOLUME_MOUNT_OPTION=""
+            if [ "${{ env.ENABLE_VOLUME_MOUNT }}" = "true" ]; then
+              SUDO mkdir -p "${{ env.VOLUME_HOST_PATH }}"
+              VOLUME_MOUNT_OPTION="-v ${{ env.VOLUME_HOST_PATH }}:${{ env.VOLUME_CONTAINER_PATH }}"
+            fi
+
+            if [ "$NEW_STATE" != "absent" ]; then
+              echo "🧹 지난 배포에서 남은 $NEW 를 지웁니다"
+              drain_if_routed "$NEW" "$NEW_STATE"
+              remove_container "$NEW"
+            fi
+
+            DEPLOY_OK=false
+            rollback_on_failure() {
+              status=$?
+              if [ "$DEPLOY_OK" != "true" ]; then
+                echo "⚠️ Deploy failed: keeping $OLD"
+                SUDO docker logs --tail 50 "$NEW" || true
+                if [ "$OLD_STATE" != "absent" ]; then
+                  # 이전 컨테이너를 다시 연결한 뒤에만 새 컨테이너를 지운다
+                  SUDO docker exec "$OLD" rm -f /tmp/drain && wait_until_healthy "$OLD" || exit $status
+                  sleep 4
+                fi
+                SUDO docker rm -f "$NEW" || true
+              fi
+              exit $status
+            }
+            trap rollback_on_failure EXIT
+
+            # 두 색의 라벨이 같아야 Traefik이 하나의 서비스로 묶는다. 다르면 둘 다 연결하지 않는다
+            SUDO docker run -d \
+              --name "$NEW" \
+              --network "${{ env.TRAEFIK_NETWORK }}" \
+              --restart unless-stopped \
+              --health-cmd "[ ! -f /tmp/drain ] && ${{ env.HEALTHCHECK_COMMAND }}" \
+              --health-interval 3s \
+              --health-timeout 5s \
+              --health-retries 3 \
+              --label "traefik.enable=true" \
+              --label "traefik.http.routers.$NAME.rule=Host(\`$ROUTER_HOST\`)" \
+              --label "traefik.http.routers.$NAME.entrypoints=web" \
+              --label "traefik.http.services.$NAME.loadbalancer.server.port=${{ env.CONTAINER_INTERNAL_PORT }}" \
+              -e TZ=Asia/Seoul \
+              -v /etc/localtime:/etc/localtime:ro \
+              -e "SPRING_PROFILES_ACTIVE=${{ env.SPRING_PROFILE }}" \
+              -e SERVER_SHUTDOWN=graceful \
+              -e SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE=60s \
+              -v "$CONFIG_FILE:/app/config/application-prod.yml:ro" \
+              $VOLUME_MOUNT_OPTION \
+              "$IMAGE"
+
+            wait_until_healthy "$NEW"
+            # Traefik이 새 컨테이너를 연결할 시간
+            sleep 4
+
+            # ============================================================
+            # 이전 컨테이너를 연결에서 빼고, 새 컨테이너가 답하는지 확인한 뒤 끈다
+            # ============================================================
+            drain_if_routed "$OLD" "$OLD_STATE"
+            check_route
+            DEPLOY_OK=true
+
+            if has_container "$OLD"; then
+              # 새 컨테이너는 이미 확인했으므로 이전 컨테이너가 꺼지지 않아도 배포는 끝낸다
+              remove_container "$OLD" || true
+            fi
+            echo "✅ Deploy completed: $NEW"
+
+      - name: Wait before retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy (retry)
+        if: steps.deploy.outcome == 'failure'
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        env: *deploy_env
+        with: *deploy_with
