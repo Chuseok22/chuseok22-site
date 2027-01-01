@@ -1,28 +1,18 @@
 "use client";
 
 import { TextInput } from "@mantine/core";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { AdminForm, AdminFormSection } from "@/shared/components/AdminForm";
-import { runAction } from "@/shared/lib/runAction";
+import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
 import { createPostCategory, updatePostCategory } from "../api/actions";
 import { type PostCategoryFormValues, postCategoryAdminPath, postMaxLength, slugHint, slugPattern } from "../model/postForm";
 
 export function PostCategoryForm({ id, initialValues }: { id?: string; initialValues: PostCategoryFormValues }) {
-  const router = useRouter();
   const { register, handleSubmit, reset, formState } = useForm<PostCategoryFormValues>({ defaultValues: initialValues });
 
-  const save = handleSubmit(async (values) => {
-    if (!(await runAction(() => (id ? updatePostCategory(id, values) : createPostCategory(values))))) return;
-    if (id) {
-      // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
-      reset(values, { keepValues: true });
-      return;
-    }
-    // 떠난 화면도 입력을 기억하므로 비우지 않으면 다음 추가 화면에 방금 쓴 글이 남는다
-    reset();
-    router.replace(postCategoryAdminPath);
-  });
+  const save = handleSubmit(
+    useSaveEntry({ id, listPath: postCategoryAdminPath, reset, onCreate: createPostCategory, onUpdate: updatePostCategory }),
+  );
 
   return (
     <AdminForm isDirty={formState.isDirty} isSaving={formState.isSubmitting} onSubmit={save} onReset={() => reset()}>

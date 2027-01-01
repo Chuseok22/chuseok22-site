@@ -2,7 +2,7 @@
 
 import { Text } from "@mantine/core";
 import { unstable_rethrow } from "next/navigation";
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, startTransition, useEffect, useRef, useState } from "react";
 import { type Control, useWatch } from "react-hook-form";
 import { requestFailedMessage } from "@/shared/lib/runAction";
 import { previewPost } from "../api/actions";
@@ -42,7 +42,8 @@ export function PostPreview({ ref, className, control, images, initialContent, i
       if (isStale) return;
       if ("body" in result) {
         shownContent.current = content;
-        setBody(result.body);
+        // 받은 화면의 부품이 도착할 때까지 이전 미리보기를 둔다. 그냥 바꾸면 화면 전체가 잠깐 가려져 편집기가 커서를 잃는다
+        startTransition(() => setBody(result.body));
       }
       setFailure("message" in result ? result.message : null);
     }, PAUSE_MS);

@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "tokens";
 
 // 내용이 짧아도 저장 막대가 화면 아래에 오도록 본문의 남은 높이를 채운다
@@ -85,8 +86,10 @@
   bottom: 0;
   z-index: var(--z-raised);
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
+  justify-content: flex-end;
   padding: var(--space-3) var(--space-4);
   margin: auto calc(-1 * var(--space-4)) 0;
   background: var(--color-paper);
@@ -98,6 +101,15 @@
   }
 }
 
+// 버튼이 여럿이라 자리가 모자라면 윗줄로 올라간다
 .saveStatus {
-  flex: 1;
+  flex: 1 0 auto;
+}
+
+.saveBar button {
+  flex: none;
+
+  @media (width < map.get(tokens.$breakpoints, "sm")) {
+    padding-inline: var(--space-3);
+  }
 }

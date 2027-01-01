@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useTransition } from "react";
 import { FILTER_MAX_LENGTH, isFiltered, type PostFilter, toFilterQuery } from "../model/postFilter";
-import { postAdminPath, postCategoryAdminPath, statusLabels } from "../model/postForm";
+import { newPostLinkId, postAdminPath, postCategoryAdminPath, statusLabels } from "../model/postForm";
 import type { PostCategory, PostStatus } from "../model/types";
 import styles from "./PostAdminFilter.module.scss";
 
@@ -46,7 +46,7 @@ export function PostAdminFilter({ filter, status, categories, totalItems, totalP
         <Button component={Link} href={postCategoryAdminPath} variant="default">
           분류 관리
         </Button>
-        <Button component={Link} href={`${postAdminPath}/new`} leftSection={<IconPlus />}>
+        <Button id={newPostLinkId} component={Link} href={`${postAdminPath}/new`} leftSection={<IconPlus />}>
           글쓰기
         </Button>
       </div>

@@ -73,11 +73,13 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
     return save(!isDraft)(event);
   };
 
-  const confirmUnpublish = () =>
+  const hideLabel = status === "scheduled" ? "예약 취소" : "감추기";
+
+  const confirmHide = () =>
     modals.openConfirmModal({
-      title: "초안으로 되돌릴까요?",
-      children: "지금 쓴 내용을 저장하고 공개 화면에서 글을 감춥니다. 공개 시각은 남아 있어 다시 공개할 수 있습니다.",
-      labels: { confirm: "초안으로 되돌리기", cancel: "취소" },
+      title: status === "scheduled" ? "예약을 취소할까요?" : "글을 감출까요?",
+      children: "지금 쓴 내용을 저장하고 초안으로 바꿉니다. 공개 화면에는 보이지 않습니다. 공개 시각은 남아 있어 다시 공개할 수 있습니다.",
+      labels: { confirm: hideLabel, cancel: "그대로 두기" },
       onConfirm: () => save(false)(),
     });
 
@@ -104,8 +106,8 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
             초안 저장
           </Button>
         ) : (
-          <Button variant="default" disabled={isLocked} onClick={confirmUnpublish}>
-            초안으로 되돌리기
+          <Button variant="default" disabled={isLocked} onClick={confirmHide}>
+            {hideLabel}
           </Button>
         )}
         <Button type="submit" value="publish" disabled={(status !== "draft" && !isDirty) || isUploading} loading={isSubmitting}>

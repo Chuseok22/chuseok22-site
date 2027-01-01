@@ -17,6 +17,7 @@ export interface PostFormValues {
 }
 
 export const postAdminPath = "/admin/posts";
+export const newPostLinkId = "new-post";
 export const postCategoryAdminPath = `${postAdminPath}/categories`;
 
 export const emptyPost: PostFormValues = {

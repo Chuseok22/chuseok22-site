@@ -17,7 +17,11 @@
   align-items: center;
 
   > :first-child {
-    flex: 1 0 auto;
+    flex: 1 0 100%;
+
+    @include tokens.respond-up(sm) {
+      flex: 1 0 auto;
+    }
   }
 
   svg {
