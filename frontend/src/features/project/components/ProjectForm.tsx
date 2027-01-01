@@ -13,6 +13,8 @@ import { runAction } from "@/shared/lib/runAction";
 import { createProject, updateProject } from "../api/actions";
 import {
   emptyLabeledValue,
+  findDetailGroupProblems,
+  findSlideProblems,
   projectAdminPath,
   type ProjectFormValues,
   projectMaxLength,
@@ -41,7 +43,9 @@ const panelKinds: { value: ProjectFormValues["panel"]["kind"]; label: string }[]
 
 export function ProjectForm({ id, initialValues }: { id?: string; initialValues: ProjectFormValues }) {
   const router = useRouter();
-  const { control, register, handleSubmit, reset, formState } = useForm<ProjectFormValues>({ defaultValues: initialValues });
+  const { control, register, handleSubmit, reset, getValues, formState } = useForm<ProjectFormValues>({
+    defaultValues: initialValues,
+  });
   const draft = useWatch({ control, compute: (values) => values });
 
   const save = handleSubmit(async (values) => {
@@ -55,6 +59,15 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
     reset();
     router.replace(projectAdminPath);
   });
+
+  const describeSlide = (index: number) => {
+    const slide = getValues(`slides.${index}`);
+    return { title: slide.caption, problems: findSlideProblems(slide) };
+  };
+  const describeDetailGroup = (index: number) => {
+    const group = getValues(`detailGroups.${index}`);
+    return { title: group.title, problems: findDetailGroupProblems(group) };
+  };
 
   return (
     <AdminForm
@@ -121,6 +134,7 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
               name="slides"
               label="캡처"
               emptyRow={{ caption: "", alt: "", image: null }}
+              describeRow={describeSlide}
               renderAppender={(append) => (
                 <SlideUpload onUpload={(image) => append({ caption: "", alt: "", image }, { shouldFocus: false })} />
               )}
@@ -262,6 +276,7 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
               name="detailGroups"
               label="상세 묶음"
               emptyRow={{ title: "", rows: [emptyAccordionRow] }}
+              describeRow={describeDetailGroup}
             >
               {(groupIndex) => (
                 <>

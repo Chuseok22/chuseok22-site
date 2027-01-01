@@ -96,6 +96,16 @@ function toPanel({ kind, title, rows }: ProjectFormValues["panel"]): ProjectPane
   return kind === "scope" ? { kind, title, rows } : { kind, title, figures: rows };
 }
 
+// 저장을 막는 빈 입력의 이름. 접힌 줄에도 보여 준다
+export function findSlideProblems({ caption, alt }: SlideFormValues): string[] {
+  return [...(caption.trim() ? [] : ["설명"]), ...(alt.trim() ? [] : ["대체 글"])];
+}
+
+export function findDetailGroupProblems({ title, rows }: ProjectFormValues["detailGroups"][number]): string[] {
+  const hasBlankRow = rows.some(({ label, summary, body }) => !label.trim() || !summary.trim() || !body.trim());
+  return [...(title.trim() ? [] : ["묶음 제목"]), ...(rows.length === 0 || hasBlankRow ? ["펼침 항목"] : [])];
+}
+
 // 프로젝트마다 글과 화면 캡처를 센다
 export function getProjectStatus(projects: readonly Project[]): ContentStatus {
   if (projects.length === 0) return { filled: 0, total: 1, missing: ["프로젝트를 아직 쓰지 않았습니다"] };

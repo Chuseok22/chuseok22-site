@@ -1,4 +1,5 @@
 import {
+  IconBriefcase,
   IconCompass,
   IconLayoutGrid,
   IconPhotoX,
@@ -22,6 +23,7 @@ export const adminAreas = {
   profile: { href: "/admin/profile", label: "프로필", icon: <IconUser /> },
   approach: { href: "/admin/approach", label: "일하는 방식", icon: <IconCompass /> },
   projects: { href: "/admin/projects", label: "프로젝트", icon: <IconLayoutGrid /> },
+  career: { href: "/admin/career", label: "경력", icon: <IconBriefcase /> },
   background: { href: "/admin/background", label: "학력과 활동", icon: <IconSchool /> },
   awards: { href: "/admin/awards", label: "수상", icon: <IconTrophy /> },
   timeline: { href: "/admin/timeline", label: "타임라인", icon: <IconTimeline /> },

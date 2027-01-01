@@ -42,6 +42,43 @@
   @include tokens.respond-up(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--layout-touch-target);
+}
+
+.toggleText {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  justify-items: start;
+  min-width: 0;
+}
+
+.rowTitle {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
 }
 
 .add {
