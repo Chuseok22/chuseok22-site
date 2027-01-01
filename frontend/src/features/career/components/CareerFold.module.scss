@@ -72,3 +72,20 @@
   line-height: var(--line-height-lead);
   color: var(--color-section-text-body);
 }
+
+// 화면 폭으로 정한 배치를 모바일 배치로 되돌린다
+.compact {
+  .summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1-5) var(--space-3);
+  }
+
+  .preview {
+    grid-column: 1;
+  }
+
+  .marker {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

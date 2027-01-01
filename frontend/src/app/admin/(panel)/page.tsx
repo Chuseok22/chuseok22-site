@@ -4,6 +4,8 @@ import { getAwards } from "@/features/award/api/getAwards";
 import { getAwardStatus } from "@/features/award/model/awardForm";
 import { getBackground } from "@/features/background/api/getBackground";
 import { getBackgroundStatus } from "@/features/background/model/backgroundForm";
+import { getCareer } from "@/features/career/api/getCareer";
+import { getCareerStatus } from "@/features/career/model/careerForm";
 import { getProfile } from "@/features/profile/api/getProfile";
 import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { getProfileStatus } from "@/features/profile/model/profileForm";
@@ -16,9 +18,10 @@ import { requireAdmin } from "@/shared/lib/adminSession";
 
 async function Overview() {
   await requireAdmin();
-  const [profile, approach, background, awards, timeline] = await Promise.all([
+  const [profile, approach, career, background, awards, timeline] = await Promise.all([
     getProfile(),
     getApproach(),
+    getCareer(),
     getBackground(),
     getAwards(),
     getTimeline(),
@@ -28,6 +31,7 @@ async function Overview() {
       areas={[
         { ...adminAreas.profile, ...getProfileStatus(profile) },
         { ...adminAreas.approach, ...getApproachStatus(approach) },
+        { ...adminAreas.career, ...getCareerStatus(career) },
         { ...adminAreas.background, ...getBackgroundStatus(background) },
         { ...adminAreas.awards, ...getAwardStatus(awards) },
         { ...adminAreas.timeline, ...getTimelineStatus(timeline) },
