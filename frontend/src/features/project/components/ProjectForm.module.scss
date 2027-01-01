@@ -1,0 +1,18 @@
+@use "tokens";
+
+.sections {
+  display: grid;
+  gap: var(--space-5);
+
+  // 바로 갈 때 위쪽 막대와 구역 버튼에 제목이 가리지 않게 한다
+  > section {
+    scroll-margin-top: calc(var(--layout-header-height) + var(--layout-touch-target) + var(--space-5));
+  }
+}
+
+.kind {
+  justify-self: start;
+  max-width: 100%;
+  // 부품 안의 겹침 순서가 위쪽 막대 위로 올라오지 않게 가둔다
+  isolation: isolate;
+}

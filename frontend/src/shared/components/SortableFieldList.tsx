@@ -3,7 +3,7 @@
 import { ActionIcon, Button } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { type ReactNode, useRef } from "react";
-import { type Control, type FieldArray, type FieldArrayPath, type FieldValues, useFieldArray } from "react-hook-form";
+import { type Control, type FieldArray, type FieldArrayPath, type FieldValues, useFieldArray, type UseFieldArrayAppend } from "react-hook-form";
 import { wideField } from "./AdminForm";
 import styles from "./SortableFieldList.module.scss";
 import { SortableRows } from "./SortableRows";
@@ -16,6 +16,8 @@ interface SortableFieldListProps<Values extends FieldValues, Name extends FieldA
   emptyRow: FieldArray<Values, Name>;
   // 줄 하나의 입력. 이름은 `${name}.${index}.필드`로 등록한다
   children: (index: number) => ReactNode;
+  // 빈 줄 추가 말고 다른 방법으로 줄을 더할 때 쓴다. 추가 버튼 위에 놓인다
+  renderAppender?: (append: UseFieldArrayAppend<Values, Name>) => ReactNode;
 }
 
 // 폼 안에서 줄을 더하고 지우고 순서를 바꾼다. 폼을 저장할 때 통째로 저장된다
@@ -25,6 +27,7 @@ export function SortableFieldList<Values extends FieldValues, Name extends Field
   label,
   emptyRow,
   children,
+  renderAppender,
 }: SortableFieldListProps<Values, Name>) {
   const { fields, append, remove, move } = useFieldArray({ control, name });
   const addButton = useRef<HTMLButtonElement>(null);
@@ -53,6 +56,7 @@ export function SortableFieldList<Values extends FieldValues, Name extends Field
           </div>
         )}
       </SortableRows>
+      {renderAppender?.(append)}
       <Button ref={addButton} variant="default" leftSection={<IconPlus />} className={styles.add} onClick={() => append(emptyRow)}>
         {label} 추가
       </Button>

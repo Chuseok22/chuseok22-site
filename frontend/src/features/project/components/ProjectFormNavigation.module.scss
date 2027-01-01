@@ -1,0 +1,17 @@
+@use "tokens";
+
+// 좁은 화면에서는 위쪽을 가려 입력할 자리가 줄어들어 두지 않는다
+.navigation {
+  display: none;
+
+  @include tokens.respond-up(lg) {
+    position: sticky;
+    top: var(--layout-header-height);
+    z-index: var(--z-raised);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    background: var(--color-surface-raised);
+  }
+}

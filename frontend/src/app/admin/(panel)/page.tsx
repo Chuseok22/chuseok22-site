@@ -7,6 +7,8 @@ import { getBackgroundStatus } from "@/features/background/model/backgroundForm"
 import { getProfile } from "@/features/profile/api/getProfile";
 import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { getProfileStatus } from "@/features/profile/model/profileForm";
+import { getProjects } from "@/features/project/api/getProjects";
+import { getProjectStatus } from "@/features/project/model/projectForm";
 import { adminAreas } from "@/layouts/adminAreas";
 import { AdminOverview } from "@/layouts/AdminOverview";
 import { AdminPage } from "@/layouts/AdminPage";
@@ -14,9 +16,10 @@ import { requireAdmin } from "@/shared/lib/adminSession";
 
 async function Overview() {
   await requireAdmin();
-  const [profile, approach, background, awards] = await Promise.all([
+  const [profile, approach, projects, background, awards] = await Promise.all([
     getProfile(),
     getApproach(),
+    getProjects(),
     getBackground(),
     getAwards(),
   ]);
@@ -25,6 +28,7 @@ async function Overview() {
       areas={[
         { ...adminAreas.profile, ...getProfileStatus(profile) },
         { ...adminAreas.approach, ...getApproachStatus(approach) },
+        { ...adminAreas.projects, ...getProjectStatus(projects) },
         { ...adminAreas.background, ...getBackgroundStatus(background) },
         { ...adminAreas.awards, ...getAwardStatus(awards) },
       ]}

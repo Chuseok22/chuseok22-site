@@ -6,11 +6,17 @@ import { ProjectGallery } from "./ProjectGallery";
 import { ProjectPanelView } from "./ProjectPanelView";
 import { TechStack } from "./TechStack";
 
-export function ProjectCase({ project }: { project: Project }) {
+interface ProjectCaseProps {
+  project: Project;
+  // 좁은 자리(관리자 미리보기)에서는 화면이 넓어도 한 열로 쌓는다
+  isStacked?: boolean;
+}
+
+export function ProjectCase({ project, isStacked = false }: ProjectCaseProps) {
   const heading = `${project.id}-title`;
 
   return (
-    <article className={styles.case} aria-labelledby={heading}>
+    <article className={isStacked ? `${styles.case} ${styles.stacked}` : styles.case} aria-labelledby={heading}>
       <p className={styles.kicker} data-part="kicker">
         {project.kicker}
       </p>
@@ -26,8 +32,8 @@ export function ProjectCase({ project }: { project: Project }) {
               </p>
             ))}
             <dl className={styles.facts}>
-              {project.facts.map((fact) => (
-                <div className={styles.fact} key={fact.label}>
+              {project.facts.map((fact, index) => (
+                <div className={styles.fact} key={index}>
                   <dt className={styles.factLabel} data-part="factsDt">
                     {fact.label}
                   </dt>
@@ -41,7 +47,7 @@ export function ProjectCase({ project }: { project: Project }) {
                   <dt className={styles.factLabel}>링크</dt>
                   <dd className={styles.factValue}>
                     {project.links.map((link, index) => (
-                      <span key={link.href}>
+                      <span key={index}>
                         {index > 0 && " · "}
                         <a className={styles.link} href={link.href} target="_blank" rel="noopener noreferrer">
                           {link.label}
@@ -53,7 +59,7 @@ export function ProjectCase({ project }: { project: Project }) {
               )}
             </dl>
           </header>
-          <TechStack groups={project.techGroups} />
+          {project.techGroups.length > 0 && <TechStack groups={project.techGroups} />}
         </div>
         <div className={styles.mediaColumn}>
           <div data-part="exhibit">
@@ -64,8 +70,8 @@ export function ProjectCase({ project }: { project: Project }) {
             />
           </div>
           <div className={styles.details}>
-            {project.detailGroups.map((group) => (
-              <section key={group.title}>
+            {project.detailGroups.map((group, index) => (
+              <section key={index}>
                 <h4 className={styles.groupTitle} data-part="caseGroup">
                   {group.title}
                 </h4>
