@@ -1,0 +1,87 @@
+@use "tokens";
+@use "mixins";
+
+// 제목 링크가 행 전체를 덮는다. 태그만 그 위에 올려 따로 눌리게 한다
+.row {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(sm) {
+    grid-template-columns: minmax(0, 1fr) var(--layout-post-row-thumbnail);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+.text {
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-record);
+  letter-spacing: var(--letter-spacing-subheading);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .row:hover & {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-1);
+  }
+}
+
+.summary {
+  @include mixins.line-clamp(2);
+
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  @include mixins.tag-list;
+
+  margin-top: var(--space-3);
+}
+
+.tag {
+  @include mixins.tag-link;
+
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+// 좁은 화면에서는 제목과 요약만으로 훑는다
+.picture {
+  display: none;
+
+  @include tokens.respond-up(sm) {
+    display: block;
+  }
+}

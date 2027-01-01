@@ -1,0 +1,208 @@
+@use "tokens";
+
+.body {
+  font-size: var(--font-size-record);
+  line-height: var(--line-height-article);
+  letter-spacing: var(--letter-spacing-prose);
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote {
+    margin: var(--space-5) 0;
+  }
+
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-record);
+    letter-spacing: var(--letter-spacing-subheading);
+  }
+
+  h2 {
+    margin: var(--space-15) 0 var(--space-4);
+    font-size: var(--font-size-2xl);
+  }
+
+  h3 {
+    margin: var(--space-10) 0 var(--space-3);
+    font-size: var(--font-size-xl);
+  }
+
+  h4,
+  h5,
+  h6 {
+    margin: var(--space-8) 0 var(--space-2);
+    font-size: var(--font-size-record);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-control-line);
+    text-underline-offset: var(--space-1);
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: var(--space-6);
+  }
+
+  li {
+    margin: var(--space-1-5) 0;
+
+    > ul,
+    > ol {
+      margin: var(--space-1-5) 0;
+    }
+
+    &::marker {
+      color: var(--color-text-muted);
+    }
+  }
+
+  // 체크 목록은 상자가 글머리표를 대신한다
+  li:has(> input[type="checkbox"]),
+  li:has(> p > input[type="checkbox"]) {
+    list-style: none;
+    margin-left: calc(-1 * var(--space-6));
+  }
+
+  input[type="checkbox"] {
+    margin: 0 var(--space-2) 0 0;
+    accent-color: var(--color-ink);
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding-left: var(--space-5);
+    color: var(--color-text-secondary);
+    border-left: var(--border-width-strong) solid var(--color-ink);
+  }
+
+  hr {
+    margin: var(--space-12) 0;
+    border: 0;
+    border-top: var(--border-width) solid var(--color-line);
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: var(--space-7) auto;
+    border-radius: var(--radius-sm);
+  }
+
+  :not(pre) > code {
+    padding: var(--space-0-5) var(--space-1-25);
+    font-family: var(--font-family-mono);
+    font-size: 0.875em;
+    letter-spacing: normal;
+    background: var(--color-surface-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-body);
+    letter-spacing: normal;
+    overflow-wrap: normal;
+    tab-size: 4;
+
+    @include tokens.respond-up(sm) {
+      font-size: var(--font-size-sm);
+    }
+  }
+
+  code {
+    font-family: inherit;
+  }
+}
+
+.code {
+  --shiki-foreground: var(--color-accent);
+  --shiki-background: transparent;
+  --shiki-token-keyword: var(--color-code-keyword);
+  --shiki-token-string: var(--color-code-string);
+  --shiki-token-string-expression: var(--color-code-string);
+  --shiki-token-constant: var(--color-code-constant);
+  --shiki-token-function: var(--color-code-function);
+  --shiki-token-parameter: var(--color-accent);
+  --shiki-token-punctuation: var(--color-text-secondary);
+  --shiki-token-comment: var(--color-text-muted);
+  --shiki-token-link: var(--color-code-string);
+  --shiki-token-inserted: var(--color-code-string);
+  --shiki-token-deleted: var(--color-code-deleted);
+  --shiki-token-changed: var(--color-code-constant);
+
+  margin: var(--space-6) 0;
+  background: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+}
+
+.codeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  border-bottom: var(--border-width) solid var(--color-border-muted);
+}
+
+.table {
+  margin: var(--space-6) 0;
+  overflow-x: auto;
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-desc);
+
+  table {
+    min-width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    min-width: var(--layout-post-table-cell);
+    padding: var(--space-2-5) var(--space-3);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+
+  th {
+    font-weight: var(--font-weight-bold);
+    border-bottom: var(--border-width-strong) solid var(--color-ink);
+  }
+
+  // 마크다운에서 정한 열 정렬
+  [style*="right"] {
+    text-align: right;
+  }
+
+  [style*="center"] {
+    text-align: center;
+  }
+}

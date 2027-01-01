@@ -1,0 +1,115 @@
+@use "tokens";
+@use "mixins";
+
+.headings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-1-5) 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--color-ink);
+  }
+}
+
+.folded {
+  margin-bottom: var(--space-10);
+  border-block: var(--border-width) solid var(--color-line);
+
+  // 대표 이미지가 없으면 바로 위의 구분선을 함께 쓴다
+  &:first-child {
+    margin-top: calc(-1 * var(--space-8));
+    border-top: 0;
+  }
+
+  .headings {
+    padding-bottom: var(--space-4);
+  }
+
+  .link {
+    padding-block: var(--space-2-5);
+    color: var(--color-text-secondary);
+  }
+
+  [data-level="3"] {
+    padding-left: var(--space-5);
+  }
+
+  @include tokens.respond-up(lg) {
+    display: none;
+  }
+}
+
+.summary {
+  @include mixins.summary-reset;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-touch-target);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+
+  &::after {
+    content: "+";
+  }
+
+  .folded[open] &::after {
+    content: "−";
+  }
+}
+
+// 홈의 섹션 눈금(SectionRuler)과 같은 모양이다. 눈금 길이가 제목의 단계를 나타낸다
+.side {
+  display: none;
+
+  @include tokens.respond-up(lg) {
+    display: block;
+    position: sticky;
+    top: var(--scroll-padding);
+    max-height: calc(100svh - var(--scroll-padding) - var(--space-8));
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .link {
+    position: relative;
+    padding-left: var(--space-12);
+
+    &::before {
+      content: "";
+      position: absolute;
+      // 첫 줄 글자의 가운데에 맞춘다
+      top: calc(var(--space-1-5) + var(--font-size-sm) * 0.75);
+      left: 0;
+      width: var(--space-5);
+      height: var(--border-width);
+      background: var(--color-control-line);
+      transition: width var(--duration-fast) var(--ease-standard);
+    }
+
+    &[data-level="3"]::before {
+      width: var(--space-2-5);
+    }
+
+    &[aria-current="true"] {
+      font-weight: var(--font-weight-bold);
+      color: var(--color-ink);
+
+      &::before {
+        width: var(--layout-ruler-width);
+        height: var(--space-0-75);
+        background: var(--color-accent);
+      }
+    }
+  }
+}

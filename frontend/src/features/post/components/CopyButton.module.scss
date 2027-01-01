@@ -1,0 +1,14 @@
+.copy {
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-4);
+  font: inherit;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  &:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,18 @@
+@use "mixins";
+
+.title {
+  @include mixins.section-title;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+
+  a {
+    color: var(--color-ink);
+    text-underline-offset: var(--space-1);
+  }
+}

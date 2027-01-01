@@ -8,12 +8,19 @@ import type { NavigationItem } from "./navigationItems";
 import { getReadingProgress } from "./readingProgress";
 import styles from "./SiteHeader.module.scss";
 
-export function SiteHeader({ items }: { items: readonly NavigationItem[] }) {
+interface SiteHeaderProps {
+  items: readonly NavigationItem[];
+  // 홈이 아닌 화면에서 지금 있는 메뉴. 홈은 스크롤 위치로 정한다
+  currentId?: string;
+}
+
+export function SiteHeader({ items, currentId }: SiteHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
-  const activeId = useActiveSectionId(items.map((item) => item.id));
+  const sectionId = useActiveSectionId(items.map((item) => item.id));
+  const activeId = currentId ?? sectionId;
 
   // lg 이상에서는 메뉴가 인라인으로 펼쳐지므로 모바일 패널의 열림 상태를 되돌린다
   useEffect(() => {
@@ -70,15 +77,15 @@ export function SiteHeader({ items }: { items: readonly NavigationItem[] }) {
             >
               {items.map((item) => (
                 <li key={item.id}>
-                  <a
+                  <Link
                     className={styles.link}
-                    href={`#${item.id}`}
+                    href={item.href}
                     data-part="navLink"
                     aria-current={item.id === activeId ? "true" : undefined}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -1,0 +1,26 @@
+// 넓은 도식은 글자가 작아지지 않게 줄이는 대신 옆으로 넘긴다
+.diagram {
+  margin: var(--space-7) 0;
+  overflow-x: auto;
+
+  svg {
+    display: block;
+    min-width: min(var(--diagram-width), var(--layout-post-diagram));
+    height: auto;
+    margin-inline: auto;
+  }
+}
+
+.source {
+  margin: var(--space-6) 0;
+  background: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+}
+
+.failure {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  border-bottom: var(--border-width) solid var(--color-border-muted);
+}
