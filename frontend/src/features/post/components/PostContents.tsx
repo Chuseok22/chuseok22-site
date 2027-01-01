@@ -36,14 +36,6 @@ export function PostContents({ headings }: { headings: readonly PostHeading[] })
   const navRef = useRef<HTMLElement>(null);
   const activeId = useActiveSectionId(headings.map(({ id }) => id));
 
-  // 본문은 껍데기보다 늦게 도착해, 제목 주소로 바로 들어오면 브라우저가 그 제목을 찾지 못하고 맨 위에 남는다
-  useEffect(() => {
-    if (window.scrollY > 0) return;
-    const { href, hash } = window.location;
-    const target = headings.find(({ id }) => new URL(`#${id}`, href).hash === hash);
-    if (target) document.getElementById(target.id)?.scrollIntoView({ behavior: "instant" });
-  }, [headings]);
-
   // 목차가 화면보다 길면 지금 읽는 제목이 보이도록 목차만 넘긴다
   useEffect(() => {
     const nav = navRef.current;

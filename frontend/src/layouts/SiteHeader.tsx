@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useActiveSectionId } from "@/shared/hooks/useActiveSectionId";
+import { useLateHashTarget } from "@/shared/hooks/useLateHashTarget";
 import { useScrollFrame } from "@/shared/hooks/useScrollFrame";
 import type { NavigationItem } from "./navigationItems";
 import { getReadingProgress } from "./readingProgress";
@@ -21,6 +22,7 @@ export function SiteHeader({ items, currentId }: SiteHeaderProps) {
   const progressRef = useRef<HTMLDivElement>(null);
   const sectionId = useActiveSectionId(items.map((item) => item.id));
   const activeId = currentId ?? sectionId;
+  useLateHashTarget();
 
   // lg 이상에서는 메뉴가 인라인으로 펼쳐지므로 모바일 패널의 열림 상태를 되돌린다
   useEffect(() => {
