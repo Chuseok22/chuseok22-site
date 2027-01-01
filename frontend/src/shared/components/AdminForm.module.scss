@@ -1,0 +1,89 @@
+@use "tokens";
+
+.body,
+.sections {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.withPreview {
+  @include tokens.respond-up(xl) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.section {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+
+  @include tokens.respond-up(md) {
+    padding: var(--space-6);
+  }
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-5) var(--space-4);
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wideField {
+  grid-column: 1 / -1;
+}
+
+.preview {
+  // 미리보기 안의 겹침 순서가 위쪽 막대와 저장 막대 위로 올라오지 않게 가둔다
+  isolation: isolate;
+  overflow: hidden;
+
+  @include tokens.respond-up(xl) {
+    position: sticky;
+    top: calc(var(--layout-header-height) + var(--space-5));
+  }
+}
+
+.previewLabel {
+  padding: var(--space-2-5) var(--space-5);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.previewBody {
+  padding: var(--space-5);
+
+  @include tokens.respond-up(md) {
+    padding: var(--space-6);
+  }
+}
+
+// 본문의 좌우 여백까지 넓힌다
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-6) calc(-1 * var(--space-4)) 0;
+  background: var(--color-paper);
+  border-top: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(lg) {
+    padding-inline: var(--space-8);
+    margin-inline: calc(-1 * var(--space-8));
+  }
+}
+
+.saveStatus {
+  flex: 1;
+}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
-import { getProfile } from "@/features/profile/api/getProfile";
 import "@/styles/global.scss";
 
 // 가변 폰트라 weight를 생략하면 650, 750 같은 중간 굵기를 쓸 수 있다.
@@ -11,14 +10,12 @@ const notoSansKorean = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  return { title: `${profile.name} (${profile.englishName}) — ${profile.role}` };
-}
+export const metadata: Metadata = { title: "chuseok22" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={notoSansKorean.variable}>
+    // 관리자 화면의 Mantine은 이 속성이 있어야 첫 화면부터 밝은 색을 쓴다. 공개 화면은 읽지 않는다
+    <html lang="ko" className={notoSansKorean.variable} data-mantine-color-scheme="light">
       <body>{children}</body>
     </html>
   );

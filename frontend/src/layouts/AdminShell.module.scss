@@ -1,0 +1,192 @@
+@use "sass:map";
+@use "mixins";
+@use "tokens";
+
+.shell {
+  min-height: 100svh;
+  background: var(--color-surface-raised);
+
+  @include tokens.respond-up(lg) {
+    display: grid;
+    grid-template-columns: var(--layout-admin-rail) minmax(0, 1fr);
+  }
+}
+
+.rail {
+  display: none;
+
+  @include tokens.respond-up(lg) {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    padding: 0 var(--space-3);
+    overflow-y: auto;
+    color: var(--color-section-ink);
+    background: var(--color-section-bg);
+  }
+}
+
+.rail,
+.drawer {
+  :focus-visible {
+    outline-color: var(--color-section-ink);
+  }
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--letter-spacing-group);
+
+  small {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-section-muted);
+    letter-spacing: normal;
+  }
+
+  .rail > & {
+    align-items: center;
+    height: var(--layout-header-height);
+    padding: 0 var(--space-3);
+  }
+}
+
+.drawer,
+.drawerHeader {
+  color: var(--color-section-ink);
+  background: var(--color-section-bg);
+}
+
+.drawerClose {
+  color: inherit;
+
+  &:hover {
+    background: var(--color-section-card);
+  }
+}
+
+.list {
+  display: grid;
+  gap: var(--space-0-5);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.groupLabel {
+  padding: 0 var(--space-3);
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-section-muted);
+}
+
+.item {
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-section-text-soft);
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    color: var(--color-section-ink);
+    background: var(--color-section-card);
+  }
+
+  &[aria-current="page"] {
+    color: var(--color-section-toggle-active-ink);
+    background: var(--color-section-toggle-active-bg);
+  }
+}
+
+.itemIcon svg,
+.barIcon svg,
+.menuButton svg {
+  width: var(--font-size-xl);
+  height: var(--font-size-xl);
+  stroke-width: 1.5;
+}
+
+.itemLabel {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  height: var(--layout-header-height);
+  padding: 0 var(--space-2);
+  background: var(--color-paper);
+  border-bottom: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(lg) {
+    padding: 0 var(--space-8);
+  }
+}
+
+.menuButton {
+  @include tokens.respond-up(lg) {
+    display: none;
+  }
+}
+
+.crumbs {
+  flex: 1;
+  min-width: 0;
+
+  a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// 좁은 화면에서는 아이콘만 보이고 글자는 보조 기술이 읽는다
+.barButton {
+  padding: 0 var(--space-3);
+}
+
+.barIcon {
+  margin-inline-end: 0;
+
+  @include tokens.respond-up(md) {
+    margin-inline-end: var(--space-2);
+  }
+}
+
+.barLabel {
+  @media (width < map.get(tokens.$breakpoints, "md")) {
+    @include mixins.visually-hidden;
+  }
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--layout-admin-content);
+  padding: var(--space-6) var(--space-4) 0;
+  margin-inline: auto;
+
+  @include tokens.respond-up(lg) {
+    padding: var(--space-8) var(--space-8) 0;
+  }
+}
