@@ -1,0 +1,174 @@
+@use "tokens";
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+  padding-bottom: var(--space-10);
+
+  @include tokens.respond-up(xl) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: center;
+  padding: var(--space-6);
+  color: var(--color-section-ink);
+  background: var(--color-section-bg);
+}
+
+.percent {
+  display: block;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-none);
+  text-align: center;
+  letter-spacing: var(--letter-spacing-group);
+}
+
+.summaryText {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-section-text-body);
+}
+
+.card {
+  padding: var(--space-5) var(--space-5) var(--space-2);
+
+  @include tokens.respond-up(md) {
+    padding: var(--space-6) var(--space-6) var(--space-3);
+  }
+}
+
+.cardHead {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.rows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li + li {
+    border-top: var(--border-width) solid var(--color-border-muted);
+  }
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--space-12);
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-body-sm);
+  color: inherit;
+  text-decoration: none;
+
+  > span {
+    flex: 1;
+  }
+
+  small {
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+  }
+
+  svg {
+    flex: none;
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
+    color: var(--color-text-muted);
+    stroke-width: 1.5;
+  }
+
+  &:hover > span {
+    text-decoration: underline;
+  }
+}
+
+.done {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--space-12);
+  color: var(--color-text-muted);
+
+  svg {
+    stroke-width: 1.5;
+  }
+}
+
+.areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-admin-card)), 1fr));
+  gap: var(--space-5);
+
+  @include tokens.respond-up(xl) {
+    order: 1;
+  }
+}
+
+.area {
+  display: grid;
+  gap: var(--space-4);
+  align-content: space-between;
+  padding: var(--space-5);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+
+  @include tokens.respond-up(md) {
+    padding: var(--space-6);
+  }
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+.areaHead {
+  display: flex;
+  gap: var(--space-2-5);
+  align-items: center;
+}
+
+.areaIcon {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+
+  svg {
+    width: var(--font-size-xl);
+    height: var(--font-size-xl);
+    stroke-width: 1.5;
+  }
+}
+
+.areaLabel {
+  flex: 1;
+  font-weight: var(--font-weight-semibold);
+}
+
+.areaCount {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-none);
+  letter-spacing: var(--letter-spacing-group);
+
+  small {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-muted);
+  }
+}

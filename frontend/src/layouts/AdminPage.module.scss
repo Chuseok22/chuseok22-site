@@ -1,9 +1,14 @@
-.title {
-  margin: 0 0 var(--space-5);
-  font-size: var(--font-size-2xl);
-  line-height: var(--line-height-heading);
+.header {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
 }
 
 .loading {
-  color: var(--color-text-muted);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.block {
+  height: 24svh;
 }

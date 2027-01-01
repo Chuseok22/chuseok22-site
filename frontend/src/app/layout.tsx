@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "chuseok22" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={notoSansKorean.variable}>
+    // 관리자 화면의 Mantine은 이 속성이 있어야 첫 화면부터 밝은 색을 쓴다. 공개 화면은 읽지 않는다
+    <html lang="ko" className={notoSansKorean.variable} data-mantine-color-scheme="light">
       <body>{children}</body>
     </html>
   );

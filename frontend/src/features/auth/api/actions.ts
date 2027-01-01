@@ -7,7 +7,7 @@ import { adminLoginPath, endAdminSession, startAdminSession } from "@/shared/lib
 import { type AdminTokens, refreshCookieName } from "@/shared/lib/adminTokens";
 import { requestBackend } from "@/shared/lib/backend";
 
-export async function logIn(_previous: ActionResult | null, form: FormData): Promise<ActionResult> {
+export async function logIn(form: FormData): Promise<ActionResult> {
   try {
     const tokens = await requestBackend<AdminTokens>("/api/admin/login", {
       method: "POST",
@@ -20,7 +20,7 @@ export async function logIn(_previous: ActionResult | null, form: FormData): Pro
   redirect("/admin");
 }
 
-export async function logOut(): Promise<void> {
+export async function logOut(): Promise<never> {
   const refreshToken = (await cookies()).get(refreshCookieName)?.value;
   if (refreshToken) {
     try {

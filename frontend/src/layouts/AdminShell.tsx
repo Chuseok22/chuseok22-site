@@ -1,70 +1,115 @@
 "use client";
 
+import { ActionIcon, Breadcrumbs, Button, Drawer, NavLink, Text } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconExternalLink, IconLayoutDashboard, IconLogout, IconMenu2 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useId, useState } from "react";
-import { adminHomePath, type AdminNavigationItem } from "./adminNavigationItems";
+import { type ReactNode, useTransition } from "react";
+import { runAction } from "@/shared/lib/runAction";
+import { confirmDiscard } from "@/shared/lib/unsavedChanges";
+import { type AdminArea, adminHomePath } from "./adminAreas";
 import styles from "./AdminShell.module.scss";
 
 interface AdminShellProps {
-  items: readonly AdminNavigationItem[];
-  onLogOut: () => Promise<void>;
+  areas: readonly AdminArea[];
+  onLogOut: () => Promise<never>;
   children: ReactNode;
 }
 
-export function AdminShell({ items, onLogOut, children }: AdminShellProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuId = useId();
-  const pathname = usePathname();
+const home: AdminArea = { href: adminHomePath, label: "홈", icon: <IconLayoutDashboard /> };
 
-  const link = ({ href, label }: AdminNavigationItem) => (
+export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
+  const [isMenuOpen, menu] = useDisclosure(false);
+  const [isLoggingOut, startLogOut] = useTransition();
+  const pathname = usePathname();
+  const current = areas.find((area) => area.href === pathname);
+
+  // 전환(transition) 안에서 확인 창을 열면 전환이 끝날 때까지 그려지지 않으므로 먼저 묻는다
+  const logOut = async () => {
+    if (!(await confirmDiscard())) return;
+    startLogOut(async () => {
+      await runAction(onLogOut);
+    });
+  };
+
+  const link = ({ href, label, icon }: AdminArea) => (
     <li key={href}>
-      <Link
-        className={styles.item}
+      <NavLink
+        component={Link}
         href={href}
+        label={label}
+        leftSection={icon}
         aria-current={pathname === href ? "page" : undefined}
-        onClick={() => setIsMenuOpen(false)}
-      >
-        {label}
-      </Link>
+        classNames={{ root: styles.item, section: styles.itemIcon, label: styles.itemLabel }}
+        onClick={menu.close}
+      />
     </li>
+  );
+
+  const navigation = (
+    <nav aria-label="관리 메뉴">
+      <ul className={styles.list}>{link(home)}</ul>
+      <p className={styles.groupLabel}>콘텐츠</p>
+      <ul className={styles.list}>{areas.map(link)}</ul>
+    </nav>
+  );
+  const brand = (
+    <span className={styles.brand}>
+      chuseok22. <small>관리자</small>
+    </span>
   );
 
   return (
     <div className={styles.shell}>
-      <header className={styles.rail}>
-        <div className={styles.brand}>
-          <span>관리자</span>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={isMenuOpen}
-            aria-controls={menuId}
-            onClick={() => setIsMenuOpen((current) => !current)}
+      <div className={styles.rail}>
+        {brand}
+        {navigation}
+      </div>
+      <Drawer
+        opened={isMenuOpen}
+        onClose={menu.close}
+        title={brand}
+        size="var(--layout-admin-rail)"
+        closeButtonProps={{ "aria-label": "메뉴 닫기" }}
+        classNames={{ content: styles.drawer, header: styles.drawerHeader, close: styles.drawerClose }}
+      >
+        {navigation}
+      </Drawer>
+      <div className={styles.column}>
+        <header className={styles.bar}>
+          <ActionIcon className={styles.menuButton} aria-label="메뉴 열기" aria-haspopup="dialog" onClick={menu.open}>
+            <IconMenu2 />
+          </ActionIcon>
+          <Breadcrumbs className={styles.crumbs}>
+            {current ? <Link href={adminHomePath}>{home.label}</Link> : null}
+            <Text span fw="var(--font-weight-semibold)" aria-current="page">
+              {(current ?? home).label}
+            </Text>
+          </Breadcrumbs>
+          <Button
+            component="a"
+            href="/"
+            target="_blank"
+            rel="noopener"
+            variant="default"
+            leftSection={<IconExternalLink />}
+            classNames={{ root: styles.barButton, section: styles.barIcon, label: styles.barLabel }}
           >
-            메뉴
-          </button>
-        </div>
-        <nav id={menuId} className={isMenuOpen ? `${styles.menu} ${styles.menuOpen}` : styles.menu} aria-label="관리 메뉴">
-          <ul>{link({ href: adminHomePath, label: "홈" })}</ul>
-          <ul>{items.map(link)}</ul>
-          <ul>
-            <li>
-              <a className={styles.item} href="/" target="_blank" rel="noopener">
-                사이트 보기
-              </a>
-            </li>
-            <li>
-              <form action={onLogOut}>
-                <button type="submit" className={styles.item}>
-                  로그아웃
-                </button>
-              </form>
-            </li>
-          </ul>
-        </nav>
-      </header>
-      <main className={styles.main}>{children}</main>
+            사이트 보기
+          </Button>
+          <Button
+            variant="subtle"
+            loading={isLoggingOut}
+            leftSection={<IconLogout />}
+            classNames={{ root: styles.barButton, section: styles.barIcon, label: styles.barLabel }}
+            onClick={logOut}
+          >
+            로그아웃
+          </Button>
+        </header>
+        <main className={styles.main}>{children}</main>
+      </div>
     </div>
   );
 }

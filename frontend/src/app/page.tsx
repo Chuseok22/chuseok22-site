@@ -16,6 +16,7 @@ import { navigationItems } from "@/layouts/navigationItems";
 import { SectionRuler } from "@/layouts/SectionRuler";
 import { SiteFooter } from "@/layouts/SiteFooter";
 import { SiteHeader } from "@/layouts/SiteHeader";
+import { LoadBoundary } from "@/shared/components/LoadBoundary";
 
 // 프로필을 가져오지 못하면 루트의 기본 제목을 쓴다. 오류 안내는 본문이 맡는다
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,10 +30,13 @@ async function ProfileFooter() {
 }
 
 export default function Home() {
+  const emptyFooter = <SiteFooter name="" links={[]} />;
   const hero = (
-    <Suspense fallback={<HeroSkeleton />}>
-      <ProfileHero />
-    </Suspense>
+    <LoadBoundary>
+      <Suspense fallback={<HeroSkeleton />}>
+        <ProfileHero />
+      </Suspense>
+    </LoadBoundary>
   );
 
   return (
@@ -48,9 +52,11 @@ export default function Home() {
         <WritingSection />
         <TimelineSection />
       </main>
-      <Suspense fallback={<SiteFooter name="" links={[]} />}>
-        <ProfileFooter />
-      </Suspense>
+      <LoadBoundary fallback={emptyFooter}>
+        <Suspense fallback={emptyFooter}>
+          <ProfileFooter />
+        </Suspense>
+      </LoadBoundary>
     </>
   );
 }

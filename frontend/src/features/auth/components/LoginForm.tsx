@@ -1,31 +1,47 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { toast } from "sonner";
-import { Button } from "@/shared/components/Button";
-import { TextField } from "@/shared/components/TextField";
-import { showResult } from "@/shared/lib/showResult";
+import { Button, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { useActionState } from "react";
+import { runAction } from "@/shared/lib/runAction";
 import { logIn } from "../api/actions";
-import styles from "./LoginForm.module.scss";
+
+// 실패하면 React가 입력을 비우므로 아이디는 상태로 되돌려 다시 쓰지 않게 한다
+async function submitLogin(_username: string, form: FormData): Promise<string> {
+  await runAction(() => logIn(form));
+  return String(form.get("username") ?? "");
+}
 
 export function LoginForm() {
-  const [result, submit, isPending] = useActionState(logIn, null);
-
-  useEffect(() => {
-    if (!result) return;
-    showResult(result);
-    // 로그인에 성공해 화면을 떠나면 이전 실패 안내를 치운다
-    return () => void toast.dismiss();
-  }, [result]);
+  const [username, submit, isPending] = useActionState(submitLogin, "");
 
   return (
-    <form action={submit} className={styles.form}>
-      <h1 className={styles.title}>관리자</h1>
-      <TextField label="아이디" name="username" autoComplete="username" autoCapitalize="none" required />
-      <TextField label="비밀번호" name="password" type="password" autoComplete="current-password" required />
-      <Button type="submit" disabled={isPending}>
-        {isPending ? "로그인 중" : "로그인"}
-      </Button>
+    <form action={submit}>
+      <Stack gap="lg">
+        <div>
+          <Title order={1}>관리자 로그인</Title>
+          <Text c="dimmed">사이트 내용을 고치려면 로그인하세요.</Text>
+        </div>
+        <TextInput
+          label="아이디"
+          name="username"
+          defaultValue={username}
+          autoComplete="username"
+          autoCapitalize="none"
+          withAsterisk={false}
+          required
+        />
+        <PasswordInput
+          label="비밀번호"
+          name="password"
+          autoComplete="current-password"
+          withAsterisk={false}
+          visibilityToggleButtonProps={{ "aria-label": "비밀번호 보기" }}
+          required
+        />
+        <Button type="submit" loading={isPending} fullWidth>
+          로그인
+        </Button>
+      </Stack>
     </form>
   );
 }

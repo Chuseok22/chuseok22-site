@@ -57,10 +57,8 @@ export async function requestAsAdmin<Result>(path: string, request: { method: "P
 
   const refreshToken = store.get(refreshCookieName)?.value;
   const tokens = refreshToken ? await refreshOrNull(refreshToken) : null;
-  if (!tokens) {
-    await endAdminSession();
-    redirect(adminLoginPath);
-  }
+  // 여기서 쿠키를 지우거나 이동하면 쓰던 입력이 사라진다. 안내만 하고 쿠키는 다음 화면 이동 때 proxy가 정리한다
+  if (!tokens) throw new BackendError(401, "로그인이 끝났습니다. 새 탭에서 다시 로그인한 뒤 저장해 주세요");
   await startAdminSession(tokens);
   return requestBackend<Result>(path, { ...request, accessToken: tokens.accessToken });
 }

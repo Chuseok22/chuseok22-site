@@ -1,0 +1,40 @@
+@use "tokens";
+
+.screen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+
+  @include tokens.respond-up(lg) {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: end;
+  padding: var(--space-12) var(--space-5) var(--space-5);
+  margin: 0;
+  font-size: var(--font-size-hero-name);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-none);
+  color: var(--color-section-ink);
+  letter-spacing: var(--letter-spacing-display);
+  background: var(--color-section-bg);
+
+  @include tokens.respond-up(lg) {
+    padding: var(--space-12);
+  }
+}
+
+.main {
+  width: var(--layout-inline-narrow);
+  max-width: var(--layout-admin-login);
+  padding: var(--space-10) 0;
+  margin-inline: auto;
+
+  @include tokens.respond-up(lg) {
+    align-self: center;
+  }
+}

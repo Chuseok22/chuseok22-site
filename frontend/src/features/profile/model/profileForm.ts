@@ -1,3 +1,4 @@
+import type { ContentStatus } from "@/shared/lib/contentStatus";
 import type { Profile } from "./types";
 
 export interface ProfileFormValues {
@@ -37,15 +38,20 @@ export function toProfileFormValues(profile: Profile | null): ProfileFormValues 
 }
 
 export function toProfileRequest({ introLineFirst, introLineSecond, ...fields }: ProfileFormValues) {
-  return { ...fields, introLines: [introLineFirst, introLineSecond] };
+  return { ...fields, introLines: [introLineFirst, introLineSecond] as const };
 }
 
-// 관리자 홈의 "채울 것"에 나오는 문구다
-export function findMissingProfileParts(profile: Profile | null): string[] {
-  if (!profile) return ["프로필을 아직 쓰지 않았습니다"];
-  return [
-    profile.email ? null : "이메일이 비어 있습니다",
-    profile.githubUrl ? null : "GitHub 주소가 비어 있습니다",
-    profile.linkedinUrl ? null : "LinkedIn 주소가 비어 있습니다",
-  ].filter((message) => message !== null);
+export function getProfileStatus(profile: Profile | null): ContentStatus {
+  const values = toProfileFormValues(profile);
+  const total = Object.keys(values).length;
+  if (!profile) return { filled: 0, total, missing: ["프로필을 아직 쓰지 않았습니다"] };
+  return {
+    filled: Object.values(values).filter(Boolean).length,
+    total,
+    missing: [
+      profile.email ? null : "이메일이 비어 있습니다",
+      profile.githubUrl ? null : "GitHub 주소가 비어 있습니다",
+      profile.linkedinUrl ? null : "LinkedIn 주소가 비어 있습니다",
+    ].filter((message) => message !== null),
+  };
 }

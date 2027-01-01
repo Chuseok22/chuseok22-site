@@ -5,5 +5,6 @@ import { ProfileForm } from "./ProfileForm";
 
 export async function ProfileEditor() {
   await requireAdmin();
-  return <ProfileForm initialValues={toProfileFormValues(await getProfile())} />;
+  const profile = await getProfile();
+  return <ProfileForm initialValues={toProfileFormValues(profile)} avatarUrl={profile?.avatarUrl ?? null} />;
 }
