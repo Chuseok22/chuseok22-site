@@ -38,7 +38,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/admin/login", "/api/auth/refresh", "/api/auth/logout")
             .permitAll()
             .requestMatchers(ADMIN_PATTERN).hasRole("ADMIN")
-            .requestMatchers(HttpMethod.GET, "/api/**", "/actuator/health").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/**", "/actuator/health", "/media/public/**").permitAll()
             .anyRequest().denyAll())
         .exceptionHandling(handling -> handling
             .authenticationEntryPoint(authErrorResponseWriter)

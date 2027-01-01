@@ -15,7 +15,7 @@ class StoredFileUrlResolverTest {
 
   @Test
   void publicFile_joinsBaseUrlAndKey() {
-    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media"));
+    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media", "/media"));
 
     Optional<String> url = resolver.publicUrl(storedFile(StoredFileVisibility.PUBLIC, STORAGE_KEY));
 
@@ -24,7 +24,7 @@ class StoredFileUrlResolverTest {
 
   @Test
   void baseUrlWithTrailingSlash_producesSameUrl() {
-    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media/"));
+    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media/", "/media"));
 
     Optional<String> url = resolver.publicUrl(storedFile(StoredFileVisibility.PUBLIC, STORAGE_KEY));
 
@@ -33,7 +33,7 @@ class StoredFileUrlResolverTest {
 
   @Test
   void privateFile_hasNoPublicUrl() {
-    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media"));
+    StoredFileUrlResolver resolver = new StoredFileUrlResolver(new MediaProperties("https://api.example.com/media", "/media"));
 
     Optional<String> url = resolver.publicUrl(storedFile(StoredFileVisibility.PRIVATE, "private/ab/cd.webp"));
 
