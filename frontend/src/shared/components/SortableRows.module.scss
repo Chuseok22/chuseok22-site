@@ -26,3 +26,9 @@
     cursor: grabbing;
   }
 }
+
+// 손잡이가 없는 줄도 글의 시작 위치를 맞춘다
+.handlePlace {
+  flex: none;
+  width: var(--layout-touch-target);
+}

@@ -1,5 +1,4 @@
 @use "tokens";
-@use "mixins";
 
 .head {
   display: flex;
@@ -11,23 +10,6 @@
     gap: var(--space-4);
     min-height: var(--layout-timeline-head-wide);
   }
-}
-
-.title {
-  @include mixins.section-title;
-
-  font-size: var(--font-size-timeline-title-compact);
-  text-transform: uppercase;
-
-  @include tokens.respond-up(sm) {
-    font-size: var(--font-size-section-title);
-  }
-}
-
-.asOf {
-  margin: var(--space-1-25) 0 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-section-muted);
 }
 
 .toggle {

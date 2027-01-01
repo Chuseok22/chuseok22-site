@@ -2,19 +2,12 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { axisTicks, layoutTimeline } from "../model/timelineLayout";
-import type { TimelineCategory, TimelineItem } from "../model/types";
+import { categoryNames, type TimelineItem } from "../model/types";
 import type { YearMonth } from "../model/yearMonth";
 import styles from "./TimelineGantt.module.scss";
 
 // 서버 렌더와 첫 그리기에서 쓰는 차트 폭(px). 마운트 뒤 실제 폭으로 다시 배치한다
 const DEFAULT_CHART_WIDTH_PX = 1144;
-
-const categoryNames: Record<TimelineCategory, string> = {
-  project: "프로젝트",
-  career: "경력",
-  activity: "활동",
-  education: "교육",
-};
 
 interface TimelineGanttProps {
   items: readonly TimelineItem[];
