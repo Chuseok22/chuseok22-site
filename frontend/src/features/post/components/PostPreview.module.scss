@@ -1,0 +1,38 @@
+@use "tokens";
+
+.preview {
+  overflow-y: auto;
+}
+
+.label {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  height: var(--layout-touch-target);
+  padding: 0 var(--space-5);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.failure {
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface-muted);
+}
+
+.body {
+  // 공개 글의 본문 폭과 같다
+  max-width: calc(var(--layout-post-prose) + var(--space-5) * 2);
+  padding: var(--space-5);
+  margin-inline: auto;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

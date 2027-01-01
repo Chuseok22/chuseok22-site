@@ -1,0 +1,59 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-2);
+  background: var(--color-surface-muted);
+  border-bottom: var(--border-width) solid var(--color-line);
+
+  svg {
+    width: var(--font-size-xl);
+    height: var(--font-size-xl);
+    stroke-width: 1.5;
+  }
+}
+
+.code {
+  flex: 1;
+  min-height: 0;
+
+  :global(.cm-editor.cm-focused) {
+    outline: none;
+  }
+
+  :global(.cm-scroller) {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-prose);
+  }
+
+  :global(.cm-content) {
+    padding: var(--space-5) 0;
+  }
+
+  :global(.cm-line) {
+    padding: 0 var(--space-5);
+  }
+}
+
+.status {
+  padding: 0 var(--space-5);
+
+  &:not(:has(> p:only-child:empty)) {
+    padding-block: var(--space-2);
+    border-top: var(--border-width) solid var(--color-line);
+  }
+}
+
+.failures {
+  padding-left: var(--space-5);
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+}

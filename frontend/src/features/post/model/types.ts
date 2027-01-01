@@ -1,4 +1,4 @@
-import type { StoredImage } from "@/shared/lib/storedImage";
+import type { SizedImage } from "@/shared/lib/storedImage";
 
 export type PostThumbnailTone = "navy" | "gray" | "lilac";
 
@@ -9,11 +9,7 @@ export interface PostThumbnail {
   tone: PostThumbnailTone;
 }
 
-// 크기를 함께 받아 이미지가 도착하기 전에 자리를 잡는다
-export interface PostImage extends StoredImage {
-  width: number;
-  height: number;
-}
+export type PostImage = SizedImage;
 
 export interface PostCategorySummary {
   id: string;
@@ -24,6 +20,8 @@ export interface PostCategorySummary {
 export interface PostCategory extends PostCategorySummary {
   postCount: number;
 }
+
+export type PostStatus = "draft" | "scheduled" | "published";
 
 // 공개된 글만 다룬다. 공개 API는 초안과 예약 글을 주지 않는다
 export interface PostSummary {
@@ -47,8 +45,17 @@ export interface Post extends PostSummary {
   contentImages: readonly PostImage[];
 }
 
-export interface PostPage {
-  items: readonly PostSummary[];
+// 관리자 API는 초안과 예약 글도 준다
+interface AdminPostFields {
+  status: PostStatus;
+  // 공개한 적도 날짜를 정한 적도 없는 초안은 null이다
+  publishedAt: string | null;
+}
+export type AdminPostSummary = Omit<PostSummary, "publishedAt"> & AdminPostFields;
+export type AdminPost = Omit<Post, "publishedAt"> & AdminPostFields;
+
+export interface PostPage<Item = PostSummary> {
+  items: readonly Item[];
   page: number;
   size: number;
   totalItems: number;

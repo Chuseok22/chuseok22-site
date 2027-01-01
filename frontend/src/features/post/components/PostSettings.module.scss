@@ -1,0 +1,87 @@
+@use "tokens";
+
+.settings {
+  min-width: 0;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--layout-touch-target);
+  padding: var(--space-2) var(--space-5);
+  cursor: pointer;
+
+  // flex로 바꾸면 사라지는 펼침 표시를 글자로 대신한다
+  &::before {
+    content: "▸" / "";
+  }
+
+  .settings[open] > &::before {
+    content: "▾" / "";
+  }
+}
+
+.current {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+  padding: var(--space-3) var(--space-5) var(--space-6);
+
+  > * {
+    min-width: 0;
+  }
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.suggestion {
+  max-width: 100%;
+  margin-top: var(--space-1);
+}
+
+.warning {
+  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  background: var(--color-surface-muted);
+  border-left: var(--border-width-strong) solid var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.thumbnail {
+  display: grid;
+  gap: var(--space-4);
+
+  @include tokens.respond-up(xl) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.thumbnailFields {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.tones {
+  justify-self: start;
+  isolation: isolate;
+}
+
+.thumbnailPreview {
+  max-width: var(--layout-admin-card);
+}

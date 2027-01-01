@@ -6,6 +6,8 @@ import { getBackground } from "@/features/background/api/getBackground";
 import { getBackgroundStatus } from "@/features/background/model/backgroundForm";
 import { getCareer } from "@/features/career/api/getCareer";
 import { getCareerStatus } from "@/features/career/model/careerForm";
+import { getAdminPosts } from "@/features/post/api/getAdminPosts";
+import { getPostStatus } from "@/features/post/model/postForm";
 import { getProfile } from "@/features/profile/api/getProfile";
 import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { getProfileStatus } from "@/features/profile/model/profileForm";
@@ -18,9 +20,12 @@ import { AdminOverview } from "@/layouts/AdminOverview";
 import { AdminPage } from "@/layouts/AdminPage";
 import { requireAdmin } from "@/shared/lib/adminSession";
 
+// 초안은 최근 것부터 이만큼만 살핀다. 백엔드가 한 번에 주는 최대 개수다
+const draftCheckSize = 50;
+
 async function Overview() {
   await requireAdmin();
-  const [profile, approach, projects, career, background, awards, timeline] = await Promise.all([
+  const [profile, approach, projects, career, background, awards, timeline, drafts, publishedPosts, allPosts] = await Promise.all([
     getProfile(),
     getApproach(),
     getProjects(),
@@ -28,6 +33,9 @@ async function Overview() {
     getBackground(),
     getAwards(),
     getTimeline(),
+    getAdminPosts({ status: "draft" }, draftCheckSize),
+    getAdminPosts({ status: "published" }, 1),
+    getAdminPosts({}, 1),
   ]);
   return (
     <AdminOverview
@@ -38,6 +46,7 @@ async function Overview() {
         { ...adminAreas.career, ...getCareerStatus(career) },
         { ...adminAreas.background, ...getBackgroundStatus(background) },
         { ...adminAreas.awards, ...getAwardStatus(awards) },
+        { ...adminAreas.posts, ...getPostStatus(drafts.items, allPosts.totalItems, publishedPosts.totalItems) },
         { ...adminAreas.timeline, ...getTimelineStatus(timeline) },
       ]}
       links={[{ label: "공개 사이트", href: "/" }, ...(profile ? toExternalLinks(profile) : [])]}

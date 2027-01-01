@@ -48,8 +48,13 @@ export async function readAsAdmin<Result>(path: string): Promise<Result> {
   }
 }
 
+// 백엔드에 아무것도 쓰지 않는 Server Action이 로그인을 확인한다
+export async function verifyAdminAction(): Promise<void> {
+  await requestAsAdmin("/api/admin/session", { method: "GET" });
+}
+
 // Server Action에서 관리자 API를 부른다. 401이면 한 번만 갱신하고 다시 시도한다
-export async function requestAsAdmin<Result>(path: string, request: { method: "POST" | "PUT" | "DELETE"; body?: unknown }): Promise<Result> {
+export async function requestAsAdmin<Result>(path: string, request: { method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown }): Promise<Result> {
   const store = await cookies();
   const accessToken = store.get(accessCookieName)?.value;
   if (accessToken) {

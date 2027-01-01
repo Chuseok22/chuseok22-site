@@ -3,7 +3,7 @@ import type { PostSummary } from "../model/types";
 import styles from "./PostThumbnail.module.scss";
 
 interface PostThumbnailProps {
-  post: PostSummary;
+  post: Pick<PostSummary, "coverImage" | "thumbnail"> & { category: Pick<PostSummary["category"], "name"> };
   // 글자 썸네일의 글자 크기. 그림이 놓이는 폭에 맞춰 고른다
   size: "small" | "medium" | "large";
   // next/image의 sizes

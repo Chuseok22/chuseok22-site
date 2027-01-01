@@ -1,9 +1,10 @@
 import "server-only";
 import rehypeShiki from "@shikijs/rehype";
+import { toString } from "hast-util-to-string";
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactElement } from "react";
-import { MarkdownAsync, type Components } from "react-markdown";
+import { MarkdownAsync, type Components, type ExtraProps } from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
@@ -20,8 +21,9 @@ const bodyImageSizes = "(min-width: 48rem) 44rem, 90vw";
 // 색은 디자인 토큰이 정한다. shiki는 글자마다 변수 이름만 적는다
 const codeTheme = createCssVariablesTheme({ name: "site", variablePrefix: "--shiki-" });
 
-function CodeFigure({ children, "data-language": language }: ComponentProps<"figure"> & { "data-language"?: string }) {
-  if (language === mermaidLanguage) return <MermaidDiagram>{children}</MermaidDiagram>;
+function CodeFigure({ children, node, "data-language": language }: ComponentProps<"figure"> & ExtraProps & { "data-language"?: string }) {
+  // 미리보기에서 원문을 고치면 도식을 새로 그리고, 그대로면 다시 그리지 않게 원문을 key로 쓴다
+  if (language === mermaidLanguage) return <MermaidDiagram key={node && toString(node)}>{children}</MermaidDiagram>;
 
   return (
     <figure className={styles.code} data-part="codeBlock">
