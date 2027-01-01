@@ -1,7 +1,16 @@
+import "server-only";
+import { connection } from "next/server";
+import { BackendError, requestBackend } from "@/shared/lib/backend";
 import type { Profile } from "../model/types";
-import { profileSeed } from "./profile.seed";
 
-// 백엔드 API가 생기면 이 함수 안만 바꾼다
-export function getProfile(): Promise<Profile> {
-  return Promise.resolve(profileSeed);
+// 아직 저장한 프로필이 없으면 null이다
+export async function getProfile(): Promise<Profile | null> {
+  // 빌드할 때 백엔드를 부르지 않고 요청마다 가져온다
+  await connection();
+  try {
+    return await requestBackend<Profile>("/api/profile");
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) return null;
+    throw error;
+  }
 }

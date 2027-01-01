@@ -1,0 +1,10 @@
+@use "tokens";
+
+.fields {
+  display: grid;
+  gap: var(--space-5) var(--space-4);
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

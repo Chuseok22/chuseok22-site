@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
-import { getProfile } from "@/features/profile/api/getProfile";
 import "@/styles/global.scss";
 
 // 가변 폰트라 weight를 생략하면 650, 750 같은 중간 굵기를 쓸 수 있다.
@@ -11,10 +10,7 @@ const notoSansKorean = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  return { title: `${profile.name} (${profile.englishName}) — ${profile.role}` };
-}
+export const metadata: Metadata = { title: "chuseok22" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

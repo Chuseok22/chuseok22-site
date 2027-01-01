@@ -1,0 +1,24 @@
+.button {
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-4-5);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-paper);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--color-ink);
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    background: var(--color-text-secondary);
+  }
+
+  &:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+    background: var(--color-surface-muted);
+    border-color: var(--color-border-muted);
+  }
+}

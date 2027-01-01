@@ -1,0 +1,107 @@
+@use "tokens";
+
+.shell {
+  min-height: 100svh;
+
+  @include tokens.respond-up(lg) {
+    display: grid;
+    grid-template-columns: var(--layout-admin-rail) minmax(0, 1fr);
+  }
+}
+
+.rail {
+  color: var(--color-section-ink);
+  background: var(--color-section-bg);
+
+  @include tokens.respond-up(lg) {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow-y: auto;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-header-height-compact);
+  padding: 0 var(--space-4);
+  font-weight: var(--font-weight-bold);
+}
+
+.toggle {
+  min-width: var(--layout-menu-toggle-width);
+  min-height: var(--layout-touch-target);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  @include tokens.respond-up(lg) {
+    display: none;
+  }
+}
+
+.rail :focus-visible {
+  outline-color: var(--color-section-ink);
+}
+
+.menu {
+  display: none;
+  padding: 0 var(--space-2) var(--space-4);
+
+  ul {
+    padding: var(--space-2) 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  ul + ul {
+    border-top: var(--border-width) solid var(--color-section-fold-line);
+  }
+
+  @include tokens.respond-up(lg) {
+    display: block;
+  }
+}
+
+.menuOpen {
+  display: block;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: var(--color-section-text-soft);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    color: var(--color-section-ink);
+  }
+
+  &[aria-current="page"] {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-section-toggle-active-ink);
+    background: var(--color-section-toggle-active-bg);
+  }
+}
+
+.main {
+  width: 100%;
+  max-width: calc(var(--layout-admin-content) + 2 * var(--space-10));
+  padding: var(--space-5) var(--space-4) 0;
+
+  @include tokens.respond-up(lg) {
+    padding: var(--space-8) var(--space-10) 0;
+  }
+}
