@@ -36,3 +36,14 @@
     text-decoration: underline;
   }
 }
+
+.empty {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+}
+
+// 카드가 도착할 때 아래 섹션이 크게 밀리지 않게 자리를 잡아 둔다
+.loading {
+  min-height: var(--layout-post-strip-height);
+}

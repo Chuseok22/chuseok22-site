@@ -8,15 +8,14 @@ import { WritingSection } from "@/features/post/components/WritingSection";
 import { getProfile } from "@/features/profile/api/getProfile";
 import { HeroSkeleton } from "@/features/profile/components/HeroSkeleton";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
-import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { ProjectsSection } from "@/features/project/components/ProjectsSection";
 import { TimelineSection } from "@/features/timeline/components/TimelineSection";
 import { IntroGrid } from "@/layouts/IntroGrid";
-import { navigationItems } from "@/layouts/navigationItems";
+import { headerItems, navigationItems } from "@/layouts/navigationItems";
 import { SectionRuler } from "@/layouts/SectionRuler";
-import { SiteFooter } from "@/layouts/SiteFooter";
 import { SiteHeader } from "@/layouts/SiteHeader";
 import { LoadBoundary } from "@/shared/components/LoadBoundary";
+import { ProfileFooter } from "./ProfileFooter";
 
 // 프로필을 가져오지 못하면 루트의 기본 제목을 쓴다. 오류 안내는 본문이 맡는다
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,13 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${profile.name} (${profile.englishName}) — ${profile.role}`, description: profile.introLines.join(" ") };
 }
 
-async function ProfileFooter() {
-  const profile = await getProfile();
-  return <SiteFooter name={profile?.name ?? ""} links={profile ? toExternalLinks(profile) : []} />;
-}
-
 export default function Home() {
-  const emptyFooter = <SiteFooter name="" links={[]} />;
   const hero = (
     <LoadBoundary>
       <Suspense fallback={<HeroSkeleton />}>
@@ -50,7 +43,7 @@ export default function Home() {
 
   return (
     <>
-      <SiteHeader items={navigationItems} />
+      <SiteHeader items={headerItems} />
       <SectionRuler items={navigationItems} />
       <main id="main">
         <IntroGrid hero={hero} approach={approach} />
@@ -61,11 +54,7 @@ export default function Home() {
         <WritingSection />
         <TimelineSection />
       </main>
-      <LoadBoundary fallback={emptyFooter}>
-        <Suspense fallback={emptyFooter}>
-          <ProfileFooter />
-        </Suspense>
-      </LoadBoundary>
+      <ProfileFooter isUnderShore />
     </>
   );
 }

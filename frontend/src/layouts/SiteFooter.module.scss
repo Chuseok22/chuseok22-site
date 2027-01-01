@@ -1,13 +1,16 @@
 @use "tokens";
 @use "mixins";
 
-// 위쪽 해안선(타임라인의 PixelEdge)과 겹치도록 해안선 높이만큼 끌어올린다
 .footer {
   position: relative;
+  background: var(--color-footer-bg);
+}
+
+// 위쪽 해안선(타임라인의 PixelEdge)과 겹치도록 해안선 높이만큼 끌어올린다
+.underShore {
   margin-top: calc(-1 * var(--layout-shore-height));
   // 겹친 해안선 아래에서 내용이 시작하게 한다
   padding-top: var(--layout-shore-height);
-  background: var(--color-footer-bg);
 }
 
 .inner {

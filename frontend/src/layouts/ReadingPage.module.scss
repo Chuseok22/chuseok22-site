@@ -1,0 +1,14 @@
+@use "tokens";
+@use "mixins";
+
+.page {
+  @include mixins.page-container;
+
+  min-height: 100svh;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-15);
+
+  @include tokens.respond-up(sm) {
+    padding-top: var(--space-14);
+  }
+}
