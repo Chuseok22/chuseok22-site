@@ -1,0 +1,6 @@
+.notifications {
+  // 오류 알림은 닫을 때까지 남으므로 위쪽 막대의 버튼을 가리지 않게 그 아래에 띄운다
+  &[data-position="top-right"] {
+    top: calc(var(--layout-header-height) + var(--space-3));
+  }
+}
