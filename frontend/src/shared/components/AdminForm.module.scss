@@ -55,6 +55,9 @@
   @include tokens.respond-up(xl) {
     position: sticky;
     top: calc(var(--layout-header-height) + var(--space-5));
+    // 화면보다 긴 미리보기는 안에서 스크롤한다. 위쪽 막대, 저장 막대, 위아래 간격을 뺀 높이다
+    max-height: calc(100dvh - var(--layout-header-height) - var(--layout-touch-target) - var(--space-6) - var(--space-5) * 2);
+    overflow-y: auto;
   }
 }
 

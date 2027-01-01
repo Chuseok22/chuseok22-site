@@ -6,6 +6,9 @@ import { nextSlideIndex } from "../model/galleryIndex";
 import type { ProjectSlide } from "../model/types";
 import styles from "./ProjectGallery.module.scss";
 
+// 케이스가 두 열이 되는 폭부터 그림 칸은 화면의 절반 남짓이다
+const imageSizes = "(min-width: 48rem) 55vw, 100vw";
+
 const autoplayIntervalMilliseconds = 4000;
 
 function formatCounter(index: number, count: number): string {
@@ -48,8 +51,15 @@ export function ProjectGallery({ slides, label, placeholderPanel }: ProjectGalle
     return () => window.clearInterval(timer);
   }, [playing, count]);
 
+  // 캡처가 없어도 요약은 보여 준다
   if (count === 0) {
-    return null;
+    return placeholderPanel ? (
+      <div className={styles.gallery}>
+        <div className={styles.stage} data-part="stage">
+          <div className={styles.placeholder}>{placeholderPanel}</div>
+        </div>
+      </div>
+    ) : null;
   }
 
   const move = (direction: 1 | -1) => setIndex((current) => nextSlideIndex(current, count, direction));
@@ -88,7 +98,7 @@ export function ProjectGallery({ slides, label, placeholderPanel }: ProjectGalle
           좌우 화살표 키로 이동합니다.
         </span>
         {slide.imageUrl ? (
-          <Image className={styles.image} src={slide.imageUrl} alt={slide.alt} fill unoptimized />
+          <Image className={styles.image} src={slide.imageUrl} alt={slide.alt} fill sizes={imageSizes} />
         ) : (
           <div className={styles.placeholder}>
             {index === 0 && placeholderPanel ? placeholderPanel : <span aria-hidden="true">{slide.caption}</span>}

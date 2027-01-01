@@ -1,0 +1,12 @@
+.content {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.failures {
+  padding-left: var(--space-5);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
