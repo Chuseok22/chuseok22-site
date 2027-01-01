@@ -46,7 +46,9 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
+    // 주소의 값을 변환하지 못하면 기본 문구에 내부 타입 이름이 들어 있어 쓰지 않는다
     String message = Optional.ofNullable(e.getBindingResult().getFieldError())
+        .filter(error -> !error.isBindingFailure())
         .map(FieldError::getDefaultMessage)
         .orElse(ErrorCode.INVALID_REQUEST.getMessage());
     return invalidRequest(message);
