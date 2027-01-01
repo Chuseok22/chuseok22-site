@@ -14,12 +14,13 @@ class ProfileResponseJsonTest {
   @Test
   void serialization_alwaysIncludesAvatarUrl_andOmitsMissingOptionalFields() {
     ProfileResponse response = new ProfileResponse(
-        "홍길동", "Gildong Hong", "Backend Developer", List.of("첫째 줄", "둘째 줄"), null, null, null, null);
+        "홍길동", "Gildong Hong", "Backend Developer", List.of("첫째 줄", "둘째 줄"), null, null, null, null, null);
 
     JsonNode json = jsonMapper.valueToTree(response);
 
     assertThat(json.has("avatarUrl")).isTrue();
     assertThat(json.get("avatarUrl").isNull()).isTrue();
+    assertThat(json.has("avatarFileId")).isTrue();
     assertThat(json.has("email")).isFalse();
     assertThat(json.has("githubUrl")).isFalse();
     assertThat(json.has("linkedinUrl")).isFalse();
