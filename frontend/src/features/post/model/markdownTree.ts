@@ -26,14 +26,15 @@ export function lowerHeadings() {
   };
 }
 
-// 목차에 쓸 제목을 headings에 담는다. rehype-slug가 id를 붙인 뒤에 실행한다
+// 목차에 쓸 제목을 headings에 담는다. rehype-slug가 id를 붙인 뒤에 실행한다.
+// 문장 부호뿐인 제목은 id가 비어 이을 곳이 없으므로 뺀다
 export function collectHeadings({ headings }: { headings: PostHeading[] }) {
   return (tree: Root) => {
     visit(tree, "element", (element) => {
       const level = getHeadingLevel(element);
       const { id } = element.properties;
       const text = toString(element).trim();
-      if ((level === 2 || level === 3) && typeof id === "string" && text) headings.push({ id, text, level });
+      if ((level === 2 || level === 3) && typeof id === "string" && id && text) headings.push({ id, text, level });
     });
   };
 }
