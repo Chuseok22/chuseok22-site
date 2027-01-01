@@ -9,6 +9,8 @@ import { getCareerStatus } from "@/features/career/model/careerForm";
 import { getProfile } from "@/features/profile/api/getProfile";
 import { toExternalLinks } from "@/features/profile/model/externalLinks";
 import { getProfileStatus } from "@/features/profile/model/profileForm";
+import { getTimeline } from "@/features/timeline/api/getTimeline";
+import { getTimelineStatus } from "@/features/timeline/model/timelineForm";
 import { adminAreas } from "@/layouts/adminAreas";
 import { AdminOverview } from "@/layouts/AdminOverview";
 import { AdminPage } from "@/layouts/AdminPage";
@@ -16,12 +18,13 @@ import { requireAdmin } from "@/shared/lib/adminSession";
 
 async function Overview() {
   await requireAdmin();
-  const [profile, approach, career, background, awards] = await Promise.all([
+  const [profile, approach, career, background, awards, timeline] = await Promise.all([
     getProfile(),
     getApproach(),
     getCareer(),
     getBackground(),
     getAwards(),
+    getTimeline(),
   ]);
   return (
     <AdminOverview
@@ -31,6 +34,7 @@ async function Overview() {
         { ...adminAreas.career, ...getCareerStatus(career) },
         { ...adminAreas.background, ...getBackgroundStatus(background) },
         { ...adminAreas.awards, ...getAwardStatus(awards) },
+        { ...adminAreas.timeline, ...getTimelineStatus(timeline) },
       ]}
       links={[{ label: "공개 사이트", href: "/" }, ...(profile ? toExternalLinks(profile) : [])]}
     />

@@ -1,13 +1,10 @@
-import type { TimelineItem } from "../model/types";
-import type { YearMonth } from "../model/yearMonth";
-import { timelineAsOf, timelineSeed } from "./timeline.seed";
+import "server-only";
+import { connection } from "next/server";
+import { requestBackend } from "@/shared/lib/backend";
+import type { Timeline } from "../model/types";
 
-export interface Timeline {
-  asOf: YearMonth;
-  items: readonly TimelineItem[];
-}
-
-// 백엔드 API가 생기면 이 함수 안만 바꾼다
-export function getTimeline(): Promise<Timeline> {
-  return Promise.resolve({ asOf: timelineAsOf, items: timelineSeed });
+export async function getTimeline(): Promise<Timeline> {
+  // 빌드할 때 백엔드를 부르지 않고 요청마다 가져온다
+  await connection();
+  return requestBackend("/api/timeline");
 }

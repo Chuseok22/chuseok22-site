@@ -5,6 +5,7 @@ import type { TimelineItem } from "../model/types";
 import { visibleRange } from "../model/timelineLayout";
 import type { YearMonth } from "../model/yearMonth";
 import { TimelineGantt } from "./TimelineGantt";
+import { TimelineHeading } from "./TimelineHeading";
 import { TimelineList } from "./TimelineList";
 import styles from "./TimelineExplorer.module.scss";
 
@@ -16,13 +17,12 @@ const rangeOptions: readonly { mode: RangeMode; label: string }[] = [
 ];
 
 interface TimelineExplorerProps {
-  titleId: string;
   items: readonly TimelineItem[];
   asOf: YearMonth;
 }
 
 // 목록과 간트는 같은 데이터와 같은 범위 토글을 쓰고, 어느 쪽이 보일지는 CSS가 정한다
-export function TimelineExplorer({ titleId, items, asOf }: TimelineExplorerProps) {
+export function TimelineExplorer({ items, asOf }: TimelineExplorerProps) {
   const [mode, setMode] = useState<RangeMode>("major");
   const visibleItems = useMemo(
     () => (mode === "all" ? items : items.filter((item) => item.tier === "major")),
@@ -34,14 +34,7 @@ export function TimelineExplorer({ titleId, items, asOf }: TimelineExplorerProps
   return (
     <>
       <div className={styles.head} data-part="chronHead">
-        <div>
-          <h2 className={styles.title} id={titleId}>
-            Timeline
-          </h2>
-          <p className={styles.asOf}>
-            {asOf.year}년 {asOf.month}월 기준
-          </p>
-        </div>
+        <TimelineHeading note={`${asOf.year}년 ${asOf.month}월 기준`} />
         <div className={styles.toggle} role="group" aria-label="보기 범위">
           {rangeOptions.map((option) => (
             <button
