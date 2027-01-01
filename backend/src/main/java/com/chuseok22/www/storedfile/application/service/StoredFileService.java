@@ -12,6 +12,7 @@ import com.chuseok22.www.storedfile.infrastructure.repository.StoredFileReposito
 import com.chuseok22.www.storedfile.infrastructure.repository.UnusedStoredFileFinder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
@@ -64,8 +65,14 @@ public class StoredFileService {
   @Transactional(readOnly = true)
   public StoredFile getPublicImage(UUID id) {
     return storedFileRepository.findById(id)
-        .filter(file -> file.getKind() == StoredFileKind.IMAGE && file.getVisibility() == StoredFileVisibility.PUBLIC)
+        .filter(this::isPublicImage)
         .orElseThrow(() -> new CustomException(ErrorCode.IMAGE_FILE_NOT_FOUND));
+  }
+
+  /** 없거나 화면에 보일 수 없는 파일은 결과에서 빠진다. */
+  @Transactional(readOnly = true)
+  public List<StoredFile> findPublicImages(Collection<UUID> ids) {
+    return storedFileRepository.findAllById(ids).stream().filter(this::isPublicImage).toList();
   }
 
   @Transactional(readOnly = true)
@@ -87,6 +94,10 @@ public class StoredFileService {
       throw new CustomException(ErrorCode.STORED_FILE_IN_USE);
     }
     storedFileStorage.delete(file.getStorageKey());
+  }
+
+  private boolean isPublicImage(StoredFile file) {
+    return file.getKind() == StoredFileKind.IMAGE && file.getVisibility() == StoredFileVisibility.PUBLIC;
   }
 
   private String newPublicKey(ImageFormat format) {
