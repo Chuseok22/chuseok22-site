@@ -21,7 +21,7 @@ export async function TimelineAdminList() {
           id,
           title: label,
           summary: `${categoryNames[category]} · ${periodLabel}`,
-          group: toDateString(start),
+          orderKey: toDateString(start),
         }))}
         basePath={timelineAdminPath}
         emptyMessage="아직 쓴 항목이 없습니다. 첫 항목을 추가해 주세요."

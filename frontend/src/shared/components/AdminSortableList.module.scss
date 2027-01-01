@@ -39,10 +39,20 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   padding: var(--space-2) 0;
   background: var(--color-paper);
   border-top: var(--border-width) solid var(--color-border-muted);
+}
+
+.group {
+  flex-basis: 100%;
+  padding: var(--space-2) 0 var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
 }
 
 .dragging {
