@@ -1,0 +1,26 @@
+import { getProfile } from "@/features/profile/api/getProfile";
+import { toExternalLinks } from "@/features/profile/model/externalLinks";
+import { getProfileStatus } from "@/features/profile/model/profileForm";
+import { adminAreas } from "@/layouts/adminAreas";
+import { AdminOverview } from "@/layouts/AdminOverview";
+import { AdminPage } from "@/layouts/AdminPage";
+import { requireAdmin } from "@/shared/lib/adminSession";
+
+async function Overview() {
+  await requireAdmin();
+  const profile = await getProfile();
+  return (
+    <AdminOverview
+      areas={[{ ...adminAreas.profile, ...getProfileStatus(profile) }]}
+      links={[{ label: "공개 사이트", href: "/" }, ...(profile ? toExternalLinks(profile) : [])]}
+    />
+  );
+}
+
+export default function AdminHomePage() {
+  return (
+    <AdminPage title="홈" description="사이트가 얼마나 채워졌는지 보고, 비어 있는 곳으로 바로 갑니다.">
+      <Overview />
+    </AdminPage>
+  );
+}
