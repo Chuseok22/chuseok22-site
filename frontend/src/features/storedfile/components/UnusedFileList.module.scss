@@ -1,0 +1,47 @@
+@use "tokens";
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+
+  @include tokens.respond-up(sm) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.thumbnail {
+  position: relative;
+  width: var(--layout-admin-thumbnail);
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.image {
+  object-fit: contain;
+}
+
+.detail {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: var(--space-6);
+}

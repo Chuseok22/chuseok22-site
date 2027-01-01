@@ -26,8 +26,13 @@ export async function endAdminSession(): Promise<void> {
   for (const cookie of expiredAdminCookies()) store.set(cookie);
 }
 
-// 화면을 그리기 전에 로그인을 확인한다. 렌더 중에는 쿠키를 쓸 수 없어 갱신하지 않는다
+// 화면을 그리기 전에 로그인을 확인한다
 export async function requireAdmin(): Promise<void> {
+  await readAsAdmin("/api/admin/session");
+}
+
+// 화면을 그리면서 관리자 API를 읽는다. 렌더 중에는 쿠키를 쓸 수 없어 갱신하지 않는다
+export async function readAsAdmin<Result>(path: string): Promise<Result> {
   const store = await cookies();
   const accessToken = store.get(accessCookieName)?.value;
   if (!accessToken) {
@@ -36,7 +41,7 @@ export async function requireAdmin(): Promise<void> {
     redirect(adminLoginPath);
   }
   try {
-    await requestBackend("/api/admin/session", { accessToken });
+    return await requestBackend<Result>(path, { accessToken });
   } catch (error) {
     if (isUnauthorized(error)) redirect(adminLoginPath);
     throw error;

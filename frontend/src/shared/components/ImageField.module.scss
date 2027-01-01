@@ -1,0 +1,43 @@
+@use "tokens";
+
+.dropzone {
+  padding: var(--space-4);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-4);
+
+  @include tokens.respond-up(sm) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--layout-admin-thumbnail);
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.image {
+  object-fit: contain;
+}
+
+.guide {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

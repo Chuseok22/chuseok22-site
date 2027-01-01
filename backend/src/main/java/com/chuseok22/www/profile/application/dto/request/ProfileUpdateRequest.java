@@ -1,8 +1,10 @@
 package com.chuseok22.www.profile.application.dto.request;
 
+import com.chuseok22.www.common.core.constant.WebUrl;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
@@ -29,12 +31,17 @@ public record ProfileUpdateRequest(
     String email,
 
     @Size(max = 500, message = "GitHub 주소는 500자 이하로 입력해 주세요")
+    @Pattern(regexp = OPTIONAL_WEB_URL, message = "GitHub 주소는 http:// 또는 https://로 시작해야 합니다")
     String githubUrl,
 
     @Size(max = 500, message = "LinkedIn 주소는 500자 이하로 입력해 주세요")
+    @Pattern(regexp = OPTIONAL_WEB_URL, message = "LinkedIn 주소는 http:// 또는 https://로 시작해야 합니다")
     String linkedinUrl,
 
     // 비우면 사진을 해제한다
     UUID avatarFileId
 ) {
+
+  // 비워 둘 수 있다
+  private static final String OPTIONAL_WEB_URL = "\\s*|" + WebUrl.PATTERN;
 }
