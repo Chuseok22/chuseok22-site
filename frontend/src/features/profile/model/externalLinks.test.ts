@@ -8,6 +8,7 @@ const baseProfile: Profile = {
   role: "Engineer",
   introLines: ["첫 줄", "둘째 줄"],
   avatarUrl: null,
+  avatarFileId: null,
 };
 
 describe("toExternalLinks", () => {
