@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Approach } from "@/features/approach/components/Approach";
+import { Approach, ApproachSkeleton } from "@/features/approach/components/Approach";
 import { AwardsSection } from "@/features/award/components/AwardsSection";
 import { BackgroundSection } from "@/features/background/components/BackgroundSection";
 import { CareerSection } from "@/features/career/components/CareerSection";
@@ -39,12 +39,20 @@ export default function Home() {
     </LoadBoundary>
   );
 
+  const approach = (
+    <LoadBoundary>
+      <Suspense fallback={<ApproachSkeleton />}>
+        <Approach />
+      </Suspense>
+    </LoadBoundary>
+  );
+
   return (
     <>
       <SiteHeader items={navigationItems} />
       <SectionRuler items={navigationItems} />
       <main id="main">
-        <IntroGrid hero={hero} approach={<Approach />} />
+        <IntroGrid hero={hero} approach={approach} />
         <ProjectsSection />
         <CareerSection />
         <BackgroundSection />

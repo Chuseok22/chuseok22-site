@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "@mantine/core/styles.layer.css";
 import "@mantine/dropzone/styles.layer.css";
 import "@mantine/notifications/styles.layer.css";
+import "@mantine/tiptap/styles.layer.css";
 import { AdminProvider } from "@/layouts/AdminProvider";
 
 export const metadata: Metadata = { title: "관리자", robots: { index: false, follow: false } };
