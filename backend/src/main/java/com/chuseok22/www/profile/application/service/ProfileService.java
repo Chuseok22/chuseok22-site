@@ -6,7 +6,9 @@ import com.chuseok22.www.profile.application.dto.request.ProfileUpdateRequest;
 import com.chuseok22.www.profile.application.dto.response.ProfileResponse;
 import com.chuseok22.www.profile.infrastructure.entity.Profile;
 import com.chuseok22.www.profile.infrastructure.repository.ProfileRepository;
+import com.chuseok22.www.storedfile.application.service.StoredFileService;
 import com.chuseok22.www.storedfile.application.service.StoredFileUrlResolver;
+import com.chuseok22.www.storedfile.infrastructure.entity.StoredFile;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileService {
 
   private final ProfileRepository profileRepository;
+  private final StoredFileService storedFileService;
   private final StoredFileUrlResolver storedFileUrlResolver;
 
   // open-in-view가 꺼져 있어 지연 로딩되는 avatarFile을 트랜잭션 안에서 읽어야 한다
@@ -36,6 +39,10 @@ public class ProfileService {
     String githubUrl = blankToNull(request.githubUrl());
     String linkedinUrl = blankToNull(request.linkedinUrl());
 
+    StoredFile avatarFile = request.avatarFileId() == null
+        ? null
+        : storedFileService.getPublicImage(request.avatarFileId());
+
     Profile profile = profileRepository.findFirstBy().orElse(null);
     if (profile == null) {
       profile = Profile.builder()
@@ -47,19 +54,19 @@ public class ProfileService {
           .email(email)
           .githubUrl(githubUrl)
           .linkedinUrl(linkedinUrl)
+          .avatarFile(avatarFile)
           .build();
     } else {
       profile.update(request.name(), request.englishName(), request.role(), introLineFirst, introLineSecond,
-          email, githubUrl, linkedinUrl);
+          email, githubUrl, linkedinUrl, avatarFile);
     }
 
     return toResponse(profileRepository.save(profile));
   }
 
   private ProfileResponse toResponse(Profile profile) {
-    String avatarUrl = profile.getAvatarFile() == null
-        ? null
-        : storedFileUrlResolver.publicUrl(profile.getAvatarFile()).orElse(null);
+    StoredFile avatarFile = profile.getAvatarFile();
+    String avatarUrl = avatarFile == null ? null : storedFileUrlResolver.publicUrl(avatarFile).orElse(null);
 
     return new ProfileResponse(
         profile.getName(),
@@ -67,6 +74,7 @@ public class ProfileService {
         profile.getRole(),
         List.of(profile.getIntroLineFirst(), profile.getIntroLineSecond()),
         avatarUrl,
+        avatarFile == null ? null : avatarFile.getId(),
         profile.getEmail(),
         profile.getGithubUrl(),
         profile.getLinkedinUrl());
