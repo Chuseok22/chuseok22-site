@@ -20,11 +20,11 @@
 ## 절대 금지
 
 - force 계열 git 명령(`--force`, `git add -f`, `reset --hard`, `branch -D`, `--no-verify` 등). 사용자가 그 순간 그 명령을 명시적으로 지시했을 때만 예외다.
-- 사용자가 요청하지 않은 `develop` → `main` PR 생성과 병합, `main`과 `develop`으로 직접 push, `PR-CHECK`가 통과하지 않은 PR의 병합. `main`에 들어가는 것은 곧 배포다. 이슈 브랜치의 commit, push, `develop` PR과 병합은 묻지 않고 한다.
+- 사용자가 요청하지 않은 `develop` → `main` PR 생성과 병합, `main`과 `develop`으로 직접 push, `PR-CHECK`가 통과하지 않은 `develop` PR의 병합. `main`에 들어가는 것은 곧 배포다. 이슈 브랜치의 commit, push, `develop` PR과 병합은 묻지 않고 한다.
 - `git add -A`, `git add .`. 스테이징은 경로를 지정한다.
 - 시크릿(키, 토큰, 비밀번호, 인증서)의 커밋과 노출. 환경 설정 파일은 추적하지 않고 example 파일도 만들지 않는다.
 - `[skip ci]` 커밋 메시지, `v*` 태그 수동 생성, `gh release create`, `gh workflow run`, 로컬에서 서버로의 직접 배포.
-- DB 초기화·drop·truncate·볼륨 삭제. 필요하면 원인과 절차만 안내한다.
+- DB 초기화·drop·truncate·볼륨 삭제. 필요하면 원인과 절차만 안내한다. 그 작업에서 직접 만든 확인용 데이터베이스(`chuseok22_site_issue<번호>`)를 마무리할 때 지우는 것만 예외다.
 - projectops가 관리하는 파일(`.github/scripts/*`, `.github/.projectops/*`, `version.yml`의 버전 값)의 수정. 워크플로우 수정은 사용자 승인 후에만 한다.
 - mock 디자인을 사용자와 합의하기 전의 UI 구현.
 - 요청 범위 밖 수정, 불확실한 것의 임의 결정. 불확실하면 묻는다.
