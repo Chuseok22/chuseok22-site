@@ -27,6 +27,7 @@ import {
   imageAltOffset,
   insertBlock,
   insertLink,
+  skipImage,
   tableTemplate,
   toggleWrap,
   toImageMarkdown,
@@ -129,7 +130,8 @@ export function MarkdownEditor({ value, onChange, onUpload }: MarkdownEditorProp
       setFailures((current) => [...current, "앞의 이미지를 올리는 중이라 넣지 못했습니다. 끝난 뒤 다시 넣어 주세요"]);
       return;
     }
-    insertPosition.current = position;
+    // 이미지 표시 안에 두면 뒤에 넣은 글을 따라가지 못해 여러 장의 순서가 뒤집힌다
+    insertPosition.current = skipImage(view.state, position);
     setFailures([]);
     for (const [index, file] of files.entries()) {
       setProgress({ current: index + 1, total: files.length });

@@ -1,6 +1,7 @@
 import { EditorSelection, type EditorState, type TransactionSpec } from "@codemirror/state";
 
 const HEADING_PREFIX = /^(#{1,6})\s+/;
+const IMAGE = /!\[[^\]]*\]\([^)]*\)/g;
 const IMAGE_WITHOUT_ALT = /!\[\s*\]\(/g;
 
 export const tableTemplate = "| 항목 | 설명 |\n|---|---|\n| 내용 | 내용 |";
@@ -71,11 +72,23 @@ export function insertLink(state: EditorState): TransactionSpec {
   };
 }
 
-// 앞뒤 글과 빈 줄로 떼어 넣는다. cursorOffset은 넣은 글의 처음부터 센 커서 자리다
-export function insertBlock(state: EditorState, position: number, block: string, cursorOffset = block.length): TransactionSpec {
+// 자리가 이미지 표시 안이면 그 뒤를, 아니면 그대로 돌려준다. 이미지를 넣으면 커서가 대체 글 자리에 있다
+export function skipImage(state: EditorState, position: number): number {
   const line = state.doc.lineAt(position);
-  const before = state.sliceDoc(line.from, position).trim() ? "\n\n" : "";
-  const after = state.sliceDoc(position, line.to).trim() ? "\n\n" : "";
+  const offset = position - line.from;
+  for (const { 0: image, index } of line.text.matchAll(IMAGE)) {
+    if (index < offset && offset < index + image.length) return line.from + index + image.length;
+  }
+  return position;
+}
+
+// 앞뒤 글과 빈 줄로 떼어 넣는다. cursorOffset은 넣은 글의 처음부터 센 커서 자리다
+export function insertBlock(state: EditorState, target: number, block: string, cursorOffset = block.length): TransactionSpec {
+  const position = skipImage(state, target);
+  const line = state.doc.lineAt(position);
+  const isBlankLine = (number: number) => number < 1 || number > state.doc.lines || !state.doc.line(number).text.trim();
+  const before = state.sliceDoc(line.from, position).trim() ? "\n\n" : isBlankLine(line.number - 1) ? "" : "\n";
+  const after = state.sliceDoc(position, line.to).trim() ? "\n\n" : isBlankLine(line.number + 1) ? "" : "\n";
   return {
     changes: { from: position, insert: before + block + after },
     selection: EditorSelection.cursor(position + before.length + cursorOffset),

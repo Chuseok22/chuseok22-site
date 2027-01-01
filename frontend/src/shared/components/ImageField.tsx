@@ -34,7 +34,12 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
     };
   }, [onChange]);
 
-  const upload = async ([file]: File[]) => {
+  const upload = async ([file]: File[], [rejection]: FileRejection[]) => {
+    // 여러 개를 놓으면 첫 파일만 받아들여진다. 말없이 하나만 올리지 않고 다시 고르게 한다
+    if (rejection) {
+      setError(toRejectionMessage(rejection.errors[0]?.code));
+      return;
+    }
     if (!file) return;
     setError(null);
     setIsUploading(true);
@@ -43,8 +48,6 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
     if ("image" in result) latestOnChange.current?.(result.image);
     else setError(result.message);
   };
-
-  const reject = ([rejection]: FileRejection[]) => setError(toRejectionMessage(rejection?.errors[0]?.code));
 
   return (
     <Input.Wrapper
@@ -71,8 +74,8 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
         activateOnKeyboard={false}
         enablePointerEvents
         inputProps={{ "aria-labelledby": labelId }}
-        onDrop={upload}
-        onReject={reject}
+        onDrop={() => {}}
+        onDropAny={upload}
       >
         <div className={styles.content}>
           <div className={styles.preview}>
