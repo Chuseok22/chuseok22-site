@@ -15,7 +15,8 @@ export function ProfileForm({ initialValues, avatarUrl }: { initialValues: Profi
   const draft = { ...toProfileRequest(useWatch({ control, compute: (values) => values })), avatarUrl };
 
   const save = handleSubmit(async (values) => {
-    if (await runAction(() => saveProfile(values))) reset(values);
+    // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
+    if (await runAction(() => saveProfile(values))) reset(values, { keepValues: true });
   });
 
   return (

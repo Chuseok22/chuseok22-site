@@ -23,7 +23,8 @@ export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
   const [isMenuOpen, menu] = useDisclosure(false);
   const [isLoggingOut, startLogOut] = useTransition();
   const pathname = usePathname();
-  const current = areas.find((area) => area.href === pathname);
+  // 영역은 하위 화면에서도 현재 위치다. 홈은 모든 주소의 앞부분이라 똑같을 때만 현재다
+  const current = areas.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`)) ?? home;
 
   // 전환(transition) 안에서 확인 창을 열면 전환이 끝날 때까지 그려지지 않으므로 먼저 묻는다
   const logOut = async () => {
@@ -40,7 +41,7 @@ export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
         href={href}
         label={label}
         leftSection={icon}
-        aria-current={pathname === href ? "page" : undefined}
+        aria-current={current.href === href ? "page" : undefined}
         classNames={{ root: styles.item, section: styles.itemIcon, label: styles.itemLabel }}
         onClick={menu.close}
       />
@@ -82,9 +83,9 @@ export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
             <IconMenu2 />
           </ActionIcon>
           <Breadcrumbs className={styles.crumbs}>
-            {current ? <Link href={adminHomePath}>{home.label}</Link> : null}
+            {current !== home ? <Link href={adminHomePath}>{home.label}</Link> : null}
             <Text span fw="var(--font-weight-semibold)" aria-current="page">
-              {(current ?? home).label}
+              {current.label}
             </Text>
           </Breadcrumbs>
           <Button

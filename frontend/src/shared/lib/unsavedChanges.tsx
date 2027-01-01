@@ -13,12 +13,12 @@ interface Navigation extends EventTarget {
   traverseTo(key: string): void;
 }
 
-// 편집 화면은 한 번에 하나만 열리므로 탭마다 하나면 된다
-let discardChanges: (() => void) | null = null;
+// 미저장 입력이 있는 폼마다 입력을 버리는 함수를 하나씩 둔다
+const discardActions = new Set<() => void>();
 
 // 저장하지 않은 입력이 있으면 버릴지 묻는다. 화면을 떠나는 버튼은 이동하기 전에 이 함수를 기다린다
 export function confirmDiscard(): Promise<boolean> {
-  if (!discardChanges) return Promise.resolve(true);
+  if (discardActions.size === 0) return Promise.resolve(true);
 
   return new Promise((resolve) => {
     modals.openConfirmModal({
@@ -26,8 +26,8 @@ export function confirmDiscard(): Promise<boolean> {
       children: "이 화면을 떠나면 입력한 내용이 사라집니다.",
       labels: { confirm: "저장하지 않고 나가기", cancel: "계속 쓰기" },
       onConfirm: () => {
-        discardChanges?.();
-        discardChanges = null;
+        for (const discardAction of discardActions) discardAction();
+        discardActions.clear();
         resolve(true);
       },
       onClose: () => resolve(false),
@@ -42,13 +42,16 @@ export function useUnsavedChanges(isDirty: boolean, onDiscard: () => void): void
 
   useEffect(() => {
     if (!isDirty) return;
-    discardChanges = () => discard();
+    const discardAction = () => discard();
+    discardActions.add(discardAction);
 
     const keepPage = (event: BeforeUnloadEvent) => {
-      if (discardChanges) event.preventDefault();
+      if (discardActions.size > 0) event.preventDefault();
     };
 
+    // 미저장 폼이 여럿이면 먼저 받은 폼이 한 번만 묻는다
     const confirmLink = async (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
       const opensElsewhere = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
       if (!link || opensElsewhere || link.target === "_blank" || link.origin !== location.origin) return;
@@ -60,7 +63,7 @@ export function useUnsavedChanges(isDirty: boolean, onDiscard: () => void): void
     const { navigation } = window as Window & { navigation?: Navigation };
     const confirmTraverse = async (event: Event) => {
       const { navigationType, destination, cancelable } = event as NavigateEvent;
-      if (navigationType !== "traverse" || !cancelable || !discardChanges) return;
+      if (navigationType !== "traverse" || !cancelable || event.defaultPrevented || discardActions.size === 0) return;
       event.preventDefault();
       if (await confirmDiscard()) navigation?.traverseTo(destination.key);
     };
@@ -69,7 +72,7 @@ export function useUnsavedChanges(isDirty: boolean, onDiscard: () => void): void
     window.addEventListener("click", confirmLink, { capture: true });
     navigation?.addEventListener("navigate", confirmTraverse);
     return () => {
-      discardChanges = null;
+      discardActions.delete(discardAction);
       window.removeEventListener("beforeunload", keepPage);
       window.removeEventListener("click", confirmLink, { capture: true });
       navigation?.removeEventListener("navigate", confirmTraverse);
