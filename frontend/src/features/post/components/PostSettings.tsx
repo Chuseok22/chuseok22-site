@@ -1,7 +1,8 @@
 "use client";
 
 import { Anchor, Button, NativeSelect, Paper, SegmentedControl, TagsInput, Text, Textarea, TextInput } from "@mantine/core";
-import type { Ref } from "react";
+import { useRouter } from "next/navigation";
+import { type Ref, useTransition } from "react";
 import { type Control, Controller, type UseFormRegister, type UseFormSetValue, useWatch } from "react-hook-form";
 import { ImageField } from "@/shared/components/ImageField";
 import {
@@ -41,6 +42,8 @@ export function PostSettings(props: PostSettingsProps) {
     control,
     name: ["title", "slug", "categoryId", "tags", "coverImage", "thumbnail"],
   });
+  const router = useRouter();
+  const [isReloading, startReloading] = useTransition();
   const categoryName = categories.find(({ id }) => id === categoryId)?.name;
   const suggestion = slug ? "" : suggestSlug(title);
   const isLinkBroken = status === "published" && slug !== savedSlug;
@@ -92,7 +95,15 @@ export function PostSettings(props: PostSettingsProps) {
           />
           {categories.length === 0 ? (
             <Text size="sm">
-              분류가 없습니다. <Anchor href={`${postCategoryAdminPath}/new`} target="_blank">새 탭에서 추가</Anchor>한 뒤 이 화면을 새로 고쳐 주세요.
+              분류가 없습니다.{" "}
+              <Anchor href={`${postCategoryAdminPath}/new`} target="_blank">
+                새 탭에서 추가
+              </Anchor>
+              한 뒤{" "}
+              {/* 화면을 새로 고치면 쓰던 글이 사라지므로 목록만 다시 가져온다 */}
+              <Button variant="default" size="xs" loading={isReloading} onClick={() => startReloading(() => router.refresh())}>
+                분류 다시 불러오기
+              </Button>
             </Text>
           ) : null}
         </div>

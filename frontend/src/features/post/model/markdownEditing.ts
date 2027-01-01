@@ -5,12 +5,18 @@ const IMAGE_WITHOUT_ALT = /!\[\s*\]\(/g;
 
 export const tableTemplate = "| 항목 | 설명 |\n|---|---|\n| 내용 | 내용 |";
 
+// 자리 앞뒤로 이어진 별표의 수. 굵게(**) 안에서 기울임(*)을 눌러도 굵게를 벗기지 않으려고 센다
+function countStars(text: string): number {
+  return /^\**/.exec(text)?.[0].length ?? 0;
+}
+
 // 고른 글을 표시로 감싼다. 이미 감싸여 있으면 벗긴다
 export function toggleWrap(state: EditorState, mark: string): TransactionSpec {
   return state.changeByRange(({ from, to }) => {
     const start = from - mark.length;
     const end = to + mark.length;
-    const isWrapped = start >= 0 && state.sliceDoc(start, from) === mark && state.sliceDoc(to, end) === mark;
+    const isBoldOnly = mark === "*" && countStars(state.sliceDoc(to, to + 3)) === 2;
+    const isWrapped = !isBoldOnly && start >= 0 && state.sliceDoc(start, from) === mark && state.sliceDoc(to, end) === mark;
     if (isWrapped) {
       return {
         changes: [

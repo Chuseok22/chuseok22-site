@@ -59,6 +59,9 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
         router.replace(`${postAdminPath}/${saved.id}`);
         return;
       }
+      // 다른 글에서 가져온 media: 이미지는 저장해야 주소를 안다
+      const newImages = saved.contentImages.filter((image) => !images.some(({ storedFileId }) => storedFileId === image.storedFileId));
+      if (newImages.length > 0) setImages((current) => [...current, ...newImages]);
       const publishedAt = saved.publishedAt ? toSeoulDateTime(saved.publishedAt) : "";
       const isTimeUntouched = getValues("publishedAt") === values.publishedAt;
       // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
@@ -118,7 +121,8 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
   };
 
   return (
-    <div className={styles.page} onInvalidCapture={openInvalidSettings}>
+    // 새 글은 저장하면 그 글의 수정 화면으로 옮긴다. 그 사이에 쓴 글이 사라지지 않게 입력을 잠근다
+    <div className={styles.page} inert={!id && isSubmitting} onInvalidCapture={openInvalidSettings}>
       <AdminForm isDirty={isDirty} isSaving={isSubmitting} onSubmit={submit} onReset={() => reset()} renderActions={renderActions}>
         <TextInput
           label="제목"

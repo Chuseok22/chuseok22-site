@@ -26,12 +26,12 @@ interface PostPreviewProps {
 export function PostPreview({ ref, className, control, images, initialContent, initialPreview }: PostPreviewProps) {
   const content = useWatch({ control, name: "content" });
   const [body, setBody] = useState(initialPreview);
-  const [failure, setFailure] = useState<string | null>(null);
-  const shownContent = useRef(initialContent);
+  const [failure, setFailure] = useState<{ content: string; message: string } | null>(null);
+  const shown = useRef({ content: initialContent, images });
 
   useEffect(() => {
     // 그리는 중에 보이는 내용으로 되돌아왔으면 새로 부를 것이 없다
-    if (content === shownContent.current) return;
+    if (content === shown.current.content && images === shown.current.images) return;
     let isStale = false;
     const timer = setTimeout(async () => {
       const result = await previewPost(content, images).catch((error: unknown) => {
@@ -41,11 +41,11 @@ export function PostPreview({ ref, className, control, images, initialContent, i
       // 더 늦게 쓴 글이 있으면 그 결과만 보여 준다
       if (isStale) return;
       if ("body" in result) {
-        shownContent.current = content;
+        shown.current = { content, images };
         // 받은 화면의 부품이 도착할 때까지 이전 미리보기를 둔다. 그냥 바꾸면 화면 전체가 잠깐 가려져 편집기가 커서를 잃는다
         startTransition(() => setBody(result.body));
       }
-      setFailure("message" in result ? result.message : null);
+      setFailure("message" in result ? { content, message: result.message } : null);
     }, PAUSE_MS);
     return () => {
       isStale = true;
@@ -57,9 +57,9 @@ export function PostPreview({ ref, className, control, images, initialContent, i
     // 키보드로도 스크롤할 수 있게 포커스를 받는다
     <div ref={ref} className={`${styles.preview} ${className ?? ""}`} role="region" aria-label="미리보기" tabIndex={0}>
       <p className={styles.label}>미리보기</p>
-      {failure ? (
+      {failure?.content === content ? (
         <Text size="sm" role="alert" className={styles.failure}>
-          {failure}
+          {failure.message}
         </Text>
       ) : null}
       {/* 본문의 링크를 눌러 쓰던 화면을 떠나지 않게 한다 */}

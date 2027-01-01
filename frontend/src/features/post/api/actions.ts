@@ -20,17 +20,17 @@ const savedMessages: Record<PostStatus, string> = {
   published: "저장했습니다. 공개 화면에 바로 보입니다",
 };
 
-export type SavePostResult = ActionResult & { post?: Pick<AdminPost, "id" | "publishedAt"> };
+export type SavePostResult = ActionResult & { post?: Pick<AdminPost, "id" | "publishedAt" | "contentImages"> };
 
 // id가 없으면 새 글을 만든다
 export async function savePost(id: string | undefined, request: PostRequest): Promise<SavePostResult> {
   try {
-    const { id: savedId, status, publishedAt } = await requestAsAdmin<AdminPost>(
+    const { id: savedId, status, publishedAt, contentImages } = await requestAsAdmin<AdminPost>(
       id ? `${postPath}/${encodeURIComponent(id)}` : postPath,
       { method: id ? "PUT" : "POST", body: request },
     );
     refresh();
-    return { isSuccess: true, message: savedMessages[status], post: { id: savedId, publishedAt } };
+    return { isSuccess: true, message: savedMessages[status], post: { id: savedId, publishedAt, contentImages } };
   } catch (error) {
     return toFailure(error);
   }

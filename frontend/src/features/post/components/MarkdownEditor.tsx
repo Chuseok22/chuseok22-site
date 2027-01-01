@@ -39,8 +39,12 @@ const bold: Edit = (state) => toggleWrap(state, "**");
 const italic: Edit = (state) => toggleWrap(state, "*");
 const insertTable: Edit = (state) => insertBlock(state, state.selection.main.head, tableTemplate);
 
-function runEdit(view: EditorView, edit: Edit): boolean {
+function applyEdit(view: EditorView, edit: Edit): void {
   view.dispatch(view.state.update(edit(view.state), { scrollIntoView: true, userEvent: "input" }));
+}
+
+function runEdit(view: EditorView, edit: Edit): boolean {
+  applyEdit(view, edit);
   view.focus();
   return true;
 }
@@ -100,6 +104,7 @@ interface MarkdownEditorProps {
 
 export function MarkdownEditor({ value, onChange, onUpload }: MarkdownEditorProps) {
   const viewRef = useRef<EditorView>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // 올린 이미지가 들어갈 자리. 올리는 동안 글을 더 써도 따라 움직인다
   const insertPosition = useRef(0);
@@ -119,9 +124,13 @@ export function MarkdownEditor({ value, onChange, onUpload }: MarkdownEditorProp
 
   const upload = async (files: File[], position: number) => {
     const view = viewRef.current;
-    if (!view || isUploading) return;
+    if (!view) return;
+    if (isUploading) {
+      setFailures((current) => [...current, "앞의 이미지를 올리는 중이라 넣지 못했습니다. 끝난 뒤 다시 넣어 주세요"]);
+      return;
+    }
     insertPosition.current = position;
-    const failed: string[] = [];
+    setFailures([]);
     for (const [index, file] of files.entries()) {
       setProgress({ current: index + 1, total: files.length });
       const rejection = !acceptedImageTypes.includes(file.type) ? "file-invalid-type" : file.size > maxImageBytes ? "file-too-large" : null;
@@ -129,11 +138,13 @@ export function MarkdownEditor({ value, onChange, onUpload }: MarkdownEditorProp
       if ("image" in result) {
         onUpload(result.image);
         const block = toImageMarkdown(result.image.storedFileId);
-        runEdit(view, (state) => insertBlock(state, insertPosition.current, block, imageAltOffset));
-      } else failed.push(`${file.name}: ${result.message}`);
+        applyEdit(view, (state) => insertBlock(state, insertPosition.current, block, imageAltOffset));
+        // 올리는 동안 제목이나 요약을 쓰고 있었다면 커서를 빼앗지 않는다
+        const { activeElement } = document;
+        if (activeElement === document.body || editorRef.current?.contains(activeElement)) view.focus();
+      } else setFailures((current) => [...current, `${file.name}: ${result.message}`]);
     }
     setProgress(null);
-    setFailures(failed);
   };
 
   const pickFiles = ({ currentTarget }: ChangeEvent<HTMLInputElement>) => {
@@ -166,7 +177,7 @@ export function MarkdownEditor({ value, onChange, onUpload }: MarkdownEditorProp
   };
 
   return (
-    <div className={styles.editor} onPasteCapture={pasteFiles} onDropCapture={dropFiles} onDragOver={allowFileDrop}>
+    <div ref={editorRef} className={styles.editor} onPasteCapture={pasteFiles} onDropCapture={dropFiles} onDragOver={allowFileDrop}>
       <div className={styles.toolbar} role="toolbar" aria-label="본문 도구">
         {tools.map(({ label, shortcut, icon, edit: run }) => (
           <ActionIcon

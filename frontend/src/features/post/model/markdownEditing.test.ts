@@ -21,6 +21,11 @@ describe("감싸기", () => {
     expect(apply("가 [나] 다", bold)).toBe("가 **<나>** 다");
     expect(apply("가 **[나]** 다", bold)).toBe("가 <나> 다");
   });
+  it("굵은 글에 기울임을 더하고 빼도 굵게가 남는다", () => {
+    const italic = (state: EditorState) => toggleWrap(state, "*");
+    expect(apply("**[나]**", italic)).toBe("***<나>***");
+    expect(apply("***[나]***", italic)).toBe("**<나>**");
+  });
   it("고른 글이 없으면 표시 사이에 커서를 둔다", () => {
     expect(apply("[]", bold)).toBe("**<>**");
   });

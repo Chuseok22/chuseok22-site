@@ -55,7 +55,16 @@ export async function PostAdminList({ searchParams }: { searchParams: SearchPara
       <Paper withBorder className={styles.card}>
         {page.items.length === 0 ? (
           <Text c="dimmed" className={styles.empty}>
-            {isNarrowed ? "조건에 맞는 글이 없습니다." : "아직 쓴 글이 없습니다. 첫 글을 써 주세요."}
+            {/* 마지막 쪽의 글을 모두 지우면 그 쪽이 비어 있다 */}
+            {page.totalItems > 0 ? (
+              <>
+                이 쪽에는 글이 없습니다. <Link href={postAdminPath}>처음부터 보기</Link>
+              </>
+            ) : isNarrowed ? (
+              "조건에 맞는 글이 없습니다."
+            ) : (
+              "아직 쓴 글이 없습니다. 첫 글을 써 주세요."
+            )}
           </Text>
         ) : (
           <table className={styles.table}>
