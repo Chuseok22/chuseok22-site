@@ -24,7 +24,7 @@ export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, child
   const isUploading = uploadCount > 0;
 
   return (
-    <form onSubmit={onSubmit}>
+    <form className={styles.form} onSubmit={onSubmit}>
       <div className={preview ? `${styles.body} ${styles.withPreview}` : styles.body}>
         <div className={styles.sections}>
           <UploadGuardContext value={setUploadCount}>{children}</UploadGuardContext>

@@ -8,6 +8,7 @@ import {
   KeyboardSensor,
   PointerSensor,
   type UniqueIdentifier,
+  useDndContext,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -21,6 +22,8 @@ interface SortableRowsProps<Item extends { id: string }> {
   items: readonly Item[];
   // 손잡이 이름과 화면 낭독기 안내에서 항목을 부르는 말
   describe: (item: Item, index: number) => string;
+  // 정하면 값이 같은 항목끼리만 순서를 바꾼다. 같은 값은 이어져 있어야 하고, 혼자인 항목은 손잡이가 없다
+  orderKeyOf?: (item: Item) => string | undefined;
   // 놓은 뒤의 배열. 기본은 놓은 자리로 옮기기만 한다
   move?: (items: readonly Item[], from: number, to: number) => Item[];
   onMove: (moved: Item[], from: number, to: number) => void;
@@ -33,6 +36,7 @@ const instructions = "스페이스나 엔터로 잡고, 위아래 화살표로 �
 export function SortableRows<Item extends { id: string }>({
   items,
   describe,
+  orderKeyOf,
   move = (current, from, to) => arrayMove([...current], from, to),
   onMove,
   children,
@@ -42,6 +46,8 @@ export function SortableRows<Item extends { id: string }>({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const sections = [...Map.groupBy(items, (item) => orderKeyOf?.(item) ?? contextId)];
 
   const indexOf = (id: UniqueIdentifier) => items.findIndex((item) => item.id === id);
   const describeId = (id: UniqueIdentifier) => {
@@ -77,22 +83,39 @@ export function SortableRows<Item extends { id: string }>({
       accessibility={{ announcements, screenReaderInstructions: { draggable: instructions } }}
       onDragEnd={moveItem}
     >
-      <SortableContext items={items.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
-        <ul className={styles.rows}>
-          {items.map((item, index) => (
-            <SortableRow key={item.id} id={item.id} label={describe(item, index)}>
-              {(handle) => children(item, index, handle)}
-            </SortableRow>
-          ))}
-        </ul>
-      </SortableContext>
+      <ul className={styles.rows}>
+        {sections.map(([sectionId, sectionItems]) => (
+          <SortableContext key={sectionId} id={sectionId} items={sectionItems.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+            {sectionItems.map((item) => {
+              const index = indexOf(item.id);
+              const isFixed = sectionId !== contextId && sectionItems.length === 1;
+              return (
+                <SortableRow key={item.id} id={item.id} label={describe(item, index)} sectionId={sectionId} isFixed={isFixed}>
+                  {(handle) => children(item, index, handle)}
+                </SortableRow>
+              );
+            })}
+          </SortableContext>
+        ))}
+      </ul>
     </DndContext>
   );
 }
 
-function SortableRow({ id, label, children }: { id: string; label: string; children: (handle: ReactNode) => ReactNode }) {
+interface SortableRowProps {
+  id: string;
+  label: string;
+  sectionId: string;
+  isFixed: boolean;
+  children: (handle: ReactNode) => ReactNode;
+}
+
+function SortableRow({ id, label, sectionId, isFixed, children }: SortableRowProps) {
+  const { active } = useDndContext();
+  const isOtherSectionMoving = active !== null && active.data.current?.sortable.containerId !== sectionId;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
+    disabled: { draggable: isFixed, droppable: isOtherSectionMoving },
     attributes: { roleDescription: "순서를 바꿀 수 있는 항목" },
   });
 
@@ -104,15 +127,19 @@ function SortableRow({ id, label, children }: { id: string; label: string; child
       style={{ transform: transform ? `translateY(${transform.y}px)` : undefined, transition }}
     >
       {children(
-        <ActionIcon
-          ref={setActivatorNodeRef}
-          className={styles.handle}
-          aria-label={`${label} 순서 바꾸기`}
-          {...attributes}
-          {...listeners}
-        >
-          <IconGripVertical />
-        </ActionIcon>,
+        isFixed ? (
+          <span className={styles.handlePlace} />
+        ) : (
+          <ActionIcon
+            ref={setActivatorNodeRef}
+            className={styles.handle}
+            aria-label={`${label} 순서 바꾸기`}
+            {...attributes}
+            {...listeners}
+          >
+            <IconGripVertical />
+          </ActionIcon>
+        ),
       )}
     </li>
   );

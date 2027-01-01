@@ -1,25 +1,28 @@
+import { Suspense } from "react";
+import { LoadBoundary } from "@/shared/components/LoadBoundary";
 import { sectionIds } from "@/shared/lib/sectionIds";
 import { getTimeline } from "../api/getTimeline";
 import { PixelEdge } from "./PixelEdge";
-import styles from "./TimelineSection.module.scss";
 import { TimelineExplorer } from "./TimelineExplorer";
+import { TimelineHeading } from "./TimelineHeading";
+import styles from "./TimelineSection.module.scss";
 
-export async function TimelineSection() {
-  const timeline = await getTimeline();
+async function Timeline() {
+  const { asOf, items } = await getTimeline();
+  if (asOf === null || items.length === 0) return <TimelineHeading note="준비하고 있습니다." />;
+  return <TimelineExplorer items={items} asOf={asOf} />;
+}
 
+// 불러오지 못해도 영역과 푸터로 이어지는 장식은 남긴다
+export function TimelineSection() {
   return (
-    <section
-      className={styles.section}
-      id={sectionIds.timeline}
-      aria-labelledby={`${sectionIds.timeline}-title`}
-      data-part="timelineSection"
-    >
+    <section className={styles.section} id={sectionIds.timeline} aria-label="Timeline" data-part="timelineSection">
       <div className={styles.wrap}>
-        <TimelineExplorer
-          titleId={`${sectionIds.timeline}-title`}
-          items={timeline.items}
-          asOf={timeline.asOf}
-        />
+        <LoadBoundary>
+          <Suspense fallback={<TimelineHeading note="불러오고 있습니다." />}>
+            <Timeline />
+          </Suspense>
+        </LoadBoundary>
       </div>
       <PixelEdge />
     </section>

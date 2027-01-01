@@ -17,6 +17,8 @@ export interface AdminListItem {
   summary: string;
   // 공개 화면에서 모이는 묶음의 이름. 같은 묶음은 이어져 있어야 한다
   group?: string;
+  // 정하면 값이 같은 항목끼리만 순서를 바꾼다
+  orderKey?: string;
 }
 
 interface AdminSortableListProps {
@@ -64,7 +66,13 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
           {emptyMessage}
         </Text>
       ) : (
-        <SortableRows items={shownItems} describe={({ title: itemTitle }) => itemTitle} move={moveInGroups} onMove={moveItem}>
+        <SortableRows
+          items={shownItems}
+          describe={({ title: itemTitle }) => itemTitle}
+          orderKeyOf={({ orderKey }) => orderKey}
+          move={moveInGroups}
+          onMove={moveItem}
+        >
           {(item, index, handle) => (
             <>
               {item.group !== undefined && item.group !== shownItems[index - 1]?.group ? (
