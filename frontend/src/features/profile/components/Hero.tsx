@@ -7,6 +7,8 @@ import styles from "./Hero.module.scss";
 // 사진은 CSS가 정한 초상 상자(4:5)를 채운다. 값은 next/image가 요구하는 원본 비율이다
 const portraitIntrinsicWidth = 144;
 const portraitIntrinsicHeight = 180;
+// 초상 상자가 가장 클 때의 폭이다
+const portraitSizes = "14rem";
 
 const linkIcons: Record<ExternalLink["kind"], ReactNode> = {
   github: (
@@ -39,7 +41,7 @@ export function Hero({ profile, links }: { profile: Profile; links: readonly Ext
               alt={`${profile.name} 프로필 사진`}
               width={portraitIntrinsicWidth}
               height={portraitIntrinsicHeight}
-              unoptimized
+              sizes={portraitSizes}
               preload
             />
           ) : null}
