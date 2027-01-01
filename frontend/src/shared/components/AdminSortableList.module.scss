@@ -36,6 +36,14 @@
   align-items: center;
 }
 
+.group {
+  padding: var(--space-2) 0 var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+}
+
 .text {
   flex: 1;
   min-width: 0;

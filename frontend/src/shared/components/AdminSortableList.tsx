@@ -6,6 +6,7 @@ import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { startTransition, useId, useOptimistic } from "react";
 import type { ActionResult } from "../lib/actionResult";
+import { moveInGroups } from "../lib/moveInGroups";
 import { runAction } from "../lib/runAction";
 import styles from "./AdminSortableList.module.scss";
 import { SortableRows } from "./SortableRows";
@@ -14,6 +15,8 @@ export interface AdminListItem {
   id: string;
   title: string;
   summary: string;
+  // 공개 화면에서 모이는 묶음의 이름. 같은 묶음은 이어져 있어야 한다
+  group?: string;
 }
 
 interface AdminSortableListProps {
@@ -61,21 +64,26 @@ export function AdminSortableList({ title, items, basePath, emptyMessage, onSave
           {emptyMessage}
         </Text>
       ) : (
-        <SortableRows items={shownItems} describe={({ title: itemTitle }) => itemTitle} onMove={moveItem}>
-          {(item, _, handle) => (
-            <div className={styles.row}>
-              {handle}
-              <div className={styles.text}>
-                <p className={styles.title}>{item.title}</p>
-                <p className={styles.summary}>{item.summary}</p>
+        <SortableRows items={shownItems} describe={({ title: itemTitle }) => itemTitle} move={moveInGroups} onMove={moveItem}>
+          {(item, index, handle) => (
+            <>
+              {item.group !== undefined && item.group !== shownItems[index - 1]?.group ? (
+                <p className={styles.group}>{item.group}</p>
+              ) : null}
+              <div className={styles.row}>
+                {handle}
+                <div className={styles.text}>
+                  <p className={styles.title}>{item.title}</p>
+                  <p className={styles.summary}>{item.summary}</p>
+                </div>
+                <ActionIcon component={Link} href={`${basePath}/${item.id}`} aria-label={`${item.title} 수정`}>
+                  <IconPencil />
+                </ActionIcon>
+                <ActionIcon aria-label={`${item.title} 삭제`} onClick={() => confirmDelete(item)}>
+                  <IconTrash />
+                </ActionIcon>
               </div>
-              <ActionIcon component={Link} href={`${basePath}/${item.id}`} aria-label={`${item.title} 수정`}>
-                <IconPencil />
-              </ActionIcon>
-              <ActionIcon aria-label={`${item.title} 삭제`} onClick={() => confirmDelete(item)}>
-                <IconTrash />
-              </ActionIcon>
-            </div>
+            </>
           )}
         </SortableRows>
       )}

@@ -21,6 +21,8 @@ interface SortableRowsProps<Item extends { id: string }> {
   items: readonly Item[];
   // 손잡이 이름과 화면 낭독기 안내에서 항목을 부르는 말
   describe: (item: Item, index: number) => string;
+  // 놓은 뒤의 배열. 기본은 놓은 자리로 옮기기만 한다
+  move?: (items: readonly Item[], from: number, to: number) => Item[];
   onMove: (moved: Item[], from: number, to: number) => void;
   children: (item: Item, index: number, handle: ReactNode) => ReactNode;
 }
@@ -28,7 +30,13 @@ interface SortableRowsProps<Item extends { id: string }> {
 const instructions = "스페이스나 엔터로 잡고, 위아래 화살표로 옮긴 뒤, 다시 스페이스나 엔터로 놓습니다. 취소는 Esc입니다.";
 
 // 손잡이를 끌거나 키보드로 순서를 바꾸는 줄 묶음. 줄의 모양과 저장 방식은 부르는 쪽이 정한다
-export function SortableRows<Item extends { id: string }>({ items, describe, onMove, children }: SortableRowsProps<Item>) {
+export function SortableRows<Item extends { id: string }>({
+  items,
+  describe,
+  move = (current, from, to) => arrayMove([...current], from, to),
+  onMove,
+  children,
+}: SortableRowsProps<Item>) {
   const contextId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -43,7 +51,11 @@ export function SortableRows<Item extends { id: string }>({ items, describe, onM
   const announcements: Announcements = {
     onDragStart: ({ active }) => `${describeId(active.id)}을(를) 잡았습니다.`,
     onDragOver: ({ over }) => (over ? `${items.length}개 중 ${indexOf(over.id) + 1}번째 자리입니다.` : undefined),
-    onDragEnd: ({ over }) => (over ? `${indexOf(over.id) + 1}번째 자리에 놓았습니다.` : "제자리에 놓았습니다."),
+    onDragEnd: ({ active, over }) => {
+      if (!over) return "제자리에 놓았습니다.";
+      const position = move(items, indexOf(active.id), indexOf(over.id)).findIndex(({ id }) => id === active.id);
+      return `${position + 1}번째 자리에 놓았습니다.`;
+    },
     onDragCancel: () => "취소했습니다.",
   };
 
@@ -51,7 +63,10 @@ export function SortableRows<Item extends { id: string }>({ items, describe, onM
     if (!over || active.id === over.id) return;
     const from = indexOf(active.id);
     const to = indexOf(over.id);
-    onMove(arrayMove([...items], from, to), from, to);
+    const moved = move(items, from, to);
+    // 제자리로 돌아온 이동은 알릴 것이 없다
+    if (moved.every(({ id }, index) => id === items[index]?.id)) return;
+    onMove(moved, from, to);
   };
 
   return (
