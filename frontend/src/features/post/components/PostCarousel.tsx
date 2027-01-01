@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
-import type { PostCard } from "../model/types";
+import type { PostSummary } from "../model/types";
 import { PostCardLink } from "./PostCardLink";
 import styles from "./PostCarousel.module.scss";
 
 // 스크롤 끝 판정의 소수 픽셀 오차
 const SCROLL_END_TOLERANCE = 1;
 
-export function PostCarousel({ posts }: { posts: readonly PostCard[] }) {
+export function PostCarousel({ posts }: { posts: readonly PostSummary[] }) {
   const stripRef = useRef<HTMLUListElement>(null);
   const previousRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);

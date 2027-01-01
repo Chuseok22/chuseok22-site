@@ -1,26 +1,20 @@
 import Link from "next/link";
-import type { PostCard } from "../model/types";
+import { toPostPath } from "../model/postPath";
+import type { PostSummary } from "../model/types";
 import styles from "./PostCardLink.module.scss";
+import { PostDate } from "./PostDate";
+import { PostThumbnail } from "./PostThumbnail";
 
-export function PostCardLink({ post }: { post: PostCard }) {
-  const { thumbnail } = post;
+// 휴대폰은 화면 폭의 대부분, 넓은 화면은 세 장이 나란히 놓인다
+const cardImageSizes = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 80vw";
 
+export function PostCardLink({ post }: { post: PostSummary }) {
   return (
-    <Link className={styles.card} href={post.href} data-part="postCard">
-      <div className={`${styles.thumbnail} ${styles[thumbnail.tone]}`} aria-hidden="true">
-        <b className={styles.thumbnailHeading}>{thumbnail.heading}</b>
-        {thumbnail.detail}
+    <Link className={styles.card} href={toPostPath(post.slug)} data-part="postCard">
+      <div className={styles.picture}>
+        <PostThumbnail post={post} size="medium" imageSizes={cardImageSizes} />
       </div>
-      {post.date ? (
-        <time className={styles.date} dateTime={post.date.replaceAll(".", "-")}>
-          {post.date}
-        </time>
-      ) : (
-        // 날짜가 없는 글도 줄 높이를 맞춘다
-        <span className={styles.date} aria-hidden="true">
-          &nbsp;
-        </span>
-      )}
+      <PostDate className={styles.date} publishedAt={post.publishedAt} />
       <h3 className={styles.title}>{post.title}</h3>
     </Link>
   );

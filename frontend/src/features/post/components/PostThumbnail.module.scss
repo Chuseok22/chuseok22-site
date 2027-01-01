@@ -1,0 +1,70 @@
+.thumbnail {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  aspect-ratio: var(--layout-post-thumbnail-ratio);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.lettered {
+  display: grid;
+  align-content: center;
+  padding: var(--space-6);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-relaxed);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  display: block;
+  font-size: var(--font-size-xl);
+}
+
+.navy {
+  font-family: var(--font-family-mono);
+  color: var(--color-thumb-navy-ink);
+  background: var(--color-thumb-navy-bg);
+
+  .heading {
+    color: var(--color-thumb-navy-accent);
+  }
+}
+
+.gray {
+  color: var(--color-accent);
+  background: var(--color-thumb-gray-bg);
+
+  .heading {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.lilac {
+  color: var(--color-thumb-lilac-ink);
+  background: var(--color-thumb-lilac-bg);
+}
+
+// 색마다 정한 제목 크기보다 나중에 와야 이긴다
+.small {
+  padding: var(--space-3);
+  font-size: var(--font-size-3xs);
+  line-height: var(--line-height-normal);
+
+  .heading {
+    font-size: var(--font-size-caption);
+  }
+}
+
+.large {
+  font-size: var(--font-size-body-sm);
+
+  .heading {
+    font-size: var(--font-size-feature-title);
+    line-height: var(--line-height-tight);
+  }
+}

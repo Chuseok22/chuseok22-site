@@ -1,11 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isMissingPost } from "@/features/post/api/getPost";
+import { blogPath } from "@/features/post/model/postPath";
 import { adminLoginPath, isUnauthorized, refreshAdminTokens } from "@/shared/lib/adminSession";
 import { accessCookieName, expiredAdminCookies, refreshCookieName, toAdminCookies } from "@/shared/lib/adminTokens";
 
-export const config = { matcher: ["/admin", "/admin/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/blog/:slug"] };
+
+const blogPrefix = `${blogPath}/`;
+// 어느 라우트와도 맞지 않는 주소. app/not-found.tsx를 404 상태로 보여 준다
+const missingPagePath = "/not-found";
+
+export function proxy(request: NextRequest): Promise<NextResponse> {
+  return request.nextUrl.pathname.startsWith(blogPrefix) ? guardPost(request) : guardAdmin(request);
+}
+
+// 화면은 껍데기부터 보내므로 그 안에서 글이 없다는 것을 알면 상태가 이미 200이다. 보내기 전에 확인한다
+async function guardPost(request: NextRequest): Promise<NextResponse> {
+  try {
+    const isMissing = await isMissingPost(request.nextUrl.pathname.slice(blogPrefix.length));
+    if (isMissing) return NextResponse.rewrite(new URL(missingPagePath, request.url));
+  } catch (error) {
+    // 백엔드에 닿지 못하면 화면이 안내한다
+    console.error(error);
+  }
+  return NextResponse.next();
+}
 
 // 쿠키가 있는지만 보고 미리 거른다. 권한은 화면과 백엔드가 다시 확인한다
-export async function proxy(request: NextRequest) {
+async function guardAdmin(request: NextRequest): Promise<NextResponse> {
   // Server Action을 리다이렉트하면 호출한 화면이 실패를 알 수 없다. 액션은 스스로 갱신하고 결과를 돌려준다
   if (request.headers.has("next-action")) return NextResponse.next();
 

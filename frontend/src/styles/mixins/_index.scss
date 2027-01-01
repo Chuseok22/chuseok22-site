@@ -62,3 +62,40 @@
     padding: var(--space-15) 0;
   }
 }
+
+// 정한 줄 수까지만 보이고 나머지는 말줄임표로 줄인다
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+}
+
+@mixin tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// 누르면 그 태그의 글만 보여 주는 칩
+@mixin tag-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-chip-height);
+  padding: 0 var(--space-2-5);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-chip);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border: var(--border-width) solid var(--color-border-muted);
+  border-radius: var(--radius-chip);
+
+  &:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+}

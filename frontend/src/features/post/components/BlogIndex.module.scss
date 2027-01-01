@@ -1,0 +1,86 @@
+@use "tokens";
+@use "mixins";
+
+.list {
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-line);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
+  margin: var(--space-5) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.clear {
+  padding-block: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-12) 0;
+  color: var(--color-text-secondary);
+
+  a {
+    color: var(--color-ink);
+  }
+}
+
+// 해는 왼쪽, 글은 오른쪽. 넓은 화면에서는 그 해의 글을 훑는 동안 해가 따라온다
+.year {
+  margin-top: var(--space-8);
+
+  @include tokens.respond-up(lg) {
+    display: grid;
+    grid-template-columns: var(--layout-post-year) minmax(0, 1fr);
+  }
+}
+
+.yearTitle {
+  margin: 0;
+  font-size: var(--font-size-case-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-year);
+
+  @include tokens.respond-up(lg) {
+    position: sticky;
+    top: var(--scroll-padding);
+    align-self: start;
+    margin-top: var(--space-5);
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-6);
+  min-height: 100svh;
+  align-content: start;
+}
+
+.skeletonPicture,
+.skeletonLine {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.skeletonPicture {
+  aspect-ratio: var(--layout-post-thumbnail-ratio);
+
+  @include tokens.respond-up(md) {
+    width: var(--layout-post-lead-skeleton);
+  }
+}
+
+.skeletonLine {
+  height: var(--space-12);
+}
+
+.hiddenText {
+  @include mixins.visually-hidden;
+}

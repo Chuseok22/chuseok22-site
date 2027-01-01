@@ -1,0 +1,138 @@
+@use "tokens";
+@use "mixins";
+
+.header {
+  max-width: var(--layout-post-heading);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-article-title);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-group);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-case-lead);
+  line-height: var(--line-height-lead);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-5) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+
+  a {
+    color: inherit;
+    text-underline-offset: var(--space-1);
+  }
+}
+
+.tags {
+  @include mixins.tag-list;
+
+  margin-top: var(--space-3);
+}
+
+.tag {
+  @include mixins.tag-link;
+}
+
+.columns {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: var(--border-width) solid var(--color-line);
+
+  @include tokens.respond-up(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--layout-post-prose)) minmax(0, var(--layout-post-contents));
+    gap: var(--space-12);
+    justify-content: space-between;
+    align-items: start;
+  }
+}
+
+// 목차가 없는 폭에서는 읽기 편한 폭을 넘기지 않고 가운데에 둔다
+.main {
+  min-width: 0;
+  max-width: var(--layout-post-prose);
+  margin-inline: auto;
+
+  @include tokens.respond-up(lg) {
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+.cover {
+  margin-bottom: var(--space-8);
+}
+
+.related {
+  margin-top: var(--space-15);
+  padding-top: var(--space-8);
+  border-top: var(--border-width) solid var(--color-line);
+}
+
+.relatedTitle {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-record);
+
+  a {
+    color: inherit;
+    text-underline-offset: var(--space-1);
+  }
+}
+
+.relatedList {
+  display: grid;
+  gap: var(--space-8) var(--space-6-5);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include tokens.respond-up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  max-width: var(--layout-post-heading);
+  min-height: 100svh;
+}
+
+.skeletonTitle,
+.skeletonLine,
+.skeletonBody {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.skeletonTitle {
+  height: var(--space-15);
+}
+
+.skeletonLine {
+  height: var(--space-6);
+}
+
+.skeletonBody {
+  height: 50svh;
+}
+
+.hiddenText {
+  @include mixins.visually-hidden;
+}

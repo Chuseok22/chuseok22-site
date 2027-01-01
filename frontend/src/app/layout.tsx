@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR } from "next/font/google";
+import { siteName, siteUrl } from "@/shared/lib/site";
 import "@/styles/global.scss";
 
 // 가변 폰트라 weight를 생략하면 650, 750 같은 중간 굵기를 쓸 수 있다.
@@ -10,7 +11,7 @@ const notoSansKorean = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
 });
 
-export const metadata: Metadata = { title: "chuseok22" };
+export const metadata: Metadata = { metadataBase: new URL(siteUrl), title: siteName };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
