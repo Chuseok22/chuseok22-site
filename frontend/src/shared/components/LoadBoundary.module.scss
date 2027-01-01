@@ -1,0 +1,11 @@
+.failure {
+  display: grid;
+  gap: var(--space-4);
+  align-content: center;
+  justify-items: start;
+  padding: var(--space-8) 0;
+
+  p {
+    margin: 0;
+  }
+}
