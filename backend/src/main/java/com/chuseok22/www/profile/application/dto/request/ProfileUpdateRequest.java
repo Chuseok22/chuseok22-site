@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.UUID;
 
 public record ProfileUpdateRequest(
     @NotBlank(message = "이름을 입력해 주세요")
@@ -31,6 +32,9 @@ public record ProfileUpdateRequest(
     String githubUrl,
 
     @Size(max = 500, message = "LinkedIn 주소는 500자 이하로 입력해 주세요")
-    String linkedinUrl
+    String linkedinUrl,
+
+    // 비우면 사진을 해제한다
+    UUID avatarFileId
 ) {
 }

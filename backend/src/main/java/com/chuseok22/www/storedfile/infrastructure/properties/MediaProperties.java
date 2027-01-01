@@ -6,6 +6,6 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties(prefix = "app.media")
-public record MediaProperties(@NotBlank String baseUrl) {
+public record MediaProperties(@NotBlank String baseUrl, @NotBlank String rootPath) {
 
 }

@@ -7,5 +7,14 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      # 파일 하나(10MB)에 멀티파트 머리말이 더해진 크기
+      max-request-size: 11MB
   jackson:
     time-zone: Asia/Seoul
+app:
+  media:
+    # 배포 워크플로우가 마운트하는 볼륨 안의 폴더
+    root-path: /mnt/chuseok22-site-backend/media
