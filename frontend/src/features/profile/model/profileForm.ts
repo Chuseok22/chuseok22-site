@@ -1,4 +1,5 @@
 import type { ContentStatus } from "@/shared/lib/contentStatus";
+import type { StoredImage } from "@/shared/lib/storedImage";
 import type { Profile } from "./types";
 
 export interface ProfileFormValues {
@@ -10,10 +11,11 @@ export interface ProfileFormValues {
   email: string;
   githubUrl: string;
   linkedinUrl: string;
+  avatar: StoredImage | null;
 }
 
 // 백엔드 검증과 같은 길이다
-export const profileMaxLengths: Record<keyof ProfileFormValues, number> = {
+export const profileMaxLengths: Record<keyof Omit<ProfileFormValues, "avatar">, number> = {
   name: 50,
   englishName: 100,
   role: 100,
@@ -34,11 +36,13 @@ export function toProfileFormValues(profile: Profile | null): ProfileFormValues 
     email: profile?.email ?? "",
     githubUrl: profile?.githubUrl ?? "",
     linkedinUrl: profile?.linkedinUrl ?? "",
+    avatar: profile?.avatarFileId && profile.avatarUrl ? { storedFileId: profile.avatarFileId, url: profile.avatarUrl } : null,
   };
 }
 
-export function toProfileRequest({ introLineFirst, introLineSecond, ...fields }: ProfileFormValues) {
-  return { ...fields, introLines: [introLineFirst, introLineSecond] as const };
+// avatarFileId가 비면 백엔드가 사진을 해제하므로 항상 함께 보낸다
+export function toProfileRequest({ introLineFirst, introLineSecond, avatar, ...fields }: ProfileFormValues) {
+  return { ...fields, introLines: [introLineFirst, introLineSecond] as const, avatarFileId: avatar?.storedFileId ?? null };
 }
 
 export function getProfileStatus(profile: Profile | null): ContentStatus {
@@ -49,6 +53,7 @@ export function getProfileStatus(profile: Profile | null): ContentStatus {
     filled: Object.values(values).filter(Boolean).length,
     total,
     missing: [
+      profile.avatarFileId ? null : "프로필 사진이 없습니다",
       profile.email ? null : "이메일이 비어 있습니다",
       profile.githubUrl ? null : "GitHub 주소가 비어 있습니다",
       profile.linkedinUrl ? null : "LinkedIn 주소가 비어 있습니다",

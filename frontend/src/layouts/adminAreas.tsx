@@ -1,4 +1,4 @@
-import { IconCompass, IconUser } from "@tabler/icons-react";
+import { IconCompass, IconPhotoX, IconUser } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 export interface AdminArea {
@@ -9,8 +9,9 @@ export interface AdminArea {
 
 export const adminHomePath = "/admin";
 
-// 메뉴와 홈 카드가 함께 쓴다. 데이터가 연결된 도메인만 넣는다
+// 메뉴와 홈 카드가 함께 쓴다. 데이터가 연결된 도메인만 넣는다. files는 채울 것이 없어 홈 카드에는 나오지 않는다
 export const adminAreas = {
   profile: { href: "/admin/profile", label: "프로필", icon: <IconUser /> },
   approach: { href: "/admin/approach", label: "일하는 방식", icon: <IconCompass /> },
+  files: { href: "/admin/files", label: "쓰지 않는 파일", icon: <IconPhotoX /> },
 } satisfies Record<string, AdminArea>;

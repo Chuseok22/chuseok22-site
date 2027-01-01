@@ -5,6 +5,8 @@ import { IconAlertTriangle, IconCheck } from "@tabler/icons-react";
 import { unstable_rethrow } from "next/navigation";
 import type { ActionResult } from "./actionResult";
 
+export const requestFailedMessage = "요청을 보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요";
+
 const successDurationMs = 4000;
 const iconSize = "var(--font-size-lg)";
 
@@ -13,7 +15,7 @@ export async function runAction(action: () => Promise<ActionResult>): Promise<bo
   notifications.clean();
   const { isSuccess, message } = await action().catch((error: unknown): ActionResult => {
     unstable_rethrow(error);
-    return { isSuccess: false, message: "요청을 보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요" };
+    return { isSuccess: false, message: requestFailedMessage };
   });
   notifications.show({
     message,
