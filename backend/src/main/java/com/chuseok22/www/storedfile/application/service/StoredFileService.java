@@ -32,14 +32,18 @@ public class StoredFileService {
   private final StoredFileStorage storedFileStorage;
   private final StoredFileUrlResolver storedFileUrlResolver;
   private final ImageHeaderReader imageHeaderReader;
+  private final ImageMetadataRemover imageMetadataRemover;
 
   // 트랜잭션을 걸지 않는다. save가 커밋까지 끝내야 DB 실패를 잡아 저장한 파일을 지울 수 있다
-  public StoredFileResponse uploadPublicImage(byte[] content, String originalFilename) {
-    if (content.length == 0) {
+  public StoredFileResponse uploadPublicImage(byte[] uploaded, String originalFilename) {
+    if (uploaded.length == 0) {
       throw new CustomException(ErrorCode.EMPTY_FILE);
     }
-    ImageHeader header = imageHeaderReader.read(content)
+    ImageHeader header = imageHeaderReader.read(uploaded)
         .orElseThrow(() -> new CustomException(ErrorCode.UNSUPPORTED_IMAGE_FORMAT));
+    // 올린 파일은 누구나 받을 수 있으므로 촬영 위치 등을 지운 결과만 저장한다
+    byte[] content = imageMetadataRemover.remove(uploaded, header.format())
+        .orElseThrow(() -> new CustomException(ErrorCode.DAMAGED_IMAGE));
     StoredFile file = StoredFile.builder()
         .storageKey(newPublicKey(header.format()))
         .kind(StoredFileKind.IMAGE)

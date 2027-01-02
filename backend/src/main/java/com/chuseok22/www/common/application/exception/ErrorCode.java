@@ -28,6 +28,7 @@ public enum ErrorCode {
   AWARD_NOT_FOUND(HttpStatus.NOT_FOUND, "수상 항목을 찾을 수 없습니다"),
   EMPTY_FILE(HttpStatus.BAD_REQUEST, "빈 파일은 올릴 수 없습니다"),
   UNSUPPORTED_IMAGE_FORMAT(HttpStatus.BAD_REQUEST, "JPG, PNG, WebP 이미지만 올릴 수 있습니다"),
+  DAMAGED_IMAGE(HttpStatus.BAD_REQUEST, "이미지 파일이 손상되었거나 중간에 잘렸습니다. 다른 파일로 다시 올려 주세요"),
   FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB 이하만 올릴 수 있습니다"),
   IMAGE_FILE_NOT_FOUND(HttpStatus.BAD_REQUEST, "이미지를 찾을 수 없습니다. 다시 올려 주세요"),
   STORED_FILE_IN_USE(HttpStatus.BAD_REQUEST, "사용 중인 파일은 지울 수 없습니다"),
