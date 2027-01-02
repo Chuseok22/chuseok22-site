@@ -32,7 +32,9 @@ public class ImageMetadataRemover {
   private static final int WEBP_FEATURES_LENGTH = 10;
   private static final int WEBP_EXIF_FLAG = 0x08;
   private static final int WEBP_XMP_FLAG = 0x04;
-  private static final Set<String> WEBP_IMAGE_CHUNKS = Set.of("VP8 ", "VP8L", "ANMF");
+  private static final int WEBP_FRAME_HEADER_LENGTH = 16;
+  private static final String WEBP_FRAME = "ANMF";
+  private static final Set<String> WEBP_PIXEL_CHUNKS = Set.of("VP8 ", "VP8L");
   private static final Set<String> WEBP_KEPT_CHUNKS = Set.of("ICCP", "ALPH", "ANIM");
 
   private static final int JPEG_END_OF_IMAGE = 0xD9;
@@ -105,13 +107,14 @@ public class ImageMetadataRemover {
     };
   }
 
-  // 압축된 화소는 다음 마커까지다. 0xFF00은 화소 값이고 0xFFD0~0xFFD7은 화소 사이의 구분이라 지나간다
+  // 압축된 화소는 다음 마커까지다. 0xFF00은 화소 값이고 0xFFD0~0xFFD7은 화소 사이의 구분이라 지나간다.
+  // 마커 앞에는 0xFF가 더 붙을 수 있어 마지막 0xFF에서 판단한다
   private int compressedLength(ByteBuffer source) {
     int index = source.position();
     while (true) {
       if (source.get(index) == (byte) 0xFF) {
         int next = Byte.toUnsignedInt(source.get(index + 1));
-        if (next != 0 && (next < 0xD0 || next > 0xD7)) {
+        if (next != 0 && next != 0xFF && (next < 0xD0 || next > 0xD7)) {
           return index - source.position();
         }
       }
@@ -175,23 +178,48 @@ public class ImageMetadataRemover {
     source.position(RIFF_HEADER_LENGTH);
     while (source.hasRemaining()) {
       String type = tag(source, source.position());
-      int length = source.getInt(source.position() + 4);
-      source.position(source.position() + WEBP_CHUNK_HEADER_LENGTH);
-      byte[] payload = read(source, length);
-      // 홀수 길이 뒤에는 빈칸 한 바이트가 온다
-      if (length % 2 == 1 && source.hasRemaining()) {
-        source.get();
-      }
+      byte[] payload = readWebpPayload(source);
       if (type.equals("VP8X") && features == null) {
         features = Arrays.copyOf(payload, WEBP_FEATURES_LENGTH);
-      } else if (WEBP_IMAGE_CHUNKS.contains(type) || WEBP_KEPT_CHUNKS.contains(type)) {
+      } else if (WEBP_PIXEL_CHUNKS.contains(type)) {
         writeWebpChunk(chunks, type, payload);
-        hasPixels |= WEBP_IMAGE_CHUNKS.contains(type);
+        hasPixels = true;
+      } else if (type.equals(WEBP_FRAME)) {
+        writeWebpChunk(chunks, type, removeFromWebpFrame(payload));
+        hasPixels = true;
+      } else if (WEBP_KEPT_CHUNKS.contains(type)) {
+        writeWebpChunk(chunks, type, payload);
       } else if (type.equals("EXIF") && orientation.isEmpty()) {
         orientation = ExifOrientation.keepOnly(startsWith(payload, JPEG_EXIF_ID) ? withoutExifId(payload) : payload);
       }
     }
     return hasPixels ? Optional.of(assembleWebp(features, chunks, orientation)) : Optional.empty();
+  }
+
+  // 움직이는 WebP의 프레임은 머리말 뒤에 다시 구획을 담는다
+  private byte[] removeFromWebpFrame(byte[] frame) {
+    ByteBuffer source = ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN);
+    ByteArrayOutputStream output = new ByteArrayOutputStream(frame.length);
+    output.writeBytes(read(source, WEBP_FRAME_HEADER_LENGTH));
+    while (source.hasRemaining()) {
+      String type = tag(source, source.position());
+      byte[] payload = readWebpPayload(source);
+      if (WEBP_PIXEL_CHUNKS.contains(type) || type.equals("ALPH")) {
+        writeWebpChunk(output, type, payload);
+      }
+    }
+    return output.toByteArray();
+  }
+
+  private byte[] readWebpPayload(ByteBuffer source) {
+    int length = source.getInt(source.position() + 4);
+    source.position(source.position() + WEBP_CHUNK_HEADER_LENGTH);
+    byte[] payload = read(source, length);
+    // 홀수 길이 뒤에는 빈칸 한 바이트가 온다
+    if (length % 2 == 1 && source.hasRemaining()) {
+      source.get();
+    }
+    return payload;
   }
 
   // EXIF는 머리말(VP8X)에 있다고 표시했을 때만 쓰인다. 표시가 없던 파일은 방향을 살리면 오히려 돌아가 보인다

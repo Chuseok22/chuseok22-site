@@ -115,6 +115,27 @@ class ImageMetadataRemoverTest {
     assertThat(pixels(remover.remove(stray, ImageFormat.JPEG).orElseThrow())).isEqualTo(pixels(plain));
   }
 
+  @Test
+  void fillByteBeforeRestartMarker_isPartOfScan() throws IOException {
+    byte[] plain = plain(ImageFormat.JPEG);
+    byte[] restarted = insert(plain, plain.length - 2, new byte[] {(byte) 0xFF, (byte) 0xFF, (byte) 0xD0, 0x11});
+
+    assertThat(remover.remove(restarted, ImageFormat.JPEG)).contains(restarted);
+  }
+
+  @Test
+  void animatedWebpFrame_keepsOnlyPixels() {
+    byte[] frameHeader = new byte[16];
+    byte[] pixels = Arrays.copyOfRange(LOSSLESS_WEBP, 12, LOSSLESS_WEBP.length);
+    byte[] features = webpChunk("VP8X", new byte[] {0x02, 0, 0, 0, 36, 0, 0, 20, 0, 0});
+    byte[] original = riff(concat(features, webpChunk("ANIM", new byte[6]),
+        webpChunk("ANMF", concat(frameHeader, pixels, webpChunk("gps ", SECRET.getBytes(StandardCharsets.US_ASCII))))));
+    byte[] expected = riff(concat(features, webpChunk("ANIM", new byte[6]),
+        webpChunk("ANMF", concat(frameHeader, pixels))));
+
+    assertThat(remover.remove(original, ImageFormat.WEBP)).contains(expected);
+  }
+
   private byte[] withMetadata(ImageFormat format, int orientation) throws IOException {
     byte[] exif = exif(orientation, SECRET);
     byte[] secret = SECRET.getBytes(StandardCharsets.US_ASCII);
