@@ -81,8 +81,14 @@ export function ProjectForm({ id, initialValues, contentImages, initialStory }: 
   };
   const showBasics = () => setView("basics");
 
+  // 떠난 화면도 상태를 기억한다. 추가한 뒤 다시 추가할 때 기본 내용부터 쓰게 한다
+  const resetForm: typeof reset = (...values) => {
+    reset(...values);
+    if (!id) showBasics();
+  };
+
   const save = handleSubmit(
-    useSaveEntry({ id, listPath: projectAdminPath, reset, onCreate: createProject, onUpdate: updateProject }),
+    useSaveEntry({ id, listPath: projectAdminPath, reset: resetForm, onCreate: createProject, onUpdate: updateProject }),
     // 막힌 입력은 모두 기본 내용에 있다
     showBasics,
   );
