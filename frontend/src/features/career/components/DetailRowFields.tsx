@@ -1,7 +1,7 @@
 import { Textarea, TextInput } from "@mantine/core";
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { type DetailRow, detailRowMaxLength } from "../lib/detailRow";
-import { wideField } from "./AdminForm";
+import { wideField } from "@/shared/components/AdminForm";
+import { type DetailRow, detailRowMaxLength } from "../model/detailRow";
 
 // 세부 항목 한 줄의 입력. SortableFieldList 안에서 쓴다
 export function DetailRowFields({ register }: { register: (field: keyof DetailRow) => UseFormRegisterReturn }) {

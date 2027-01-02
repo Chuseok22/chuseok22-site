@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadBoundary } from "@/shared/components/LoadBoundary";
+import { renderMarkdown } from "@/shared/components/renderMarkdown";
 import { getProject, getProjects } from "../api/getProjects";
 import { toProjectPath } from "../model/projectPath";
 import { findNextProject } from "../model/projectView";
@@ -13,10 +14,11 @@ import { ProjectTile } from "./ProjectTile";
 export async function ProjectArticle({ slug }: { slug: string }) {
   const project = await getProject(slug);
   if (!project) notFound();
+  const story = project.content.trim() ? (await renderMarkdown(project.content, project.contentImages, "sections")).body : null;
 
   return (
     <>
-      <ProjectDetail project={project} />
+      <ProjectDetail project={project} story={story} />
       {/* 다음 프로젝트를 가져오지 못해도 본문은 읽을 수 있어야 한다 */}
       <LoadBoundary fallback={<></>}>
         <Suspense>

@@ -59,7 +59,8 @@ public class ProjectService {
         .links(request.links())
         .techGroups(request.techGroups())
         .panel(request.panel())
-        .detailGroups(request.detailGroups())
+        .content(request.content())
+        .contentImages(storedFileService.getContentImages(request.content()))
         .slides(toSlides(request.slides()))
         .build();
     return toResponse(projectRepository.save(project));
@@ -72,7 +73,8 @@ public class ProjectService {
     project.update(
         request.slug(), request.kicker(), request.title(), request.englishName(), request.summary(), request.role(),
         request.achievement(), request.workTitle(), request.workItems(), request.paragraphs(), request.facts(),
-        request.links(), request.techGroups(), request.panel(), request.detailGroups(), toSlides(request.slides()));
+        request.links(), request.techGroups(), request.panel(), request.content(),
+        storedFileService.getContentImages(request.content()), toSlides(request.slides()));
     return toResponse(project);
   }
 
@@ -129,7 +131,8 @@ public class ProjectService {
         project.getTechGroups(),
         project.getSlides().stream().map(this::toSlideResponse).toList(),
         project.getPanel(),
-        project.getDetailGroups());
+        project.getContent(),
+        project.getContentImages().stream().map(storedFileUrlResolver::toImageResponse).toList());
   }
 
   private ProjectSlideResponse toSlideResponse(ProjectSlide slide) {

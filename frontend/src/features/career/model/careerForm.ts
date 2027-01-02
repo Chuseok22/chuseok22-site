@@ -1,4 +1,4 @@
-import type { DetailRow } from "@/shared/lib/detailRow";
+import type { DetailRow } from "./detailRow";
 import type { ContentStatus } from "@/shared/lib/contentStatus";
 import { type RichText, toPlainText } from "@/shared/lib/richText";
 import type { CareerEntry, CareerStat } from "./types";

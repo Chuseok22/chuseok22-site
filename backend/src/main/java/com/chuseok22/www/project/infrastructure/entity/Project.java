@@ -2,24 +2,30 @@ package com.chuseok22.www.project.infrastructure.entity;
 
 import com.chuseok22.www.common.core.type.RichText;
 import com.chuseok22.www.common.infrastructure.persistence.SortableEntity;
-import com.chuseok22.www.project.core.type.DetailGroup;
 import com.chuseok22.www.project.core.type.LabeledValue;
 import com.chuseok22.www.project.core.type.ProjectLink;
 import com.chuseok22.www.project.core.type.ProjectPanel;
 import com.chuseok22.www.project.core.type.TechGroup;
+import com.chuseok22.www.storedfile.infrastructure.entity.StoredFile;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -77,9 +83,18 @@ public class Project extends SortableEntity {
   @JdbcTypeCode(SqlTypes.JSON)
   private ProjectPanel panel;
 
-  @JdbcTypeCode(SqlTypes.JSON)
-  @Column(nullable = false)
-  private List<DetailGroup> detailGroups;
+  // 상세 화면의 이야기. 마크다운이고, 아직 쓰지 않았으면 빈 글이다
+  @Column(nullable = false, columnDefinition = "text")
+  private String content;
+
+  // 목록에서 프로젝트마다 따로 조회하지 않고 한 번에 가져온다
+  @BatchSize(size = 100)
+  @ManyToMany
+  @JoinTable(
+      name = "project_content_image",
+      joinColumns = @JoinColumn(name = "project_id"),
+      inverseJoinColumns = @JoinColumn(name = "stored_file_id"))
+  private Set<StoredFile> contentImages = new HashSet<>();
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "project_id", nullable = false, updatable = false)
@@ -103,12 +118,13 @@ public class Project extends SortableEntity {
       List<ProjectLink> links,
       List<TechGroup> techGroups,
       ProjectPanel panel,
-      List<DetailGroup> detailGroups,
+      String content,
+      Collection<StoredFile> contentImages,
       List<ProjectSlide> slides) {
     super(sortOrder);
     update(
         slug, kicker, title, englishName, summary, role, achievement, workTitle, workItems,
-        paragraphs, facts, links, techGroups, panel, detailGroups, slides);
+        paragraphs, facts, links, techGroups, panel, content, contentImages, slides);
   }
 
   // 화면 캡처는 따로 고치지 않고 통째로 바꾼다. 빠진 것은 orphanRemoval이 지운다
@@ -127,7 +143,8 @@ public class Project extends SortableEntity {
       List<ProjectLink> links,
       List<TechGroup> techGroups,
       ProjectPanel panel,
-      List<DetailGroup> detailGroups,
+      String content,
+      Collection<StoredFile> contentImages,
       List<ProjectSlide> slides) {
     this.slug = slug;
     this.kicker = kicker;
@@ -143,7 +160,9 @@ public class Project extends SortableEntity {
     this.links = links;
     this.techGroups = techGroups;
     this.panel = panel;
-    this.detailGroups = detailGroups;
+    this.content = content;
+    this.contentImages.clear();
+    this.contentImages.addAll(contentImages);
     this.slides.clear();
     this.slides.addAll(slides);
   }

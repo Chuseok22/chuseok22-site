@@ -1,5 +1,6 @@
 package com.chuseok22.www.storedfile.application.service;
 
+import com.chuseok22.www.storedfile.application.dto.response.StoredImageResponse;
 import com.chuseok22.www.storedfile.core.constant.StoredFileVisibility;
 import com.chuseok22.www.storedfile.infrastructure.entity.StoredFile;
 import com.chuseok22.www.storedfile.infrastructure.properties.MediaProperties;
@@ -20,5 +21,11 @@ public class StoredFileUrlResolver {
     }
     String baseUrl = mediaProperties.baseUrl().replaceAll("/+$", "");
     return Optional.of(baseUrl + "/" + file.getStorageKey());
+  }
+
+  /** 대표 이미지처럼 없을 수 있는 파일은 null을 받아 null로 답한다. */
+  public StoredImageResponse toImageResponse(StoredFile file) {
+    return file == null ? null : new StoredImageResponse(
+        file.getId(), publicUrl(file).orElse(null), file.getWidth(), file.getHeight());
   }
 }

@@ -9,8 +9,6 @@ export interface PostThumbnail {
   tone: PostThumbnailTone;
 }
 
-export type PostImage = SizedImage;
-
 export interface PostCategorySummary {
   id: string;
   name: string;
@@ -34,7 +32,7 @@ export interface PostSummary {
   // ISO 8601
   publishedAt: string;
   updatedAt: string;
-  coverImage: PostImage | null;
+  coverImage: SizedImage | null;
   thumbnail: PostThumbnail | null;
 }
 
@@ -42,7 +40,7 @@ export interface Post extends PostSummary {
   // 마크다운 원문
   content: string;
   // 본문이 media:<storedFileId>로 가리키는 이미지
-  contentImages: readonly PostImage[];
+  contentImages: readonly SizedImage[];
 }
 
 // 관리자 API는 초안과 예약 글도 준다
@@ -60,11 +58,4 @@ export interface PostPage<Item = PostSummary> {
   size: number;
   totalItems: number;
   totalPages: number;
-}
-
-// 본문 제목 하나. 목차가 쓴다
-export interface PostHeading {
-  id: string;
-  text: string;
-  level: 2 | 3;
 }

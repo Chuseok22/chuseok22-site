@@ -5,7 +5,7 @@
 
   svg {
     display: block;
-    min-width: min(var(--diagram-width), var(--layout-post-diagram));
+    min-width: min(var(--diagram-width), var(--layout-markdown-diagram));
     height: auto;
     margin-inline: auto;
   }

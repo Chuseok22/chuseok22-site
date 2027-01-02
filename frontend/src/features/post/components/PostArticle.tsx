@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadBoundary } from "@/shared/components/LoadBoundary";
+import { renderMarkdown } from "@/shared/components/renderMarkdown";
 import { toInlineJson } from "@/shared/lib/markup";
 import { siteName, siteUrl, toAbsoluteUrl } from "@/shared/lib/site";
 import { getPost } from "../api/getPost";
@@ -15,7 +16,6 @@ import { PostCardLink } from "./PostCardLink";
 import { FoldedContents, PostContents } from "./PostContents";
 import { PostDate } from "./PostDate";
 import { PostThumbnail } from "./PostThumbnail";
-import { renderPostBody } from "./renderPostBody";
 
 const RELATED_COUNT = 3;
 
@@ -63,7 +63,7 @@ async function RelatedPosts({ post }: { post: Post }) {
 export async function PostArticle({ slug }: { slug: string }) {
   const post = await getPost(slug);
   if (!post) notFound();
-  const { body, headings } = await renderPostBody(post.content, post.contentImages);
+  const { body, headings } = await renderMarkdown(post.content, post.contentImages, "article");
 
   return (
     <>

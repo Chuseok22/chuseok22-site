@@ -22,12 +22,14 @@ const project: Project = {
     { caption: "준비 중", alt: "자리", imageUrl: null, width: null, height: null, storedFileId: null },
   ],
   panel: { kind: "figures", title: "숫자", figures: [{ label: "회원", value: "136" }] },
-  detailGroups: [{ title: "설계", rows: [{ label: "구조", summary: "요약", body: "내용" }] }],
+  content: "## 설계\n\n내용",
+  contentImages: [],
 };
 
 describe("프로젝트 폼 값", () => {
   it("고치지 않고 저장하면 받은 내용이 그대로 나간다", () => {
-    expect({ ...toProjectRequest(toProjectFormValues(project)), id: project.id }).toEqual({
+    const { id, contentImages } = project;
+    expect({ ...toProjectRequest(toProjectFormValues(project)), id, contentImages }).toEqual({
       ...project,
       slides: [
         { caption: "홈", alt: "홈 화면", storedFileId: "file" },

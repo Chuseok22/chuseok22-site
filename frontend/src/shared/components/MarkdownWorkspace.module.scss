@@ -1,0 +1,60 @@
+@use "tokens";
+
+.loading {
+  padding: var(--space-5);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.paneSwitch {
+  margin-bottom: var(--space-2);
+  // 부품 안의 겹침 순서가 위쪽 막대 위로 올라오지 않게 가둔다
+  isolation: isolate;
+
+  @include tokens.respond-up(lg) {
+    display: none;
+  }
+}
+
+.workspace {
+  // 위쪽 막대, 저장 막대, 위아래 간격을 뺀 높이다. 쓰는 쪽과 보는 쪽이 저마다 스크롤한다
+  --workspace-height: calc(100dvh - var(--layout-header-height) - var(--layout-touch-target) - var(--space-6) - var(--space-5) * 2);
+
+  display: grid;
+  height: var(--workspace-height);
+  overflow: hidden;
+  background: var(--color-paper);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius-chip);
+  isolation: isolate;
+
+  @include tokens.respond-up(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.write,
+.preview {
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace[data-pane="write"] > .preview,
+.workspace[data-pane="preview"] > .write {
+  display: none;
+
+  @include tokens.respond-up(lg) {
+    display: block;
+  }
+}
+
+.write:focus-within {
+  outline: var(--border-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--border-width));
+}
+
+.preview {
+  @include tokens.respond-up(lg) {
+    border-left: var(--border-width) solid var(--color-line);
+  }
+}

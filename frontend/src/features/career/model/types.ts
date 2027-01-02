@@ -1,4 +1,4 @@
-import type { DetailRow } from "@/shared/lib/detailRow";
+import type { DetailRow } from "./detailRow";
 import type { RichText } from "@/shared/lib/richText";
 
 export interface CareerStat {

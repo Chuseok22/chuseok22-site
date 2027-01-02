@@ -54,7 +54,7 @@
 
   @include tokens.respond-up(lg) {
     display: grid;
-    grid-template-columns: minmax(0, var(--layout-post-prose)) minmax(0, var(--layout-post-contents));
+    grid-template-columns: minmax(0, var(--layout-prose)) minmax(0, var(--layout-post-contents));
     gap: var(--space-12);
     justify-content: space-between;
     align-items: start;
@@ -64,7 +64,7 @@
 // 목차가 없는 폭에서는 읽기 편한 폭을 넘기지 않고 가운데에 둔다
 .main {
   min-width: 0;
-  max-width: var(--layout-post-prose);
+  max-width: var(--layout-prose);
   margin-inline: auto;
 
   @include tokens.respond-up(lg) {
