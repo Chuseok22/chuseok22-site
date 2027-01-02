@@ -4,11 +4,10 @@ import type { ExternalLink } from "@/shared/lib/externalLink";
 import type { Profile } from "../model/types";
 import styles from "./Hero.module.scss";
 
-// 사진은 CSS가 정한 초상 상자(4:5)를 채운다. 값은 next/image가 요구하는 원본 비율이다
-const portraitIntrinsicWidth = 144;
-const portraitIntrinsicHeight = 180;
-// 초상 상자가 가장 클 때의 폭이다
-const portraitSizes = "14rem";
+// 사진 칸이 가장 클 때의 폭이다
+const portraitSizes = "8.5rem";
+// 사진이 없으면 이름의 끝 두 글자를 쓴다. 한국어 이름에서 성을 뺀 부분이다
+const initialsLength = 2;
 
 const linkIcons: Record<ExternalLink["kind"], ReactNode> = {
   github: (
@@ -32,47 +31,43 @@ const linkIcons: Record<ExternalLink["kind"], ReactNode> = {
 export function Hero({ profile, links }: { profile: Profile; links: readonly ExternalLink[] }) {
   return (
     <div className={styles.hero} data-part="hero">
-      <div className={styles.portraitWindow}>
+      <div className={styles.columns}>
         <div className={styles.portrait} data-part="portrait">
           {profile.avatarUrl ? (
             <Image
               className={styles.portraitImage}
               src={profile.avatarUrl}
               alt={`${profile.name} 프로필 사진`}
-              width={portraitIntrinsicWidth}
-              height={portraitIntrinsicHeight}
+              fill
               sizes={portraitSizes}
               preload
             />
-          ) : null}
+          ) : (
+            <span aria-hidden="true">{profile.name.slice(-initialsLength)}</span>
+          )}
         </div>
-      </div>
-      <div className={styles.text}>
-        <div className={styles.heading}>
-          <h1 className={styles.name} data-part="name">
-            {profile.name}
-          </h1>
-          <p className={styles.role} data-part="role">
-            {profile.role}
+        <div className={styles.text}>
+          <div>
+            <p className={styles.role} data-part="role">
+              {profile.role}
+            </p>
+            <h1 className={styles.name} data-part="name">
+              {profile.name}
+            </h1>
+          </div>
+          <p className={styles.introLine} data-part="introLine">
+            {profile.introLines[0]}
+            <br />
+            {profile.introLines[1]}
           </p>
         </div>
-        <p className={styles.introLine} data-part="introLine">
-          {profile.introLines[0]}
-          <br />
-          {profile.introLines[1]}
-        </p>
         <ul className={styles.links}>
           {links.map((link) => (
             <li key={link.kind}>
-              <a
-                className={styles.link}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-part="heroLink"
-              >
+              <a className={styles.link} href={link.href} target="_blank" rel="noopener noreferrer" data-part="heroLink">
                 {linkIcons[link.kind]}
-                {link.label}
+                {/* 바로 옮겨 적을 수 있게 주소를 그대로 보여 준다 */}
+                {link.kind === "email" ? profile.email : link.label}
               </a>
             </li>
           ))}

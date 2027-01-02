@@ -4,8 +4,9 @@ import { TextInput } from "@mantine/core";
 import { useForm } from "react-hook-form";
 import { AdminForm, AdminFormSection } from "@/shared/components/AdminForm";
 import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
+import { slugHint, slugMaxLength, slugPattern } from "@/shared/lib/slug";
 import { createPostCategory, updatePostCategory } from "../api/actions";
-import { type PostCategoryFormValues, postCategoryAdminPath, postMaxLength, slugHint, slugPattern } from "../model/postForm";
+import { type PostCategoryFormValues, postCategoryAdminPath, postMaxLength } from "../model/postForm";
 
 export function PostCategoryForm({ id, initialValues }: { id?: string; initialValues: PostCategoryFormValues }) {
   const { register, handleSubmit, reset, formState } = useForm<PostCategoryFormValues>({ defaultValues: initialValues });
@@ -25,7 +26,7 @@ export function PostCategoryForm({ id, initialValues }: { id?: string; initialVa
           placeholder="infra"
           pattern={slugPattern}
           title={slugHint}
-          maxLength={postMaxLength.slug}
+          maxLength={slugMaxLength}
           {...register("slug")}
         />
       </AdminFormSection>

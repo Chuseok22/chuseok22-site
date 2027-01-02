@@ -1,46 +1,11 @@
 @use "tokens";
 
 .controls {
-  display: flex;
   grid-column: 3;
   margin-left: var(--space-2);
 
   @include tokens.respond-up(sm) {
-    gap: var(--space-1);
     margin-left: var(--space-3);
-  }
-
-  &[hidden] {
-    display: none;
-  }
-}
-
-.control {
-  display: grid;
-  place-items: center;
-  width: var(--layout-touch-target);
-  height: var(--layout-touch-target);
-  padding: 0;
-  color: var(--color-ink);
-  cursor: pointer;
-  background: var(--color-paper);
-  border: var(--border-width) solid var(--color-control-line);
-  border-radius: var(--radius-full);
-  transition: border-color var(--duration-fast);
-
-  &:hover {
-    border-color: var(--color-ink);
-  }
-
-  &:disabled {
-    color: var(--color-control-line);
-    cursor: default;
-    border-color: var(--color-border-muted);
-  }
-
-  svg {
-    width: var(--font-size-xl);
-    height: var(--font-size-xl);
   }
 }
 

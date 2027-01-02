@@ -1,4 +1,4 @@
-import type { AccordionRow } from "@/shared/lib/accordionRow";
+import type { DetailRow } from "@/shared/lib/detailRow";
 import type { ContentStatus } from "@/shared/lib/contentStatus";
 import { type RichText, toPlainText } from "@/shared/lib/richText";
 import type { CareerEntry, CareerStat } from "./types";
@@ -8,7 +8,7 @@ export interface CareerFeatureFormValues {
   body: RichText;
   statsTitle: string;
   stats: CareerStat[];
-  rows: AccordionRow[];
+  rows: DetailRow[];
 }
 
 export interface CareerFormValues {
@@ -59,7 +59,7 @@ export function findFeatureProblems({ title, body, stats, rows }: CareerFeatureF
     ...(isBlank(bodyText) ? ["본문"] : []),
     ...(bodyText.length > careerFeatureMaxLength.body ? [`본문 ${careerFeatureMaxLength.body}자 초과`] : []),
     ...(stats.some(({ value, label }) => isBlank(value) || isBlank(label)) ? ["숫자"] : []),
-    ...(rows.some(({ label, summary, body: copy }) => [label, summary, copy].some(isBlank)) ? ["펼침 항목"] : []),
+    ...(rows.some(({ label, summary, body: copy }) => [label, summary, copy].some(isBlank)) ? ["세부 항목"] : []),
   ];
 }
 

@@ -1,11 +1,11 @@
 export const sectionIds = {
   intro: "intro",
-  approach: "approach",
-  work: "work",
+  projects: "projects",
   career: "career",
+  approach: "approach",
   background: "background",
   awards: "awards",
-  writing: "writing",
+  blog: "blog",
   timeline: "timeline",
   footer: "footer",
 } as const;

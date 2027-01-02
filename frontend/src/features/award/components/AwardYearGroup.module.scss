@@ -20,7 +20,7 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-year);
-  color: var(--color-accent);
+  color: var(--color-ink-soft);
 
   @include tokens.respond-up(sm) {
     margin-block: var(--space-4-75);

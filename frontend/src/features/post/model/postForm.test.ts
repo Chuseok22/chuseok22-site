@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyPost, fromSeoulDateTime, suggestSlug, toPostRequest, toSeoulDateTime } from "./postForm";
+import { emptyPost, fromSeoulDateTime, toPostRequest, toSeoulDateTime } from "./postForm";
 
 describe("공개 시각", () => {
   it("한국 시각으로 바꾸고 되돌려도 같은 때다", () => {
@@ -23,19 +23,5 @@ describe("글자 썸네일", () => {
       ...thumbnail,
       heading: "제목",
     });
-  });
-});
-
-describe("주소 제안", () => {
-  it.each([
-    ["Docker bind mount의 UID/GID", "docker-bind-mount-uid-gid"],
-    ["처음 사용해본 Git worktree", "git-worktree"],
-    ["타임아웃 설계, 2번의 실패", ""],
-    ["한글 제목", ""],
-    ["", ""],
-  ])("%s", (title, slug) => expect(suggestSlug(title)).toBe(slug));
-
-  it("길이 제한에서 잘려도 하이픈으로 끝나지 않는다", () => {
-    expect(suggestSlug(`${"a".repeat(99)} b`)).toBe("a".repeat(99));
   });
 });

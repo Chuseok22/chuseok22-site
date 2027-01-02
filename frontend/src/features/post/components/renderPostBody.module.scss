@@ -156,14 +156,14 @@
 }
 
 .code {
-  --shiki-foreground: var(--color-accent);
+  --shiki-foreground: var(--color-ink-soft);
   --shiki-background: transparent;
   --shiki-token-keyword: var(--color-code-keyword);
   --shiki-token-string: var(--color-code-string);
   --shiki-token-string-expression: var(--color-code-string);
   --shiki-token-constant: var(--color-code-constant);
   --shiki-token-function: var(--color-code-function);
-  --shiki-token-parameter: var(--color-accent);
+  --shiki-token-parameter: var(--color-ink-soft);
   --shiki-token-punctuation: var(--color-text-secondary);
   --shiki-token-comment: var(--color-text-muted);
   --shiki-token-link: var(--color-code-string);

@@ -1,7 +1,7 @@
 package com.chuseok22.www.career.infrastructure.entity;
 
 import com.chuseok22.www.career.core.type.CareerStat;
-import com.chuseok22.www.common.core.type.AccordionRow;
+import com.chuseok22.www.common.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import com.chuseok22.www.common.infrastructure.persistence.SortableEntity;
 import jakarta.persistence.Column;
@@ -37,7 +37,7 @@ public class CareerFeature extends SortableEntity {
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(nullable = false)
-  private List<AccordionRow> accordionRows;
+  private List<DetailRow> accordionRows;
 
   @Builder
   private CareerFeature(
@@ -46,7 +46,7 @@ public class CareerFeature extends SortableEntity {
       RichText body,
       String statsTitle,
       List<CareerStat> stats,
-      List<AccordionRow> accordionRows) {
+      List<DetailRow> accordionRows) {
     super(sortOrder);
     this.title = title;
     this.body = body;

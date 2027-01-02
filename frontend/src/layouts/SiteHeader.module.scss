@@ -50,9 +50,38 @@
 
   @include mixins.logo;
 
-  span {
+  > span {
     display: block;
   }
+}
+
+.dot {
+  color: var(--color-accent);
+}
+
+.back {
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  min-height: var(--layout-touch-target);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-accent);
+
+    .backArrow {
+      transform: translateX(calc(-1 * var(--space-1)));
+    }
+  }
+}
+
+.backArrow {
+  width: var(--space-5);
+  height: var(--space-5);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .toggle {

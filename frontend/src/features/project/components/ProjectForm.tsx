@@ -1,31 +1,37 @@
 "use client";
 
-import { SegmentedControl, TagsInput, Textarea, TextInput } from "@mantine/core";
+import { SegmentedControl, TagsInput, TextInput } from "@mantine/core";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { AccordionRowFields } from "@/shared/components/AccordionRowFields";
+import { DetailRowFields } from "@/shared/components/DetailRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { ImageField } from "@/shared/components/ImageField";
 import { RichTextField } from "@/shared/components/RichTextField";
+import { SlugField } from "@/shared/components/SlugField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
 import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
-import { emptyAccordionRow } from "@/shared/lib/accordionRow";
+import { emptyDetailRow } from "@/shared/lib/detailRow";
 import { createProject, updateProject } from "../api/actions";
 import {
   emptyLabeledValue,
   findDetailGroupProblems,
   findSlideProblems,
+  maxWorkItems,
   projectAdminPath,
   type ProjectFormValues,
   projectMaxLength,
   toProjectDraft,
 } from "../model/projectForm";
-import { ProjectCase } from "./ProjectCase";
+import { toProjectPath } from "../model/projectPath";
+import { ProjectDetail } from "./ProjectDetail";
 import styles from "./ProjectForm.module.scss";
 import { ProjectFormNavigation } from "./ProjectFormNavigation";
+import { ProjectSummary } from "./ProjectSummary";
 import { SlideUpload } from "./SlideUpload";
 
 const sections = {
   basics: { id: "project-basics", title: "기본 정보" },
+  summary: { id: "project-summary", title: "목록에 보이는 요약" },
   paragraphs: { id: "project-paragraphs", title: "본문" },
   slides: { id: "project-slides", title: "화면 캡처" },
   panel: { id: "project-panel", title: "요약 패널" },
@@ -40,11 +46,19 @@ const panelKinds: { value: ProjectFormValues["panel"]["kind"]; label: string }[]
   { value: "figures", label: "숫자" },
 ];
 
+const previews = [
+  { value: "summary", label: "목록" },
+  { value: "detail", label: "상세" },
+];
+
 export function ProjectForm({ id, initialValues }: { id?: string; initialValues: ProjectFormValues }) {
-  const { control, register, handleSubmit, reset, getValues, formState } = useForm<ProjectFormValues>({
+  const { control, register, handleSubmit, reset, getValues, setValue, formState } = useForm<ProjectFormValues>({
     defaultValues: initialValues,
   });
   const draft = useWatch({ control, compute: (values) => values });
+  const [preview, setPreview] = useState("summary");
+  const previewProject = { id: "preview", ...toProjectDraft(draft) };
+  const savedSlug = formState.defaultValues?.slug ?? "";
 
   const save = handleSubmit(useSaveEntry({ id, listPath: projectAdminPath, reset, onCreate: createProject, onUpdate: updateProject }));
 
@@ -63,7 +77,10 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
       isSaving={formState.isSubmitting}
       onSubmit={save}
       onReset={() => reset()}
-      preview={<ProjectCase project={{ id: "preview", ...toProjectDraft(draft) }} isStacked />}
+      preview={preview === "summary" ? <ProjectSummary project={previewProject} /> : <ProjectDetail project={previewProject} />}
+      previewControl={
+        <SegmentedControl size="xs" value={preview} onChange={setPreview} data={previews} aria-label="미리보기에서 볼 화면" />
+      }
     >
       <div>
         <ProjectFormNavigation sections={Object.values(sections)} />
@@ -77,15 +94,27 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
               maxLength={projectMaxLength.kicker}
               {...register("kicker")}
             />
-            <Textarea
-              label="제목"
-              description="줄을 바꾸면 공개 화면에서도 바뀝니다."
-              required
-              autosize
-              className={wideField}
-              maxLength={projectMaxLength.title}
-              {...register("title")}
+            <TextInput label="이름" required maxLength={projectMaxLength.title} {...register("title")} />
+            <TextInput
+              label="영문 이름"
+              description="대표 그림이 없으면 그 자리에 크게 보입니다."
+              maxLength={projectMaxLength.englishName}
+              {...register("englishName")}
             />
+            <div className={wideField}>
+              <SlugField
+                registration={register("slug")}
+                value={draft.slug}
+                placeholder="my-project"
+                source={draft.englishName || draft.title}
+                onSuggest={(suggestion) => setValue("slug", suggestion, { shouldDirty: true })}
+                warning={
+                  savedSlug && draft.slug !== savedSlug
+                    ? `주소를 바꾸면 이전 주소(${toProjectPath(savedSlug)})로 들어온 사람은 프로젝트를 볼 수 없습니다.`
+                    : undefined
+                }
+              />
+            </div>
             <SortableFieldList control={control} name="facts" label="사실" emptyRow={emptyLabeledValue}>
               {(index) => (
                 <>
@@ -98,6 +127,53 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
                   />
                   <TextInput label="내용" required maxLength={projectMaxLength.value} {...register(`facts.${index}.value`)} />
                 </>
+              )}
+            </SortableFieldList>
+          </AdminFormSection>
+
+          <AdminFormSection
+            {...sections.summary}
+            description="홈의 프로젝트 목록에 보입니다. 기술은 기술 스택의 앞에서부터 세 개, 대표 그림은 이미지가 있는 첫 캡처를 씁니다."
+          >
+            <TextInput
+              label="한 줄 설명"
+              required
+              className={wideField}
+              maxLength={projectMaxLength.summary}
+              {...register("summary")}
+            />
+            <TextInput
+              label="역할"
+              required
+              placeholder="3인 팀 · 유일한 개발자"
+              className={wideField}
+              maxLength={projectMaxLength.role}
+              {...register("role")}
+            />
+            <TextInput
+              label="성과 한 줄"
+              description="강조해서 보입니다. 없으면 비워 두세요."
+              className={wideField}
+              maxLength={projectMaxLength.achievement}
+              {...register("achievement")}
+            />
+            <TextInput
+              label="한 일의 제목"
+              required
+              placeholder="앱 개발 전담"
+              className={wideField}
+              maxLength={projectMaxLength.workTitle}
+              {...register("workTitle")}
+            />
+            <SortableFieldList control={control} name="workItems" label="한 일" emptyRow={{ text: "" }} maxRows={maxWorkItems}>
+              {(index) => (
+                <TextInput
+                  label="내용"
+                  required
+                  className={wideField}
+                  maxLength={projectMaxLength.workItem}
+                  {...register(`workItems.${index}.text`)}
+                />
               )}
             </SortableFieldList>
           </AdminFormSection>
@@ -116,7 +192,7 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
             </SortableFieldList>
           </AdminFormSection>
 
-          <AdminFormSection {...sections.slides} description="이 순서대로 넘겨 봅니다. 이미지가 없으면 자리만 보입니다.">
+          <AdminFormSection {...sections.slides} description="이 순서대로 넘겨 봅니다. 이미지가 없는 캡처는 보이지 않습니다.">
             <SortableFieldList
               control={control}
               name="slides"
@@ -160,7 +236,7 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
             </SortableFieldList>
           </AdminFormSection>
 
-          <AdminFormSection {...sections.panel} description="첫 캡처에 이미지가 없을 때 그 자리에 보입니다.">
+          <AdminFormSection {...sections.panel} description="이미지가 있는 캡처가 하나도 없을 때 그 자리에 보입니다.">
             <Controller
               control={control}
               name="panel.kind"
@@ -258,12 +334,12 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
             </SortableFieldList>
           </AdminFormSection>
 
-          <AdminFormSection {...sections.detailGroups} description="제목 아래에 접었다 펼치는 항목으로 보입니다.">
+          <AdminFormSection {...sections.detailGroups} description="상세 화면에서 묶음마다 구역 하나로 보입니다.">
             <SortableFieldList
               control={control}
               name="detailGroups"
               label="상세 묶음"
-              emptyRow={{ title: "", rows: [emptyAccordionRow] }}
+              emptyRow={{ title: "", rows: [emptyDetailRow] }}
               describeRow={describeDetailGroup}
             >
               {(groupIndex) => (
@@ -278,11 +354,11 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
                   <SortableFieldList
                     control={control}
                     name={`detailGroups.${groupIndex}.rows`}
-                    label="펼침 항목"
-                    emptyRow={emptyAccordionRow}
+                    label="세부 항목"
+                    emptyRow={emptyDetailRow}
                   >
                     {(rowIndex) => (
-                      <AccordionRowFields register={(field) => register(`detailGroups.${groupIndex}.rows.${rowIndex}.${field}`)} />
+                      <DetailRowFields register={(field) => register(`detailGroups.${groupIndex}.rows.${rowIndex}.${field}`)} />
                     )}
                   </SortableFieldList>
                 </>

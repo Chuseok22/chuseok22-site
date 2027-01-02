@@ -1,10 +1,11 @@
 import type { ProjectPanel } from "../model/types";
 import styles from "./ProjectPanelView.module.scss";
 
+// 화면 캡처가 없을 때 그 자리를 채우는 요약
 export function ProjectPanelView({ panel }: { panel: ProjectPanel }) {
   return (
     <div className={styles.panel}>
-      <h4 className={styles.title}>{panel.title}</h4>
+      <h2 className={styles.title}>{panel.title}</h2>
       {panel.kind === "scope" ? (
         <dl className={styles.rows}>
           {panel.rows.map((row, index) => (
@@ -18,7 +19,7 @@ export function ProjectPanelView({ panel }: { panel: ProjectPanel }) {
         <dl className={styles.figures}>
           {panel.figures.map((figure, index) => (
             <div className={styles.figure} key={index}>
-              <dt className={styles.figureLabel}>{figure.label}</dt>
+              <dt className={styles.label}>{figure.label}</dt>
               <dd className={styles.figureValue}>{figure.value}</dd>
             </div>
           ))}

@@ -5,18 +5,22 @@ import styles from "./HeroSkeleton.module.scss";
 export function HeroSkeleton() {
   return (
     <div className={heroStyles.hero} aria-hidden="true">
-      <div className={heroStyles.portraitWindow}>
+      <div className={heroStyles.columns}>
         <div className={heroStyles.portrait} />
-      </div>
-      <div className={heroStyles.text}>
-        <div className={heroStyles.heading}>
-          <p className={`${heroStyles.name} ${styles.line}`}>이름</p>
-          <p className={`${heroStyles.role} ${styles.line}`}>Software Engineer</p>
+        <div className={heroStyles.text}>
+          <div>
+            <p className={`${heroStyles.role} ${styles.line}`}>Software Engineer</p>
+            <p className={`${heroStyles.name} ${styles.line}`}>이름</p>
+          </div>
+          <p className={heroStyles.introLine}>
+            <span className={styles.line}>설계하고, 배포하고, 운영합니다.</span>
+            <br />
+            <span className={styles.line}>사용자 피드백으로 계속 고칩니다.</span>
+          </p>
         </div>
-        <p className={heroStyles.introLine}>
-          <span className={styles.line}>설계하고, 배포하고, 운영합니다.</span>
-          <br />
-          <span className={styles.line}>사용자 피드백으로 계속 고칩니다.</span>
+        <p className={heroStyles.links}>
+          <span className={`${heroStyles.link} ${styles.line}`}>GitHub</span>
+          <span className={`${heroStyles.link} ${styles.line}`}>LinkedIn</span>
         </p>
       </div>
     </div>

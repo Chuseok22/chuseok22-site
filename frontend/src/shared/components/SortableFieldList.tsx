@@ -27,6 +27,8 @@ interface SortableFieldListProps<Values extends FieldValues, Name extends FieldA
   describeRow?: (index: number) => FieldRowDescription;
   // 빈 줄 추가 말고 다른 방법으로 줄을 더할 때 쓴다. 추가 버튼 위에 놓인다
   renderAppender?: (append: UseFieldArrayAppend<Values, Name>) => ReactNode;
+  // 이만큼 차면 더 넣지 못한다
+  maxRows?: number;
 }
 
 // 폼 안에서 줄을 더하고 지우고 순서를 바꾼다. 폼을 저장할 때 통째로 저장된다
@@ -38,6 +40,7 @@ export function SortableFieldList<Values extends FieldValues, Name extends Field
   children,
   describeRow,
   renderAppender,
+  maxRows = Infinity,
 }: SortableFieldListProps<Values, Name>) {
   const { fields, append, remove, move } = useFieldArray({ control, name });
   const addButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +84,14 @@ export function SortableFieldList<Values extends FieldValues, Name extends Field
         }}
       </SortableRows>
       {renderAppender?.(append)}
-      <Button ref={addButton} variant="default" leftSection={<IconPlus />} className={styles.add} onClick={() => append(emptyRow)}>
+      <Button
+        ref={addButton}
+        variant="default"
+        leftSection={<IconPlus />}
+        className={styles.add}
+        disabled={fields.length >= maxRows}
+        onClick={() => append(emptyRow)}
+      >
         {label} 추가
       </Button>
     </fieldset>

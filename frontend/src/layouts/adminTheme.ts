@@ -18,7 +18,7 @@ export const adminTheme = createTheme({
       "var(--color-control-line)",
       "var(--color-text-muted)",
       "var(--color-text-muted)",
-      "var(--color-accent)",
+      "var(--color-ink-soft)",
       "var(--color-ink)",
       "var(--color-text-secondary)",
     ],

@@ -11,31 +11,12 @@
   }
 }
 
-// 브라우저 기본 details 마커를 지운다. 대신 disclosure-marker로 + / − 를 그린다
+// 브라우저 기본 details 마커를 지운다.
 @mixin summary-reset {
   list-style: none;
 
   &::-webkit-details-marker {
     display: none;
-  }
-}
-
-// 첫 칸은 줄의 이름이다. 줄 어디에 올려도 이름에 밑줄을 그어 누를 수 있음을 알린다
-@mixin summary-hover {
-  &:hover > :first-child {
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
-  }
-}
-
-// 열림 상태를 + / − 로 보여 준다. $details-selector는 [open]이 붙는 details의 클래스다
-@mixin disclosure-marker($details-selector) {
-  &::before {
-    content: "+";
-  }
-
-  @at-root #{$details-selector}[open] #{&}::before {
-    content: "−";
   }
 }
 
@@ -56,9 +37,9 @@
 @mixin section-title {
   margin: 0;
   font-size: var(--font-size-section-title);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-heavy);
   line-height: var(--line-height-heading);
-  letter-spacing: var(--letter-spacing-heading);
+  letter-spacing: var(--letter-spacing-record);
 }
 
 // 밝은 섹션의 위 구분선과 세로 여백
@@ -136,5 +117,35 @@
   &:hover {
     color: var(--color-ink);
     border-color: var(--color-ink);
+  }
+}
+
+// 이전과 다음, 닫기처럼 아이콘만 있는 둥근 버튼
+@mixin round-control {
+  display: grid;
+  place-items: center;
+  width: var(--layout-touch-target);
+  height: var(--layout-touch-target);
+  padding: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: var(--color-paper);
+  border: var(--border-width) solid var(--color-control-line);
+  border-radius: var(--radius-full);
+  transition: border-color var(--duration-fast);
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+
+  &:disabled {
+    color: var(--color-control-line);
+    cursor: default;
+    border-color: var(--color-border-muted);
+  }
+
+  svg {
+    width: var(--font-size-xl);
+    height: var(--font-size-xl);
   }
 }

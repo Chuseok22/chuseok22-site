@@ -1,7 +1,7 @@
 package com.chuseok22.www.career.application.dto.request;
 
 import com.chuseok22.www.career.core.type.CareerStat;
-import com.chuseok22.www.common.core.type.AccordionRow;
+import com.chuseok22.www.common.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -23,7 +23,7 @@ public record CareerFeatureRequest(
 
     List<@NotNull(message = "숫자를 입력해 주세요") @Valid CareerStat> stats,
 
-    @NotNull(message = "펼침 항목 목록이 필요합니다")
-    List<@NotNull(message = "펼침 항목을 입력해 주세요") @Valid AccordionRow> rows
+    @NotNull(message = "세부 항목 목록이 필요합니다")
+    List<@NotNull(message = "세부 항목을 입력해 주세요") @Valid DetailRow> rows
 ) {
 }

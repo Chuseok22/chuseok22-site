@@ -2,7 +2,7 @@ package com.chuseok22.www.career.application.dto.response;
 
 import com.chuseok22.www.career.core.type.CareerStat;
 import com.chuseok22.www.career.infrastructure.entity.CareerFeature;
-import com.chuseok22.www.common.core.type.AccordionRow;
+import com.chuseok22.www.common.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
@@ -14,7 +14,7 @@ public record CareerFeatureResponse(
     @JsonInclude(JsonInclude.Include.NON_NULL) String statsTitle,
     // 화면은 stats가 있으면 숫자 카드를 그리므로 비었을 때는 뺀다
     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<CareerStat> stats,
-    List<AccordionRow> rows
+    List<DetailRow> rows
 ) {
 
   public static CareerFeatureResponse from(CareerFeature feature) {

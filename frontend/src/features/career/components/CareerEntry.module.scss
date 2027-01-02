@@ -1,187 +1,62 @@
 @use "tokens";
 
-.entry {
-  padding: var(--space-6-25) 0;
+.entry + .entry {
+  margin-top: var(--space-10);
 }
 
 .heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1-5);
-  align-items: flex-start;
-  justify-content: space-between;
-
-  @include tokens.respond-up(md) {
-    flex-direction: row;
-    gap: var(--space-5-5);
-    align-items: center;
-  }
-}
-
-.employer {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  // 좁은 화면에서 이름과 역할이 자리를 나눌 때 낱말이 끊기지 않게 한다
-  overflow-wrap: normal;
-
-  @include tokens.respond-up(md) {
-    gap: var(--space-5-5);
-  }
-}
-
-.logo {
-  flex: none;
-  width: var(--layout-employer-logo);
-  aspect-ratio: var(--layout-employer-logo-ratio);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--border-width-strong) solid var(--color-ink);
 }
 
 .organization {
-  margin: var(--space-1) 0;
-  font-size: var(--font-size-company);
+  margin: 0;
+  font-size: var(--font-size-entry-title);
   font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-body);
-  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-role);
+  letter-spacing: var(--letter-spacing-group);
 }
 
 .role {
-  font-size: var(--font-size-sm);
-  color: var(--color-section-text-soft);
-}
-
-.tenure {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-body);
-  color: var(--color-section-text-soft);
-
-  @include tokens.respond-up(md) {
-    text-align: right;
-  }
-}
-
-.employerName {
-  margin: 0;
+  margin-left: var(--space-1);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-label);
 }
 
 .period {
   font-size: var(--font-size-caption);
-  letter-spacing: var(--letter-spacing-title);
-  color: var(--color-section-text-dim);
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
-.feature {
-  padding-top: var(--space-4-5);
-  margin: var(--space-5-5) 0;
-  border-top: var(--border-width) solid var(--color-section-divider);
-}
-
-.overview {
-  display: grid;
-  gap: var(--layout-feature-gap-compact);
-  padding: var(--space-3-5) 0 var(--space-3);
-  margin-inline: var(--layout-feature-inset-compact);
-
-  @include tokens.respond-up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--layout-feature-gap-mid);
-    margin-inline: var(--layout-feature-inset);
-  }
-
-  @include tokens.respond-up(lg) {
-    gap: var(--layout-feature-gap);
-  }
-}
-
-.overviewSingle {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.featureTitle {
+.employer {
+  grid-column: 1 / -1;
   margin: 0;
-  font-size: var(--font-size-feature-title);
-  font-weight: var(--font-weight-feature);
-  line-height: var(--line-height-case-title);
-  letter-spacing: var(--letter-spacing-feature);
-  white-space: pre-line;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
-.featureBody {
-  margin: var(--space-4) 0 0;
-  font-size: var(--font-size-feature-body);
-  line-height: var(--line-height-lead);
-  letter-spacing: var(--letter-spacing-feature-body);
-  color: var(--color-section-text-body);
-}
-
-.card {
-  align-self: start;
-  padding: var(--space-6);
-  background: var(--color-section-card);
-}
-
-.cardTitle {
-  margin: 0;
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-emphasis);
-  line-height: var(--line-height-subheading);
-  color: var(--color-section-card-title);
-}
-
-// 좁은 화면에서는 긴 숫자가 옆 숫자에 붙지 않게 자리를 더 주고, 그래도 모자라면 줄을 바꾼다
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-
-  @include tokens.respond-up(md) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(min-content, 1fr));
-  }
+  gap: 0 var(--space-6);
 }
 
-// 값을 라벨 위에 보이되 마크업은 용어(dt) 다음 설명(dd) 순서를 지킨다
+// 값을 이름 앞에 보이되 마크업은 용어(dt) 다음 설명(dd) 순서를 지킨다
 .stat {
   display: flex;
-  flex-direction: column-reverse;
-  flex: 1;
-  justify-content: flex-end;
+  flex-direction: row-reverse;
+  gap: var(--space-1);
 }
 
 .statValue {
   margin: 0;
-  font-size: var(--font-size-stat);
-  // 숫자는 중간에서 끊지 않고 줄을 바꾼다
-  overflow-wrap: normal;
-  font-weight: var(--font-weight-emphasis);
-  line-height: var(--line-height-tight);
-}
-
-.statLabel {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-normal);
-  color: var(--color-section-card-label);
-}
-
-// 화면 폭으로 정한 배치를 모바일 배치로 되돌린다
-.compact {
-  .heading {
-    flex-direction: column;
-    gap: var(--space-1-5);
-    align-items: flex-start;
-  }
-
-  .employer {
-    flex-wrap: wrap;
-  }
-
-  .tenure {
-    text-align: left;
-  }
-
-  .overview {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--layout-feature-gap-compact);
-    margin-inline: var(--layout-feature-inset-compact);
-  }
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
 }

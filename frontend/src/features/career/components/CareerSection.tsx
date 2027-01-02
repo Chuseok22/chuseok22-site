@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { LoadBoundary } from "@/shared/components/LoadBoundary";
+import { SplitSection } from "@/shared/components/SplitSection";
 import { sectionIds } from "@/shared/lib/sectionIds";
 import { getCareer } from "../api/getCareer";
 import { CareerEntry } from "./CareerEntry";
@@ -8,23 +9,13 @@ import styles from "./CareerSection.module.scss";
 // 제목은 늘 보이게 두고 목록만 기다린다. 위쪽 메뉴의 링크가 갈 곳이 남는다
 export function CareerSection() {
   return (
-    <section
-      className={styles.section}
-      id={sectionIds.career}
-      aria-labelledby="career-title"
-      data-part="careerSection"
-    >
-      <div className={styles.wrap}>
-        <h2 className={styles.title} id="career-title" data-part="careerTitle">
-          Experience
-        </h2>
-        <LoadBoundary>
-          <Suspense fallback={<CareerSkeleton />}>
-            <CareerEntries />
-          </Suspense>
-        </LoadBoundary>
-      </div>
-    </section>
+    <SplitSection id={sectionIds.career} title="Experience" parts={{ section: "careerSection", title: "careerTitle" }}>
+      <LoadBoundary>
+        <Suspense fallback={<CareerSkeleton />}>
+          <CareerEntries />
+        </Suspense>
+      </LoadBoundary>
+    </SplitSection>
   );
 }
 

@@ -6,14 +6,14 @@ import { IconPhotoUp } from "@tabler/icons-react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { acceptedImageTypes, maxImageBytes, toRejectionMessage, uploadImageFile } from "../lib/imageFile";
-import type { StoredImage } from "../lib/storedImage";
+import type { SizedImage, StoredImage } from "../lib/storedImage";
 import { useUploadGuard } from "../lib/uploadGuard";
 import styles from "./ImageField.module.scss";
 
 interface ImageFieldProps {
   label: string;
   value: StoredImage | null;
-  onChange: (value: StoredImage | null) => void;
+  onChange: (value: SizedImage | null) => void;
   className?: string;
 }
 

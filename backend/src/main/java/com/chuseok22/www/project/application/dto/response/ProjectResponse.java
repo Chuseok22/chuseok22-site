@@ -12,8 +12,15 @@ import java.util.UUID;
 
 public record ProjectResponse(
     UUID id,
+    String slug,
     String kicker,
     String title,
+    String englishName,
+    String summary,
+    String role,
+    String achievement,
+    String workTitle,
+    List<String> workItems,
     List<RichText> paragraphs,
     List<LabeledValue> facts,
     List<ProjectLink> links,

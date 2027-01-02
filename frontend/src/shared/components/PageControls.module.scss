@@ -1,0 +1,18 @@
+@use "tokens";
+@use "mixins";
+
+.controls {
+  display: flex;
+
+  @include tokens.respond-up(sm) {
+    gap: var(--space-1);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.control {
+  @include mixins.round-control;
+}

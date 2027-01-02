@@ -1,4 +1,4 @@
-package com.chuseok22.www.post.core.constant;
+package com.chuseok22.www.common.core.constant;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
