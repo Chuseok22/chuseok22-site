@@ -1,4 +1,5 @@
 @use "tokens";
+@use "mixins";
 
 .body {
   font-size: var(--font-size-record);
@@ -155,6 +156,95 @@
   }
 }
 
+// 큰 제목(h2)마다 section 하나이고, 제목 아래의 글은 div에 있다(groupSections)
+.sections {
+  container-type: inline-size;
+  font-size: var(--font-size-md);
+
+  > section {
+    @include mixins.detail-section;
+
+    > h2 {
+      @include mixins.detail-section-title;
+
+      padding: 0;
+      border: 0;
+    }
+
+    > div {
+      min-width: 0;
+      max-width: var(--layout-prose);
+
+      // 제목 없는 구역도 내용은 같은 자리에서 시작한다
+      @include tokens.container-up(split) {
+        grid-column: 2;
+      }
+
+      > :first-child {
+        margin-top: 0;
+      }
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+
+      // 번호 목록은 풀어 간 단계로 읽히게 번호를 크게 둔다
+      > ol {
+        padding: 0;
+        list-style: none;
+
+        > li {
+          position: relative;
+          min-height: var(--space-7);
+          margin: var(--space-4) 0;
+          padding-left: var(--space-10);
+
+          &::before {
+            position: absolute;
+            left: 0;
+            display: grid;
+            place-items: center;
+            width: var(--space-7);
+            height: var(--space-7);
+            font-size: var(--font-size-caption);
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-none);
+            content: counter(list-item);
+            border: var(--border-width) solid var(--color-ink);
+            border-radius: var(--radius-full);
+          }
+
+          > p:first-child {
+            margin-top: 0;
+          }
+        }
+      }
+    }
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote {
+    margin: var(--space-3) 0;
+  }
+
+  // 구역 안의 제목. 구역을 이미 선으로 나눠 선을 긋지 않는다
+  h3 {
+    margin: var(--space-8) 0 var(--space-2);
+    padding: 0;
+    font-size: var(--font-size-lg);
+    border: 0;
+  }
+
+  h4,
+  h5,
+  h6 {
+    margin: var(--space-6) 0 var(--space-1);
+    font-size: var(--font-size-md);
+  }
+}
+
 .code {
   --shiki-foreground: var(--color-ink-soft);
   --shiki-background: transparent;
@@ -200,7 +290,7 @@
 
   th,
   td {
-    min-width: var(--layout-post-table-cell);
+    min-width: var(--layout-markdown-table-cell);
     padding: var(--space-2-5) var(--space-3);
     text-align: left;
     vertical-align: top;

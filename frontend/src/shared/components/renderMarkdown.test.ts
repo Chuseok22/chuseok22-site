@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { renderPostBody } from "./renderPostBody";
+import { type MarkdownLayout, renderMarkdown } from "./renderMarkdown";
 
 vi.mock("server-only", () => ({}));
 
@@ -11,12 +11,12 @@ const image = {
   height: 600,
 };
 
-async function render(content: string) {
-  const { body, headings } = await renderPostBody(content, [image]);
+async function render(content: string, layout: MarkdownLayout = "article") {
+  const { body, headings } = await renderMarkdown(content, [image], layout);
   return { html: renderToStaticMarkup(body), headings };
 }
 
-describe("renderPostBody", () => {
+describe("renderMarkdown", () => {
   it("원시 HTML을 태그로 만들지 않는다", async () => {
     const { html } = await render('<script>alert(1)</script>\n\n글 <img src=x onerror="alert(1)"> 끝');
     expect(html).not.toMatch(/<script|<img/);
@@ -70,5 +70,20 @@ describe("renderPostBody", () => {
   it("조사가 붙은 굵은 글씨를 굵게 그린다", async () => {
     const { html } = await render("**굵게(괄호)**는");
     expect(html).toContain("<strong>굵게(괄호)</strong>는");
+  });
+
+  it("sections는 큰 제목마다 구역으로 묶고, 첫 제목 앞의 글도 남긴다", async () => {
+    const { html } = await render("머리말\n\n## 문제\n\n### 원인\n\n내용\n\n## 결과", "sections");
+    const outline = html.replace(/ (class|id)="[^"]*"/g, "").replace(/\n/g, "");
+    expect(outline).toBe(
+      "<div><section><div><p>머리말</p></div></section>" +
+        "<section><h2>문제</h2><div><h3>원인</h3><p>내용</p></div></section>" +
+        "<section><h2>결과</h2><div></div></section></div>",
+    );
+  });
+
+  it("sections도 원시 HTML과 위험한 주소를 막는다", async () => {
+    const { html } = await render('## <img src=x onerror="alert(1)">\n\n<script>alert(1)</script>\n\n[누르기](javascript:alert(1))', "sections");
+    expect(html).not.toMatch(/<script|<img|javascript:/);
   });
 });

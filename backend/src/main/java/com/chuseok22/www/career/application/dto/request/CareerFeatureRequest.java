@@ -1,7 +1,7 @@
 package com.chuseok22.www.career.application.dto.request;
 
 import com.chuseok22.www.career.core.type.CareerStat;
-import com.chuseok22.www.common.core.type.DetailRow;
+import com.chuseok22.www.career.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

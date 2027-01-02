@@ -26,9 +26,12 @@
 }
 
 .body {
-  // 공개 글의 본문 폭과 같다
-  max-width: calc(var(--layout-post-prose) + var(--space-5) * 2);
   padding: var(--space-5);
+}
+
+// 공개 글의 본문 폭과 같다
+.prose {
+  max-width: calc(var(--layout-prose) + var(--space-5) * 2);
   margin-inline: auto;
 }
 

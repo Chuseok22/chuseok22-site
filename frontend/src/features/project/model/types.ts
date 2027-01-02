@@ -1,5 +1,5 @@
-import type { DetailRow } from "@/shared/lib/detailRow";
 import type { RichText } from "@/shared/lib/richText";
+import type { SizedImage } from "@/shared/lib/storedImage";
 
 export interface LabeledValue {
   label: string;
@@ -40,5 +40,8 @@ export interface Project {
   techGroups: readonly { label: string; items: readonly string[] }[];
   slides: readonly ProjectSlide[];
   panel?: ProjectPanel;
-  detailGroups: readonly { title: string; rows: readonly DetailRow[] }[];
+  // 상세 화면의 이야기. 마크다운이고, 아직 쓰지 않았으면 비어 있다
+  content: string;
+  // content가 media:<storedFileId>로 가리키는 이미지
+  contentImages: readonly SizedImage[];
 }

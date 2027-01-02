@@ -17,9 +17,9 @@ import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
 import { type ChangeEvent, type ClipboardEvent, type DragEvent, type ReactNode, useRef, useState } from "react";
-import { acceptedImageTypes, maxImageBytes, toRejectionMessage, uploadImageFile } from "@/shared/lib/imageFile";
-import type { SizedImage } from "@/shared/lib/storedImage";
-import { useUploadGuard } from "@/shared/lib/uploadGuard";
+import { acceptedImageTypes, maxImageBytes, toRejectionMessage, uploadImageFile } from "../lib/imageFile";
+import type { SizedImage } from "../lib/storedImage";
+import { useUploadGuard } from "../lib/uploadGuard";
 import {
   countImagesWithoutAlt,
   cycleHeading,
@@ -31,7 +31,7 @@ import {
   tableTemplate,
   toggleWrap,
   toImageMarkdown,
-} from "../model/markdownEditing";
+} from "../lib/markdownEditing";
 import styles from "./MarkdownEditor.module.scss";
 
 type Edit = (state: EditorState) => TransactionSpec;

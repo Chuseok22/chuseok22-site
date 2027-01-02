@@ -10,17 +10,14 @@ interface LabeledRowProps {
   label: string;
   // 이름 아래의 짧은 요약
   note?: string;
-  headingLevel?: 3 | 4;
   children: ReactNode;
 }
 
-export function LabeledRow({ label, note, headingLevel = 3, children }: LabeledRowProps) {
-  const Heading = `h${headingLevel}` as const;
-
+export function LabeledRow({ label, note, children }: LabeledRowProps) {
   return (
     <div className={styles.row}>
       <div>
-        <Heading className={styles.label}>{label}</Heading>
+        <h4 className={styles.label}>{label}</h4>
         {note ? <p className={styles.note}>{note}</p> : null}
       </div>
       <div className={styles.content}>{children}</div>

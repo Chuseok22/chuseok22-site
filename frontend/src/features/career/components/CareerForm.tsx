@@ -2,12 +2,10 @@
 
 import { Textarea, TextInput } from "@mantine/core";
 import { type Control, Controller, useForm, type UseFormRegister, useWatch } from "react-hook-form";
-import { DetailRowFields } from "@/shared/components/DetailRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { RichTextField } from "@/shared/components/RichTextField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
 import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
-import { emptyDetailRow } from "@/shared/lib/detailRow";
 import { createCareer, updateCareer } from "../api/actions";
 import {
   careerAdminPath,
@@ -18,7 +16,9 @@ import {
   emptyCareerStat,
   findFeatureProblems,
 } from "../model/careerForm";
+import { emptyDetailRow } from "../model/detailRow";
 import { CareerEntry } from "./CareerEntry";
+import { DetailRowFields } from "./DetailRowFields";
 
 export function CareerForm({ id, initialValues }: { id?: string; initialValues: CareerFormValues }) {
   const { control, register, handleSubmit, reset, getValues, formState } = useForm<CareerFormValues>({

@@ -43,8 +43,7 @@
 }
 
 .content {
-  // 읽는 화면(프로젝트 상세)은 본문 크기를 넘긴다
-  font-size: var(--labeled-row-text, var(--font-size-body-sm));
+  font-size: var(--font-size-body-sm);
   line-height: var(--line-height-relaxed);
   color: var(--color-text-secondary);
 

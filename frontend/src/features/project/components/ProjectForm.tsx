@@ -1,20 +1,20 @@
 "use client";
 
 import { SegmentedControl, TagsInput, TextInput } from "@mantine/core";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { DetailRowFields } from "@/shared/components/DetailRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { ImageField } from "@/shared/components/ImageField";
+import { MarkdownWorkspace } from "@/shared/components/MarkdownWorkspace";
 import { RichTextField } from "@/shared/components/RichTextField";
 import { SlugField } from "@/shared/components/SlugField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
 import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
-import { emptyDetailRow } from "@/shared/lib/detailRow";
+import type { SizedImage } from "@/shared/lib/storedImage";
 import { createProject, updateProject } from "../api/actions";
 import {
   emptyLabeledValue,
-  findDetailGroupProblems,
   findSlideProblems,
   maxWorkItems,
   projectAdminPath,
@@ -37,7 +37,6 @@ const sections = {
   panel: { id: "project-panel", title: "요약 패널" },
   links: { id: "project-links", title: "링크" },
   techGroups: { id: "project-tech", title: "기술 스택" },
-  detailGroups: { id: "project-details", title: "상세 내용" },
 };
 
 const panelKinds: { value: ProjectFormValues["panel"]["kind"]; label: string }[] = [
@@ -46,29 +45,51 @@ const panelKinds: { value: ProjectFormValues["panel"]["kind"]; label: string }[]
   { value: "figures", label: "숫자" },
 ];
 
+const views = [
+  { value: "basics", label: "기본 내용" },
+  { value: "story", label: "상세 글" },
+];
+
 const previews = [
   { value: "summary", label: "목록" },
   { value: "detail", label: "상세" },
 ];
 
-export function ProjectForm({ id, initialValues }: { id?: string; initialValues: ProjectFormValues }) {
+interface ProjectFormProps {
+  id?: string;
+  initialValues: ProjectFormValues;
+  // 저장된 상세 글이 가리키는 이미지
+  contentImages: readonly SizedImage[];
+  initialStory: ReactNode;
+}
+
+export function ProjectForm({ id, initialValues, contentImages, initialStory }: ProjectFormProps) {
   const { control, register, handleSubmit, reset, getValues, setValue, formState } = useForm<ProjectFormValues>({
     defaultValues: initialValues,
   });
   const draft = useWatch({ control, compute: (values) => values });
   const [preview, setPreview] = useState("summary");
-  const previewProject = { id: "preview", ...toProjectDraft(draft) };
+  const [view, setView] = useState("basics");
+  // 편집기는 처음 열 때 내려받고, 그 뒤에는 쓰던 자리와 되돌리기 기록이 남게 숨기기만 한다
+  const [isStoryOpened, setIsStoryOpened] = useState(false);
+  const previewProject = { id: "preview", ...toProjectDraft(draft), contentImages };
   const savedSlug = formState.defaultValues?.slug ?? "";
 
-  const save = handleSubmit(useSaveEntry({ id, listPath: projectAdminPath, reset, onCreate: createProject, onUpdate: updateProject }));
+  const showView = (next: string) => {
+    setView(next);
+    if (next === "story") setIsStoryOpened(true);
+  };
+  const showBasics = () => setView("basics");
+
+  const save = handleSubmit(
+    useSaveEntry({ id, listPath: projectAdminPath, reset, onCreate: createProject, onUpdate: updateProject }),
+    // 막힌 입력은 모두 기본 내용에 있다
+    showBasics,
+  );
 
   const describeSlide = (index: number) => {
     const slide = getValues(`slides.${index}`);
     return { title: slide.caption, problems: findSlideProblems(slide) };
-  };
-  const describeDetailGroup = (index: number) => {
-    const group = getValues(`detailGroups.${index}`);
-    return { title: group.title, problems: findDetailGroupProblems(group) };
   };
 
   return (
@@ -77,12 +98,26 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
       isSaving={formState.isSubmitting}
       onSubmit={save}
       onReset={() => reset()}
-      preview={preview === "summary" ? <ProjectSummary project={previewProject} /> : <ProjectDetail project={previewProject} />}
+      preview={
+        view === "story" ? null : preview === "summary" ? (
+          <ProjectSummary project={previewProject} />
+        ) : (
+          <ProjectDetail project={previewProject} story={<p className={styles.storyNote}>상세 글은 위의 ‘상세 글’에서 쓰면서 봅니다.</p>} />
+        )
+      }
       previewControl={
         <SegmentedControl size="xs" value={preview} onChange={setPreview} data={previews} aria-label="미리보기에서 볼 화면" />
       }
     >
-      <div>
+      <SegmentedControl
+        className={styles.segments}
+        value={view}
+        onChange={showView}
+        data={views}
+        aria-label="쓸 내용"
+      />
+      {/* 숨긴 입력은 브라우저가 가리킬 수 없어 안내 없이 저장만 막힌다. 안내하기 전에 펼쳐 둔다 */}
+      <div hidden={view !== "basics"} onInvalidCapture={() => flushSync(showBasics)}>
         <ProjectFormNavigation sections={Object.values(sections)} />
         <div className={styles.sections}>
           <AdminFormSection {...sections.basics}>
@@ -247,7 +282,7 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
                   onChange={field.onChange}
                   data={panelKinds}
                   aria-label="요약 패널 종류"
-                  className={`${wideField} ${styles.kind}`}
+                  className={`${wideField} ${styles.segments}`}
                 />
               )}
             />
@@ -333,40 +368,28 @@ export function ProjectForm({ id, initialValues }: { id?: string; initialValues:
               )}
             </SortableFieldList>
           </AdminFormSection>
-
-          <AdminFormSection {...sections.detailGroups} description="상세 화면에서 묶음마다 구역 하나로 보입니다.">
-            <SortableFieldList
-              control={control}
-              name="detailGroups"
-              label="상세 묶음"
-              emptyRow={{ title: "", rows: [emptyDetailRow] }}
-              describeRow={describeDetailGroup}
-            >
-              {(groupIndex) => (
-                <>
-                  <TextInput
-                    label="묶음 제목"
-                    required
-                    className={wideField}
-                    maxLength={projectMaxLength.label}
-                    {...register(`detailGroups.${groupIndex}.title`)}
-                  />
-                  <SortableFieldList
-                    control={control}
-                    name={`detailGroups.${groupIndex}.rows`}
-                    label="세부 항목"
-                    emptyRow={emptyDetailRow}
-                  >
-                    {(rowIndex) => (
-                      <DetailRowFields register={(field) => register(`detailGroups.${groupIndex}.rows.${rowIndex}.${field}`)} />
-                    )}
-                  </SortableFieldList>
-                </>
-              )}
-            </SortableFieldList>
-          </AdminFormSection>
         </div>
       </div>
+      {isStoryOpened ? (
+        <div hidden={view !== "story"}>
+          <p className={styles.storyGuide}>
+            큰 제목(##)마다 구역 하나가 되어 왼쪽에 제목, 오른쪽에 내용이 놓입니다. 번호 목록은 단계로 보입니다. 비워 두면 구역 없이 나머지만 보입니다.
+          </p>
+          <Controller
+            control={control}
+            name="content"
+            render={({ field }) => (
+              <MarkdownWorkspace
+                value={field.value}
+                onChange={field.onChange}
+                images={contentImages}
+                layout="sections"
+                initialPreview={initialStory}
+              />
+            )}
+          />
+        </div>
+      ) : null}
     </AdminForm>
   );
 }

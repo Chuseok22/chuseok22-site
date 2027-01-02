@@ -1,8 +1,8 @@
 import { Fragment, useId } from "react";
-import { LabeledRow, LabeledRows } from "@/shared/components/LabeledRows";
 import { Rich } from "@/shared/components/Rich";
 import type { CareerEntry as CareerEntryModel } from "../model/types";
 import styles from "./CareerEntry.module.scss";
+import { LabeledRow, LabeledRows } from "./LabeledRows";
 
 export function CareerEntry({ entry }: { entry: Omit<CareerEntryModel, "id"> }) {
   const titleId = useId();
@@ -20,13 +20,13 @@ export function CareerEntry({ entry }: { entry: Omit<CareerEntryModel, "id"> }) 
         {entry.features.map(({ title, body, statsTitle, stats = [], rows }, index) => (
           // 한 일, 숫자, 세부 항목에는 id가 없고 같은 글이 두 번 올 수 있다
           <Fragment key={index}>
-            <LabeledRow label={title} headingLevel={4}>
+            <LabeledRow label={title}>
               <p>
                 <Rich value={body} />
               </p>
             </LabeledRow>
             {stats.length > 0 ? (
-              <LabeledRow label={statsTitle || "숫자"} headingLevel={4}>
+              <LabeledRow label={statsTitle || "숫자"}>
                 <dl className={styles.stats}>
                   {stats.map((stat, statIndex) => (
                     <div className={styles.stat} key={statIndex}>
@@ -38,7 +38,7 @@ export function CareerEntry({ entry }: { entry: Omit<CareerEntryModel, "id"> }) 
               </LabeledRow>
             ) : null}
             {rows.map((row, rowIndex) => (
-              <LabeledRow key={rowIndex} label={row.label} note={row.summary} headingLevel={4}>
+              <LabeledRow key={rowIndex} label={row.label} note={row.summary}>
                 <p>{row.body}</p>
               </LabeledRow>
             ))}

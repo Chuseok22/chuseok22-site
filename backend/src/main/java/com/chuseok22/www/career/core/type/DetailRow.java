@@ -1,4 +1,4 @@
-package com.chuseok22.www.common.core.type;
+package com.chuseok22.www.career.core.type;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

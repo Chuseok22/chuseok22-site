@@ -1,4 +1,4 @@
-package com.chuseok22.www.post.core.type;
+package com.chuseok22.www.storedfile.core.type;
 
 import java.util.Set;
 import java.util.UUID;
