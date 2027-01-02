@@ -1,5 +1,4 @@
 @use "tokens";
-@use "mixins";
 
 .detail {
   container-type: inline-size;
@@ -35,7 +34,7 @@
 
 .title {
   margin: 0;
-  font-size: var(--font-size-detail-title);
+  font-size: var(--font-size-article-title);
   font-weight: var(--font-weight-heavy);
   line-height: var(--line-height-case-title);
   letter-spacing: var(--letter-spacing-display);
@@ -43,7 +42,7 @@
 
 .englishName {
   display: inline-block;
-  font-size: var(--font-size-detail-english);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-fold);
   color: var(--color-text-muted);
@@ -73,8 +72,9 @@
 .paragraphs {
   display: grid;
   gap: var(--space-3);
-  font-size: var(--font-size-body-sm);
+  font-size: var(--font-size-md);
   line-height: var(--line-height-relaxed);
+  letter-spacing: var(--letter-spacing-prose);
 
   p {
     margin: 0;
@@ -98,19 +98,21 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-accent);
-  text-decoration: none;
+  // 색이 없으므로 늘 보이는 밑줄로 본문과 구분한다
+  text-decoration: underline;
+  text-decoration-color: var(--color-control-line);
+  text-underline-offset: var(--space-1);
 
   &:hover {
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    text-decoration-color: currentcolor;
   }
 }
 
 .achievement {
   margin: 0;
-  padding: var(--space-section) 0;
-  font-size: var(--font-size-detail-achievement);
-  font-weight: var(--font-weight-heavy);
+  padding: var(--space-6) 0;
+  font-size: var(--font-size-feature-title);
+  font-weight: var(--font-weight-bold);
   line-height: var(--line-height-role);
   letter-spacing: var(--letter-spacing-feature);
   color: var(--color-accent);
@@ -119,9 +121,11 @@
 }
 
 .section {
+  --labeled-row-text: var(--font-size-md);
+
   display: grid;
   gap: var(--space-5) var(--layout-split-gap);
-  padding: var(--space-13-75) 0;
+  padding: var(--space-10) 0;
   border-top: var(--border-width) solid var(--color-line);
 
   @include tokens.container-up(split) {
@@ -130,5 +134,13 @@
 }
 
 .sectionTitle {
-  @include mixins.section-title;
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-record);
+  letter-spacing: var(--letter-spacing-record);
+
+  @include tokens.container-up(split) {
+    font-size: var(--font-size-2xl);
+  }
 }

@@ -25,7 +25,7 @@
   padding: var(--space-4) 0;
   font-size: var(--font-size-caption);
 
-  @include mixins.page-container(var(--layout-chrome-inline-narrow));
+  @include mixins.page-container;
 
   @include tokens.respond-up(sm) {
     grid-template-areas: "logo links copyright top";

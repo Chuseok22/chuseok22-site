@@ -9,10 +9,7 @@
   background: var(--color-section-bg);
 
   @include tokens.respond-up(md) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    min-height: var(--layout-timeline-min-height);
+    padding-top: var(--space-12);
   }
 }
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
+import { IconArrowsMaximize, IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
 import Image from "next/image";
-import { type CSSProperties, type KeyboardEvent, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { PageControls } from "@/shared/components/PageControls";
 import { usePagedStrip } from "@/shared/hooks/usePagedStrip";
-import { nextSlideIndex } from "../model/galleryIndex";
+import { nextSlideIndex, toVisibleRange } from "../model/galleryIndex";
 import type { ProjectImage } from "../model/projectView";
 import styles from "./ProjectGallery.module.scss";
 
@@ -17,8 +17,31 @@ export function ProjectGallery({ images, label }: { images: readonly ProjectImag
   const stripRef = useRef<HTMLUListElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const strip = usePagedStrip(stripRef);
+  const [range, setRange] = useState("1");
   const [zoomedIndex, setZoomedIndex] = useState(0);
   const zoomed = images[zoomedIndex];
+
+  // 한 번에 보이는 장수가 칸의 폭에 따라 달라 실제 위치로 센다
+  const updateRange = useCallback(() => {
+    const element = stripRef.current;
+    if (!element) return;
+    const { left, right } = element.getBoundingClientRect();
+    const items = Array.from(element.children, (child) => child.getBoundingClientRect());
+    setRange(toVisibleRange(items, left, right));
+  }, []);
+
+  useEffect(() => {
+    if (!stripRef.current) return;
+    const observer = new ResizeObserver(updateRange);
+    observer.observe(stripRef.current);
+    return () => observer.disconnect();
+    // 관리자 미리보기에서 그림을 더하거나 빼면 칸의 크기가 그대로여도 다시 센다
+  }, [updateRange, images.length]);
+
+  const updateStrip = () => {
+    strip.updateEdges();
+    updateRange();
+  };
 
   const openZoom = (index: number) => {
     setZoomedIndex(index);
@@ -32,7 +55,7 @@ export function ProjectGallery({ images, label }: { images: readonly ProjectImag
 
   return (
     <section className={styles.gallery} aria-label={`${label} 화면 캡처`}>
-      <ul className={styles.strip} ref={stripRef} onScroll={strip.updateEdges}>
+      <ul className={styles.strip} ref={stripRef} onScroll={updateStrip}>
         {images.map((image, index) => (
           <li className={image.height > image.width ? `${styles.item} ${styles.tall}` : styles.item} key={index}>
             <figure className={styles.figure}>
@@ -44,6 +67,9 @@ export function ProjectGallery({ images, label }: { images: readonly ProjectImag
                 onClick={() => openZoom(index)}
               >
                 <Image className={styles.image} src={image.url} alt={image.alt} width={image.width} height={image.height} sizes={imageSizes} />
+                <span className={styles.openMark}>
+                  <IconArrowsMaximize aria-hidden="true" />
+                </span>
               </button>
               <figcaption className={styles.caption}>{image.caption}</figcaption>
             </figure>
@@ -51,7 +77,9 @@ export function ProjectGallery({ images, label }: { images: readonly ProjectImag
         ))}
       </ul>
       <div className={styles.bar}>
-        <span>{images.length}장</span>
+        <span>
+          {range} / {images.length}
+        </span>
         <PageControls strip={strip} previousLabel="이전 화면 보기" nextLabel="다음 화면 보기" />
       </div>
       <dialog

@@ -16,15 +16,14 @@
 
 .yearLabel {
   margin: var(--space-4) 0;
-  font-size: var(--font-size-year-compact);
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-year);
   color: var(--color-ink-soft);
 
   @include tokens.respond-up(sm) {
-    margin-block: var(--space-4-75);
-    font-size: var(--font-size-2xl);
+    margin-block: var(--space-4-5);
   }
 }
 
@@ -48,7 +47,7 @@
   letter-spacing: var(--letter-spacing-record);
 
   @include tokens.respond-up(xl) {
-    font-size: var(--font-size-title-sm);
+    font-size: var(--font-size-lg);
   }
 }
 

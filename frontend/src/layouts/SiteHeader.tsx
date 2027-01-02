@@ -25,7 +25,7 @@ export function SiteHeader({ items = noItems, currentId, backLink }: SiteHeaderP
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
-  const sectionId = useActiveSectionId(items.map((item) => item.id));
+  const sectionId = useActiveSectionId(items.map((item) => item.id), { startsAtFirst: true });
   const activeId = currentId ?? sectionId;
   useLateHashTarget();
 

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LoadBoundary } from "@/shared/components/LoadBoundary";
 import { getProject, getProjects } from "../api/getProjects";
-import { loadingProject } from "../model/loadingProject";
 import { toProjectPath } from "../model/projectPath";
 import { findNextProject } from "../model/projectView";
 import styles from "./ProjectArticle.module.scss";
@@ -53,7 +52,13 @@ export function ProjectArticleSkeleton() {
   return (
     <div role="status" aria-label="프로젝트를 불러오고 있습니다">
       <div className={styles.loading}>
-        <ProjectDetail project={loadingProject} />
+        <div className={styles.loadingText}>
+          <div className={styles.loadingTitle} />
+          <div className={styles.loadingLine} />
+          <div className={styles.loadingLine} />
+          <div className={styles.loadingBody} />
+        </div>
+        <div className={styles.loadingMedia} />
       </div>
     </div>
   );
