@@ -35,7 +35,8 @@ export function ProjectGallery({ images, label }: { images: readonly ProjectImag
     const observer = new ResizeObserver(updateRange);
     observer.observe(stripRef.current);
     return () => observer.disconnect();
-  }, [updateRange]);
+    // 관리자 미리보기에서 그림을 더하거나 빼면 칸의 크기가 그대로여도 다시 센다
+  }, [updateRange, images.length]);
 
   const updateStrip = () => {
     strip.updateEdges();
