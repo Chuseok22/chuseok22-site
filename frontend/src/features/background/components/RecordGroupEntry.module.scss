@@ -29,7 +29,7 @@
   letter-spacing: var(--letter-spacing-record);
 
   @include tokens.respond-up(xl) {
-    font-size: var(--font-size-title-sm);
+    font-size: var(--font-size-lg);
   }
 }
 

@@ -47,6 +47,7 @@
 }
 
 .open {
+  position: relative;
   // 높이를 맞추되 칸보다 넓어지지 않는다. 비율은 화면마다 넘긴다
   width: min(100%, calc(var(--layout-gallery-height) * var(--image-ratio)));
   padding: 0;
@@ -58,6 +59,30 @@
 
   &:hover {
     transform: translateY(calc(-1 * var(--space-1)));
+  }
+}
+
+// 누르면 커진다는 표시. 그림을 가리지 않게 모서리에 작게 둔다
+.openMark {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: var(--border-width) solid var(--color-control-line);
+  border-radius: var(--radius-full);
+
+  .open:hover & {
+    border-color: var(--color-ink);
+  }
+
+  svg {
+    width: var(--space-3-5);
+    height: var(--space-3-5);
   }
 }
 

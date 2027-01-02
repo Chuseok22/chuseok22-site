@@ -1,5 +1,4 @@
 @use "tokens";
-@use "mixins";
 
 .next {
   display: grid;
@@ -56,6 +55,43 @@
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
+// 불러오는 동안 제목, 글, 그림 칸의 모양으로 자리를 잡아 둔다
 .loading {
-  @include mixins.loading-lines;
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+
+  @include tokens.respond-up(lg) {
+    grid-template-columns: minmax(0, var(--layout-case-text-share)) minmax(0, var(--layout-case-media-share));
+    gap: var(--space-case-gap);
+  }
+}
+
+.loadingText {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.loadingTitle,
+.loadingLine,
+.loadingBody,
+.loadingMedia {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.loadingTitle {
+  height: var(--space-15);
+}
+
+.loadingLine {
+  height: var(--space-6);
+}
+
+.loadingBody {
+  height: var(--layout-gallery-height);
+}
+
+.loadingMedia {
+  height: var(--layout-gallery-height);
 }

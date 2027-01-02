@@ -22,7 +22,7 @@ export function BlogSection() {
           Blog
         </h2>
         <Link className={styles.allPosts} href={blogPath}>
-          전체 글 보기 <span aria-hidden="true">↗</span>
+          전체 글 보기 <span aria-hidden="true">→</span>
         </Link>
         <LoadBoundary>
           <Suspense fallback={<div className={styles.loading} aria-hidden="true" />}>

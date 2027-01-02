@@ -8,7 +8,8 @@
   }
 }
 
-// 좁은 칸은 그림 옆에 이름을 두고 나머지를 아래에 쌓는다. 넓으면 그림, 소개, 한 일, 화살표의 네 칸이다
+// 좁은 칸은 그림 옆에 이름을 두고 나머지를 아래에 쌓는다. 넓으면 그림, 소개, 화살표의 세 칸이고 한 일은 소개 아래다.
+// 더 넓으면 한 일이 따로 한 칸이 된다
 .columns {
   position: relative;
   display: grid;
@@ -18,9 +19,21 @@
   padding: var(--space-5) 0;
 
   @include tokens.container-up(summary) {
-    grid-template-columns: var(--layout-project-tile) minmax(0, 1.15fr) minmax(0, 1fr) auto;
-    gap: var(--space-6);
+    grid-template-columns: var(--layout-project-tile) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tile main arrow"
+      "tile work arrow";
+    gap: var(--space-3) var(--space-6);
     padding: var(--space-6-5) 0;
+
+    > :first-child {
+      grid-area: tile;
+    }
+  }
+
+  @include tokens.container-up(split) {
+    grid-template-columns: var(--layout-project-tile) minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    grid-template-areas: "tile main work arrow";
   }
 }
 
@@ -29,6 +42,7 @@
 
   @include tokens.container-up(summary) {
     display: grid;
+    grid-area: main;
     gap: var(--space-0-5);
   }
 }
@@ -74,7 +88,7 @@
 
     &::after {
       outline: var(--border-width-strong) solid var(--color-focus);
-      outline-offset: calc(-1 * var(--border-width-strong));
+      outline-offset: var(--space-1);
     }
   }
 }
@@ -86,12 +100,9 @@
   color: var(--color-text-muted);
 
   @include tokens.container-up(summary) {
+    display: flex;
     order: -1;
     font-size: var(--font-size-caption);
-  }
-
-  @include tokens.container-up(split) {
-    display: flex;
     gap: var(--space-2-5);
 
     > * + * {
@@ -110,7 +121,7 @@
 }
 
 .achievement {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-accent);
   text-wrap: balance;
@@ -118,6 +129,10 @@
 
 .work {
   font-size: var(--font-size-sm);
+
+  @include tokens.container-up(summary) {
+    grid-area: work;
+  }
 }
 
 .workTitle {
@@ -162,6 +177,7 @@
 
   @include tokens.container-up(summary) {
     position: static;
+    grid-area: arrow;
   }
 }
 

@@ -42,7 +42,7 @@
   justify-content: space-between;
   height: 100%;
 
-  @include mixins.page-container(var(--layout-chrome-inline-narrow));
+  @include mixins.page-container;
 }
 
 .logo {
@@ -114,7 +114,7 @@
   left: 0;
   margin: 0;
   // 헤더와 본문의 왼쪽 선에 맞춘다
-  padding: var(--space-1) calc((100% - var(--layout-chrome-inline-narrow)) / 2) var(--space-3);
+  padding: var(--space-1) calc((100% - var(--layout-inline-narrow)) / 2) var(--space-3);
   max-height: calc(100svh - var(--layout-header-height-compact));
   overflow-y: auto;
   list-style: none;

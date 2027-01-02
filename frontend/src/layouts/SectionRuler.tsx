@@ -8,7 +8,7 @@ import styles from "./SectionRuler.module.scss";
 const shortTicksBetweenSections = 3;
 
 export function SectionRuler({ items }: { items: readonly NavigationItem[] }) {
-  const activeId = useActiveSectionId(items.map((item) => item.id));
+  const activeId = useActiveSectionId(items.map((item) => item.id), { startsAtFirst: true });
 
   return (
     <nav className={styles.ruler} aria-label="섹션 바로가기" data-part="sectionRuler">

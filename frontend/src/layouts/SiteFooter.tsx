@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ExternalLink } from "@/shared/lib/externalLink";
 import { sectionIds } from "@/shared/lib/sectionIds";
-import { copyrightYear } from "./copyrightYear";
 import styles from "./SiteFooter.module.scss";
 
 interface SiteFooterProps {
@@ -28,7 +27,7 @@ export function SiteFooter({ name, links, isUnderShore = false }: SiteFooterProp
           ))}
         </ul>
         <small className={styles.copyright}>
-          © {copyrightYear} {name}
+          © {name}
         </small>
         {/* 브라우저는 #top을 문서의 맨 위로 본다 */}
         <a className={styles.top} href="#top">
