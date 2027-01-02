@@ -39,13 +39,41 @@
   &::after {
     content: "";
     position: absolute;
-    inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+    inset: calc(var(--space-5) * -1) calc(var(--space-1) * -1) calc(var(--space-5) * -1) calc(var(--space-4) * -1);
   }
 
+  &:hover {
+    width: var(--layout-ruler-width);
+  }
+
+  // 눈금 뒤로 밝은 섹션과 어두운 섹션이 모두 지나가므로, 정한 색 대신 뒤의 색을 뒤집어 늘 보이게 한다
   &[aria-current="true"] {
     width: var(--layout-ruler-width);
     height: var(--space-0-75);
-    background: var(--color-accent);
+    background: transparent;
+    backdrop-filter: invert(1);
+  }
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-paper);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--color-accent);
+  border: var(--border-width) solid var(--color-section-line);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  .longTick:hover > & {
+    opacity: 1;
   }
 }
 

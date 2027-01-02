@@ -85,6 +85,16 @@
   );
 }
 
+// 막대가 겹쳐 어느 이름의 것인지 알기 어렵다. 이름이나 막대에 올리면 그 항목의 막대와 지시선만 남긴다
+.mark,
+.leader {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+
+  .entries:has(.entry:hover) .entry:not(:hover) & {
+    opacity: 0.2;
+  }
+}
+
 .mark {
   position: absolute;
   top: var(--mark-top);

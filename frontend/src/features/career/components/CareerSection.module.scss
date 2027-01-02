@@ -26,7 +26,6 @@
   color: var(--color-section-text-soft);
 }
 
-// 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 둔다
 .loading {
-  visibility: hidden;
+  @include mixins.loading-lines(var(--color-section-fold-line));
 }

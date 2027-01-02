@@ -21,6 +21,7 @@
   cursor: pointer;
 
   @include mixins.summary-reset;
+  @include mixins.summary-hover;
 }
 
 .preview {

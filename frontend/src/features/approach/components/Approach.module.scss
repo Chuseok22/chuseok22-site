@@ -1,4 +1,5 @@
 @use "tokens";
+@use "mixins";
 
 .approach {
   display: grid;
@@ -12,15 +13,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: var(--font-size-approach-title-compact);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-heading);
-  letter-spacing: var(--letter-spacing-heading);
-
-  @include tokens.respond-up(lg) {
-    font-size: var(--font-size-approach-title);
-  }
+  @include mixins.section-title;
 }
 
 .empty {
@@ -29,9 +22,8 @@
   color: var(--color-text-muted);
 }
 
-// 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 둔다
 .loading {
-  visibility: hidden;
+  @include mixins.loading-lines;
 }
 
 .draft {

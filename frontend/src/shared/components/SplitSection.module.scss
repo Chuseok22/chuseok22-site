@@ -21,11 +21,3 @@
 .title {
   @include mixins.section-title;
 }
-
-.compactTitle {
-  font-size: var(--font-size-heading-compact);
-
-  @include tokens.respond-up(sm) {
-    font-size: var(--font-size-section-title);
-  }
-}

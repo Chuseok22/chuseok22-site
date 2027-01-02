@@ -18,14 +18,12 @@ export function WritingSection() {
   return (
     <section className={styles.section} id={sectionIds.writing} aria-labelledby={titleId} data-part="writingSection">
       <div className={styles.wrap}>
-        <div className={styles.heading}>
-          <h2 className={styles.title} id={titleId} data-part="writingTitle">
-            Writing
-          </h2>
-          <Link className={styles.allPosts} href={blogPath}>
-            전체 글 보기 <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
+        <h2 className={styles.title} id={titleId} data-part="writingTitle">
+          Writing
+        </h2>
+        <Link className={styles.allPosts} href={blogPath}>
+          전체 글 보기 <span aria-hidden="true">↗</span>
+        </Link>
         <LoadBoundary>
           <Suspense fallback={<div className={styles.loading} aria-hidden="true" />}>
             <RecentPosts />

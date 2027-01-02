@@ -16,7 +16,7 @@ export function CareerSection() {
     >
       <div className={styles.wrap}>
         <h2 className={styles.title} id="career-title" data-part="careerTitle">
-          EXPERIENCE
+          Experience
         </h2>
         <LoadBoundary>
           <Suspense fallback={<CareerSkeleton />}>

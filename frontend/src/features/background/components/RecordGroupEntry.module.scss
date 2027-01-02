@@ -1,22 +1,21 @@
 @use "tokens";
 
-// 모바일: 제목 + 로고 / 기간 / 설명 순으로 쌓는다. sm부터 기간·로고·본문 3열
+// 모바일: 제목 / 기간 / 설명 순으로 쌓는다. sm부터 기간과 본문 2열
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--layout-history-logo-compact);
   grid-template-areas:
-    "title logo"
-    "period ."
-    "description description";
-  gap: var(--space-0-75) var(--space-3);
+    "title"
+    "period"
+    "description";
+  gap: var(--space-0-75);
   padding: var(--space-4-75) 0;
   border-bottom: var(--border-width) solid var(--color-line);
 
   @include tokens.respond-up(sm) {
-    grid-template-columns: var(--layout-history-period) var(--layout-history-logo) minmax(0, 1fr);
+    grid-template-columns: var(--layout-history-period) minmax(0, 1fr);
     grid-template-areas:
-      "period logo title"
-      ". . description";
+      "period title"
+      ". description";
     gap: 0 var(--space-4);
   }
 }
@@ -47,19 +46,6 @@
 }
 
 // 기관 로고 자리. 이미지가 생기면 이 칸에 넣는다
-.logo {
-  grid-area: logo;
-  box-sizing: border-box;
-  width: var(--layout-logo-width-compact);
-  height: var(--layout-logo-height-compact);
-  padding: var(--space-0-5);
-
-  @include tokens.respond-up(sm) {
-    width: var(--layout-logo-width);
-    height: var(--layout-logo-height);
-  }
-}
-
 .description {
   grid-area: description;
   margin: var(--space-1) 0;

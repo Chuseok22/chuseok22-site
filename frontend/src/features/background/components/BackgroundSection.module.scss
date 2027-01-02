@@ -1,3 +1,5 @@
+@use "mixins";
+
 .groups > * + * {
   margin-block: var(--space-8);
 }
@@ -8,7 +10,6 @@
   color: var(--color-text-muted);
 }
 
-// 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 둔다
 .loading {
-  visibility: hidden;
+  @include mixins.loading-lines;
 }

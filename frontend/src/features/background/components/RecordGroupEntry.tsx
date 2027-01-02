@@ -12,7 +12,6 @@ export function RecordGroupEntry({ title, rows }: Omit<RecordGroup, "id">) {
             {row.title}
           </h4>
           <p className={styles.period}>{row.period}</p>
-          <span className={styles.logo} aria-hidden="true" />
           {row.description ? <p className={styles.description}>{row.description}</p> : null}
         </article>
       ))}

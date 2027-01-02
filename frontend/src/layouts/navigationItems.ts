@@ -9,7 +9,7 @@ export interface NavigationItem {
 // 홈의 섹션. 다른 화면에서도 홈의 그 자리로 간다
 export const navigationItems: readonly NavigationItem[] = [
   { id: sectionIds.approach, label: "How I Work", href: `/#${sectionIds.approach}` },
-  { id: sectionIds.work, label: "Team Projects", href: `/#${sectionIds.work}` },
+  { id: sectionIds.work, label: "Projects", href: `/#${sectionIds.work}` },
   { id: sectionIds.career, label: "Experience", href: `/#${sectionIds.career}` },
   { id: sectionIds.background, label: "Education & Activities", href: `/#${sectionIds.background}` },
   { id: sectionIds.awards, label: "Awards", href: `/#${sectionIds.awards}` },
