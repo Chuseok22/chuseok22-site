@@ -30,7 +30,7 @@ env:
   NODE_VERSION: "22"
 
   # 📦 설정 파일을 두는 NAS 폴더. 이미지는 공개라 설정 파일을 넣지 않는다
-  CONFIG_HOST_PATH: "/volume1/projects/chuseok22-site"
+  CONFIG_HOST_PATH: "/volume1/project/chuseok22-site/frontend"
 
   # 🔌 SSH
   SSH_PORT: "2022"

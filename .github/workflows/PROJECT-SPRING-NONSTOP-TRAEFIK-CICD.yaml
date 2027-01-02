@@ -30,10 +30,11 @@ env:
   JAVA_VERSION: "21"
 
   # 📦 설정 파일을 두는 NAS 폴더. 이미지는 공개라 설정 파일을 넣지 않는다
-  CONFIG_HOST_PATH: "/volume1/projects/chuseok22-site"
+  CONFIG_HOST_PATH: "/volume1/project/chuseok22-site/backend"
 
-  # 📁 업로드 파일 볼륨. true로 바꾸면 연결한다
-  ENABLE_VOLUME_MOUNT: "false"
+  # 📁 업로드 파일 볼륨. 끄면 다음 배포 때 올린 파일이 사라진다
+  # 설정 파일도 이 폴더에 있지만, 서버는 그 아래 media/public만 공개한다
+  ENABLE_VOLUME_MOUNT: "true"
   VOLUME_HOST_PATH: "/volume1/project/chuseok22-site/backend"
   VOLUME_CONTAINER_PATH: "/mnt/chuseok22-site-backend"
 

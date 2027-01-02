@@ -86,7 +86,7 @@ export function ImageField({ label, value, onChange, className }: ImageFieldProp
               {isUploading ? "올리는 중입니다" : "이미지를 끌어 놓거나 골라 주세요. JPG, PNG, WebP, 10MB까지 됩니다."}
             </Text>
             <Text size="sm" c="dimmed">
-              사진의 촬영 위치 정보가 공개 파일에 남습니다.
+              사진에 든 촬영 위치 정보는 지우고 저장합니다.
             </Text>
             <div className={styles.actions}>
               <Button variant="default" disabled={isUploading} onClick={() => openPicker.current?.()}>
