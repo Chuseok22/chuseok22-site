@@ -13,7 +13,7 @@ function ApproachFrame({ children }: { children: ReactNode }) {
       data-part="approach"
     >
       <h2 className={styles.title} id="approach-title" data-part="approachTitle">
-        HOW I WORK
+        How I Work
       </h2>
       {children}
     </section>

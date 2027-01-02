@@ -19,10 +19,11 @@ export function SectionRuler({ items }: { items: readonly NavigationItem[] }) {
               <a
                 className={styles.longTick}
                 href={`#${item.id}`}
-                aria-label={item.label}
                 tabIndex={-1}
                 aria-current={item.id === activeId ? "true" : undefined}
-              />
+              >
+                <span className={styles.label}>{item.label}</span>
+              </a>
             </li>
             {index < items.length - 1 &&
               Array.from({ length: shortTicksBetweenSections }, (_, shortIndex) => (

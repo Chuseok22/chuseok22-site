@@ -5,19 +5,17 @@
   @include mixins.section-band;
 }
 
+// 첫 줄은 제목, 전체 글, 넘기는 버튼이고 그 아래가 카드 줄이다
 .wrap {
-  @include mixins.page-container;
-}
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  row-gap: var(--space-4-5);
+  align-items: center;
 
-.heading {
-  display: flex;
-  gap: var(--space-4);
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--space-4-5);
+  @include mixins.page-container;
 
   @include tokens.respond-up(sm) {
-    margin-bottom: var(--space-7-5);
+    row-gap: var(--space-6);
   }
 }
 
@@ -38,12 +36,15 @@
 }
 
 .empty {
+  grid-column: 1 / -1;
   margin: 0;
   font-size: var(--font-size-body-sm);
   color: var(--color-text-muted);
 }
 
-// 카드가 도착할 때 아래 섹션이 크게 밀리지 않게 자리를 잡아 둔다
 .loading {
+  @include mixins.loading-lines;
+
+  grid-column: 1 / -1;
   min-height: var(--layout-post-strip-height);
 }

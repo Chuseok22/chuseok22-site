@@ -6,7 +6,7 @@ import { PostDate } from "./PostDate";
 import { PostThumbnail } from "./PostThumbnail";
 
 // 휴대폰은 화면 폭의 대부분, 넓은 화면은 세 장이 나란히 놓인다
-const cardImageSizes = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 80vw";
+const cardImageSizes = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw";
 
 export function PostCardLink({ post }: { post: PostSummary }) {
   return (

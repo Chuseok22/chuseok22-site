@@ -47,19 +47,11 @@
 
 .logo {
   display: block;
-  font-size: var(--font-size-logo-compact);
-  font-weight: var(--font-weight-heavy);
-  line-height: var(--line-height-none);
-  letter-spacing: var(--letter-spacing-display);
-  color: var(--color-ink);
-  text-decoration: none;
+
+  @include mixins.logo;
 
   span {
     display: block;
-  }
-
-  @include tokens.respond-up(sm) {
-    font-size: var(--font-size-3xl);
   }
 }
 
@@ -92,35 +84,56 @@
   right: 0;
   left: 0;
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  // 헤더와 본문의 왼쪽 선에 맞춘다
+  padding: var(--space-1) calc((100% - var(--layout-chrome-inline-narrow)) / 2) var(--space-3);
+  max-height: calc(100svh - var(--layout-header-height-compact));
+  overflow-y: auto;
   list-style: none;
-  font-size: var(--font-size-xs);
   background: var(--color-paper);
+  border-top: var(--border-width) solid var(--color-line);
   box-shadow: var(--shadow-md);
 
+  li + li {
+    border-top: var(--border-width) solid var(--color-border-muted);
+  }
+
   @include tokens.respond-up(sm) {
-    font-size: var(--font-size-sm);
+    padding-inline: calc((100% - var(--layout-inline)) / 2);
+    max-height: calc(100svh - var(--layout-header-height));
   }
 }
 
 .menuOpen {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
+  display: block;
 }
 
 .link {
   display: flex;
-  padding: var(--space-2) 0;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-touch-target);
   font-size: var(--font-size-menu-panel-link);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-nav);
-  color: var(--color-accent);
+  color: var(--color-text-muted);
   text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    color: var(--color-ink);
+  }
 
   &[aria-current="true"] {
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-ink);
+
+    &::after {
+      content: "";
+      width: var(--space-1-5);
+      height: var(--space-1-5);
+      background: currentcolor;
+      border-radius: var(--radius-full);
+    }
   }
 }
 
@@ -153,15 +166,29 @@
     position: static;
     gap: var(--space-3-5);
     padding: 0;
+    overflow: visible;
     background: transparent;
+    border-top: 0;
     box-shadow: none;
+
+    li + li {
+      border-top: 0;
+    }
   }
 
   .link {
-    display: block;
     font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-ink);
+
+    // 굵기가 바뀌면 옆 메뉴가 밀리므로 넓은 화면에서는 밑줄로만 나타낸다
+    &[aria-current="true"] {
+      font-weight: var(--font-weight-medium);
+      text-decoration: underline;
+      text-underline-offset: var(--space-1-5);
+
+      &::after {
+        content: none;
+      }
+    }
   }
 }
 

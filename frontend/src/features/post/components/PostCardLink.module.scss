@@ -7,6 +7,11 @@
   &:hover .picture {
     transform: translateY(calc(-1 * var(--space-1)));
   }
+
+  // 옆으로 넘기는 줄 안에서는 바깥 테두리가 잘린다
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--border-width-strong));
+  }
 }
 
 .picture {

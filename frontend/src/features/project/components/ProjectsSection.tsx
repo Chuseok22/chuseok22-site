@@ -17,7 +17,7 @@ export function ProjectsSection() {
     >
       <div className={styles.wrap}>
         <h2 className={styles.title} id="work-title" data-part="teamTitle">
-          TEAM PROJECTS
+          Projects
         </h2>
         <LoadBoundary>
           <Suspense fallback={<ProjectsSkeleton />}>

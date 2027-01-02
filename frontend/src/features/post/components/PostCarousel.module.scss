@@ -1,15 +1,59 @@
 @use "tokens";
 
-.viewport {
-  position: relative;
+.controls {
+  display: flex;
+  grid-column: 3;
+  margin-left: var(--space-2);
+
+  @include tokens.respond-up(sm) {
+    gap: var(--space-1);
+    margin-left: var(--space-3);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: var(--layout-touch-target);
+  height: var(--layout-touch-target);
+  padding: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: var(--color-paper);
+  border: var(--border-width) solid var(--color-control-line);
+  border-radius: var(--radius-full);
+  transition: border-color var(--duration-fast);
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+
+  &:disabled {
+    color: var(--color-control-line);
+    cursor: default;
+    border-color: var(--color-border-muted);
+  }
+
+  svg {
+    width: var(--font-size-xl);
+    height: var(--font-size-xl);
+  }
 }
 
 // 이전/다음 버튼이 있으므로 스크롤바는 숨긴다. 링크는 키보드로 계속 닿는다
 .strip {
+  --strip-gap: var(--space-3-5);
+
   display: flex;
-  gap: var(--space-3-5);
-  margin: 0;
-  padding: 0 0 var(--space-1-5);
+  grid-column: 1 / -1;
+  gap: var(--strip-gap);
+  // 올렸을 때 위로 움직이는 그림이 잘리지 않게 위쪽에 여유를 둔다
+  margin: calc(-1 * var(--space-1)) 0 0;
+  padding: var(--space-1) 0 var(--space-1-5);
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x proximity;
@@ -24,52 +68,20 @@
   }
 
   @include tokens.respond-up(sm) {
-    gap: var(--space-6-5);
+    --strip-gap: var(--space-6-5);
   }
 }
 
+// 잘린 카드가 보이지 않게 폭을 한 장, 두 장, 세 장으로 나눈다
 .item {
-  flex: 0 0 var(--layout-post-card);
+  flex: 0 0 100%;
   scroll-snap-align: start;
 
   @include tokens.respond-up(sm) {
-    flex-basis: var(--layout-post-card-mid);
+    flex-basis: calc((100% - var(--strip-gap)) / 2);
   }
 
   @include tokens.respond-up(lg) {
-    flex-basis: var(--layout-post-card-wide);
+    flex-basis: calc((100% - var(--strip-gap) * 2) / 3);
   }
-}
-
-// 카드 줄 양끝에 겹쳐 놓는 세로 띠 버튼. 끝에 닿으면 숨는다
-.control {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: max(var(--layout-touch-target), var(--layout-post-control-share));
-  padding: 0;
-  font: inherit;
-  font-size: var(--font-size-3xl);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  transition: opacity var(--duration-fast);
-
-  &:disabled {
-    pointer-events: none;
-    opacity: 0;
-  }
-}
-
-.previous {
-  left: calc(-1 * var(--space-2));
-  background: linear-gradient(to right, var(--color-paper), transparent);
-}
-
-.next {
-  right: calc(-1 * var(--space-2));
-  background: linear-gradient(to left, var(--color-paper), transparent);
 }

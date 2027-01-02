@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { pixelEdgeHeights } from "../model/pixelEdge";
+import { pixelEdgeHeights, pixelFillShare, pseudoRandom } from "../model/pixelEdge";
 import styles from "./PixelEdge.module.scss";
 
-const CELL_SIZE = 8;
+const CELL_SIZE = 6;
 const MAX_DEVICE_PIXEL_RATIO = 2;
 const EDGE_SEED = 7;
-// 푸터 글자를 가리지 않도록 해안선은 캔버스 위쪽 일부에만 둔다
-const COAST_MIN_SHARE = 0.1;
-const COAST_RANGE_SHARE = 0.2;
-const DITHER_ROWS = 2;
-const SPECKLE_THRESHOLD = 0.7;
-const EROSION_THRESHOLD = 0.4;
+// 캔버스 높이에서 해안선이 오르내리는 구간과 그 아래로 번지는 구간의 비율. 더하면 1을 넘지 않는다
+const COAST_MIN_SHARE = 0.05;
+const COAST_RANGE_SHARE = 0.55;
+const FADE_SHARE = 0.38;
 
 function readColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -29,27 +27,18 @@ function drawShore(canvas: HTMLCanvasElement) {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
 
-  const sectionColor = readColor("--color-section-bg");
-  const footerColor = readColor("--color-footer-bg");
+  context.fillStyle = readColor("--color-section-bg");
   const columns = Math.ceil(width / CELL_SIZE);
   const rows = Math.ceil(height / CELL_SIZE);
-  const heights = pixelEdgeHeights(columns, EDGE_SEED);
 
-  heights.forEach((edgeHeight, column) => {
+  pixelEdgeHeights(columns, EDGE_SEED).forEach((edgeHeight, column) => {
     const coastRow = Math.floor(rows * (COAST_MIN_SHARE + COAST_RANGE_SHARE * edgeHeight));
-    for (let row = 0; row < coastRow + DITHER_ROWS; row += 1) {
-      // 이웃 열의 높이를 재사용해 같은 칸이면 항상 같은 무늬가 나오게 한다
-      const noise = heights[(column * 7 + row * 3) % columns];
-      const distanceFromCoast = row - coastRow;
-      if (distanceFromCoast >= 0) {
-        if (noise > SPECKLE_THRESHOLD) continue;
-        context.fillStyle = sectionColor;
-      } else if (distanceFromCoast >= -DITHER_ROWS && noise < EROSION_THRESHOLD) {
-        context.fillStyle = footerColor;
-      } else {
-        context.fillStyle = sectionColor;
-      }
-      context.fillRect(column * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+    for (let row = 0; row < rows; row += 1) {
+      const depth = (row - coastRow) / (rows * FADE_SHARE);
+      const side = Math.round(CELL_SIZE * pixelFillShare(depth, pseudoRandom(column * 53 + row * 97)));
+      if (side === 0) continue;
+      const inset = (CELL_SIZE - side) / 2;
+      context.fillRect(column * CELL_SIZE + inset, row * CELL_SIZE + inset, side, side);
     }
   });
 }

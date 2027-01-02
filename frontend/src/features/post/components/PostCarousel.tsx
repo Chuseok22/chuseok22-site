@@ -1,5 +1,6 @@
 "use client";
 
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import type { PostSummary } from "../model/types";
 import { PostCardLink } from "./PostCardLink";
@@ -8,6 +9,7 @@ import styles from "./PostCarousel.module.scss";
 // 스크롤 끝 판정의 소수 픽셀 오차
 const SCROLL_END_TOLERANCE = 1;
 
+// 섹션 머리말의 격자(WritingSection) 안에 놓인다. 버튼은 제목 줄 오른쪽 끝, 카드 줄은 그 아래 전체 폭이다
 export function PostCarousel({ posts }: { posts: readonly PostSummary[] }) {
   const stripRef = useRef<HTMLUListElement>(null);
   const previousRef = useRef<HTMLButtonElement>(null);
@@ -50,39 +52,40 @@ export function PostCarousel({ posts }: { posts: readonly PostSummary[] }) {
   };
 
   return (
-    <div className={styles.viewport} data-part="postViewport">
-      <ul className={styles.strip} ref={stripRef} onScroll={updateEdges}>
+    <>
+      <div className={styles.controls} hidden={!canScrollBack && !canScrollForward}>
+        <button
+          type="button"
+          ref={previousRef}
+          className={styles.control}
+          onFocus={() => (focusedControlRef.current = "previous")}
+          onBlur={forgetFocusedControl}
+          aria-label="이전 글 보기"
+          disabled={!canScrollBack}
+          onClick={() => scrollByPage(-1)}
+        >
+          <IconChevronLeft aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          ref={nextRef}
+          className={styles.control}
+          onFocus={() => (focusedControlRef.current = "next")}
+          onBlur={forgetFocusedControl}
+          aria-label="다음 글 보기"
+          disabled={!canScrollForward}
+          onClick={() => scrollByPage(1)}
+        >
+          <IconChevronRight aria-hidden="true" />
+        </button>
+      </div>
+      <ul className={styles.strip} ref={stripRef} onScroll={updateEdges} data-part="postViewport">
         {posts.map((post) => (
           <li className={styles.item} key={post.id} data-part="postItem">
             <PostCardLink post={post} />
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        ref={previousRef}
-        className={`${styles.control} ${styles.previous}`}
-        onFocus={() => (focusedControlRef.current = "previous")}
-        onBlur={forgetFocusedControl}
-        aria-label="이전 글 보기"
-        disabled={!canScrollBack}
-        onClick={() => scrollByPage(-1)}
-        data-part="postPrev"
-      >
-        <span aria-hidden="true">«</span>
-      </button>
-      <button
-        type="button"
-        ref={nextRef}
-        className={`${styles.control} ${styles.next}`}
-        onFocus={() => (focusedControlRef.current = "next")}
-        onBlur={forgetFocusedControl}
-        aria-label="다음 글 보기"
-        disabled={!canScrollForward}
-        onClick={() => scrollByPage(1)}
-      >
-        <span aria-hidden="true">»</span>
-      </button>
-    </div>
+    </>
   );
 }

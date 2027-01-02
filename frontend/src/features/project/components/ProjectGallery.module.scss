@@ -79,6 +79,15 @@
   cursor: pointer;
   background: none;
   border: 0;
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast);
+
+  &:hover {
+    color: var(--color-ink);
+    background: var(--color-border-muted);
+  }
 
   // 보이는 크기는 그대로 두고 세로 누름 영역만 터치 대상 크기로 넓힌다
   &::after {

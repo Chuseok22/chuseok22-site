@@ -20,7 +20,6 @@ export function BackgroundSection() {
           Activities
         </>
       }
-      compactTitle
       parts={{ section: "bgSection", title: "bgTitle" }}
     >
       <LoadBoundary>
