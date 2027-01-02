@@ -1,0 +1,12 @@
+@use "tokens";
+@use "mixins";
+
+.intro {
+  @include mixins.page-container;
+
+  padding: var(--space-8) 0 var(--space-2);
+
+  @include tokens.respond-up(md) {
+    padding: var(--space-12) 0 var(--space-4);
+  }
+}

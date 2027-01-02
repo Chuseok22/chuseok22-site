@@ -1,4 +1,4 @@
-import type { AccordionRow } from "@/shared/lib/accordionRow";
+import type { DetailRow } from "@/shared/lib/detailRow";
 import type { RichText } from "@/shared/lib/richText";
 
 export interface CareerStat {
@@ -11,7 +11,7 @@ export interface CareerFeature {
   body: RichText;
   statsTitle?: string;
   stats?: readonly CareerStat[];
-  rows: readonly AccordionRow[];
+  rows: readonly DetailRow[];
 }
 
 export interface CareerEntry {

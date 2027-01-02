@@ -33,6 +33,7 @@ public enum ErrorCode {
   IMAGE_FILE_NOT_FOUND(HttpStatus.BAD_REQUEST, "이미지를 찾을 수 없습니다. 다시 올려 주세요"),
   STORED_FILE_IN_USE(HttpStatus.BAD_REQUEST, "사용 중인 파일은 지울 수 없습니다"),
   PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND, "프로젝트를 찾을 수 없습니다"),
+  PROJECT_SLUG_DUPLICATED(HttpStatus.BAD_REQUEST, "다른 프로젝트가 쓰고 있는 주소입니다"),
   POST_NOT_FOUND(HttpStatus.NOT_FOUND, "글을 찾을 수 없습니다"),
   POST_SLUG_DUPLICATED(HttpStatus.BAD_REQUEST, "다른 글이 쓰고 있는 주소입니다"),
   POST_CONTENT_IMAGE_NOT_FOUND(HttpStatus.BAD_REQUEST, "본문이 가리키는 이미지를 찾을 수 없습니다. 본문의 media: 주소를 확인하거나 이미지를 다시 올려 주세요"),

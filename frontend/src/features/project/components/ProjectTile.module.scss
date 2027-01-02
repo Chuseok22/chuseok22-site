@@ -1,0 +1,45 @@
+.tile {
+  position: relative;
+  aspect-ratio: var(--layout-project-tile-ratio);
+  overflow: hidden;
+  container-type: inline-size;
+  color: var(--color-accent);
+  background: var(--color-accent-surface);
+  border-radius: var(--radius-sm);
+}
+
+.wide {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// 휴대폰 화면은 가운데에 세우고 아래쪽은 잘라 낸다
+.tall {
+  display: block;
+  width: var(--layout-project-tile-tall);
+  height: auto;
+  margin: var(--layout-project-tile-inset) auto 0;
+  border-radius: var(--radius-sm);
+}
+
+.initial {
+  position: absolute;
+  top: var(--layout-project-initial-top);
+  right: var(--layout-project-initial-right);
+  font-size: var(--font-size-project-initial);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-none);
+  opacity: 0.09;
+}
+
+.name {
+  position: absolute;
+  right: var(--layout-project-tile-inset);
+  bottom: var(--layout-project-tile-inset);
+  left: var(--layout-project-tile-inset);
+  font-size: var(--font-size-project-name);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-none);
+  letter-spacing: var(--letter-spacing-display);
+}

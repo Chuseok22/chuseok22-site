@@ -1,6 +1,6 @@
 package com.chuseok22.www.post.application.dto.request;
 
-import com.chuseok22.www.post.core.constant.SlugPattern;
+import com.chuseok22.www.common.core.constant.SlugPattern;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

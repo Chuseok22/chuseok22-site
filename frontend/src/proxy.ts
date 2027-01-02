@@ -1,24 +1,31 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isMissingPost } from "@/features/post/api/getPost";
 import { blogPath } from "@/features/post/model/postPath";
+import { isMissingProject } from "@/features/project/api/getProjects";
+import { projectsPath } from "@/features/project/model/projectPath";
 import { adminLoginPath, isUnauthorized, refreshAdminTokens } from "@/shared/lib/adminSession";
 import { accessCookieName, expiredAdminCookies, refreshCookieName, toAdminCookies } from "@/shared/lib/adminTokens";
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/blog/:slug"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/blog/:slug", "/projects/:slug"] };
 
-const blogPrefix = `${blogPath}/`;
+const publicDocuments = [
+  { prefix: `${blogPath}/`, isMissing: isMissingPost },
+  { prefix: `${projectsPath}/`, isMissing: isMissingProject },
+];
 // 어느 라우트와도 맞지 않는 주소. app/not-found.tsx를 404 상태로 보여 준다
 const missingPagePath = "/not-found";
 
 export function proxy(request: NextRequest): Promise<NextResponse> {
-  return request.nextUrl.pathname.startsWith(blogPrefix) ? guardPost(request) : guardAdmin(request);
+  const { pathname } = request.nextUrl;
+  const publicDocument = publicDocuments.find(({ prefix }) => pathname.startsWith(prefix));
+  if (!publicDocument) return guardAdmin(request);
+  return guardDocument(request, () => publicDocument.isMissing(pathname.slice(publicDocument.prefix.length)));
 }
 
 // 화면은 껍데기부터 보내므로 그 안에서 글이 없다는 것을 알면 상태가 이미 200이다. 보내기 전에 확인한다
-async function guardPost(request: NextRequest): Promise<NextResponse> {
+async function guardDocument(request: NextRequest, isMissing: () => Promise<boolean>): Promise<NextResponse> {
   try {
-    const isMissing = await isMissingPost(request.nextUrl.pathname.slice(blogPrefix.length));
-    if (isMissing) return NextResponse.rewrite(new URL(missingPagePath, request.url));
+    if (await isMissing()) return NextResponse.rewrite(new URL(missingPagePath, request.url));
   } catch (error) {
     // 백엔드에 닿지 못하면 화면이 안내한다
     console.error(error);

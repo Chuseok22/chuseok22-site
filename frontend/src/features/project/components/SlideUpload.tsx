@@ -4,12 +4,12 @@ import { Button, Text } from "@mantine/core";
 import { Dropzone, type FileRejection } from "@mantine/dropzone";
 import { useRef, useState } from "react";
 import { acceptedImageTypes, maxImageBytes, toRejectionMessage, uploadImageFile } from "@/shared/lib/imageFile";
-import type { StoredImage } from "@/shared/lib/storedImage";
+import type { SizedImage } from "@/shared/lib/storedImage";
 import { useUploadGuard } from "@/shared/lib/uploadGuard";
 import styles from "./SlideUpload.module.scss";
 
 // 여러 장을 고르면 차례로 올리고, 한 장이 끝날 때마다 알린다. 실패한 파일은 이름과 이유를 보여 준다
-export function SlideUpload({ onUpload }: { onUpload: (image: StoredImage) => void }) {
+export function SlideUpload({ onUpload }: { onUpload: (image: SizedImage) => void }) {
   const openPicker = useRef<() => void>(null);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [failures, setFailures] = useState<string[]>([]);

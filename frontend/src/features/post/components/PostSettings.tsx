@@ -5,14 +5,12 @@ import { useRouter } from "next/navigation";
 import { type Ref, useTransition } from "react";
 import { type Control, Controller, type UseFormRegister, type UseFormSetValue, useWatch } from "react-hook-form";
 import { ImageField } from "@/shared/components/ImageField";
+import { SlugField } from "@/shared/components/SlugField";
 import {
   postCategoryAdminPath,
   type PostFormValues,
   postMaxLength,
-  slugHint,
-  slugPattern,
   statusLabels,
-  suggestSlug,
 } from "../model/postForm";
 import type { PostCategory, PostStatus, PostThumbnailTone } from "../model/types";
 import styles from "./PostSettings.module.scss";
@@ -45,7 +43,6 @@ export function PostSettings(props: PostSettingsProps) {
   const router = useRouter();
   const [isReloading, startReloading] = useTransition();
   const categoryName = categories.find(({ id }) => id === categoryId)?.name;
-  const suggestion = slug ? "" : suggestSlug(title);
   const isLinkBroken = status === "published" && slug !== savedSlug;
 
   return (
@@ -57,33 +54,18 @@ export function PostSettings(props: PostSettingsProps) {
         </span>
       </summary>
       <div className={styles.fields}>
-        <div>
-          <TextInput
-            label="주소"
-            description={slugHint}
-            required
-            placeholder="git-worktree"
-            pattern={slugPattern}
-            title={slugHint}
-            maxLength={postMaxLength.slug}
-            {...register("slug")}
-          />
-          {suggestion ? (
-            <Button
-              variant="subtle"
-              size="xs"
-              className={styles.suggestion}
-              onClick={() => setValue("slug", suggestion, { shouldDirty: true })}
-            >
-              제목에서 만들기: {suggestion}
-            </Button>
-          ) : null}
-          {isLinkBroken ? (
-            <Text size="sm" role="alert" className={styles.warning}>
-              공개한 글의 주소를 바꾸면 이전 주소(/blog/{savedSlug})로 들어온 사람은 글을 볼 수 없습니다.
-            </Text>
-          ) : null}
-        </div>
+        <SlugField
+          registration={register("slug")}
+          value={slug}
+          placeholder="git-worktree"
+          source={title}
+          onSuggest={(suggestion) => setValue("slug", suggestion, { shouldDirty: true })}
+          warning={
+            isLinkBroken
+              ? `공개한 글의 주소를 바꾸면 이전 주소(/blog/${savedSlug})로 들어온 사람은 글을 볼 수 없습니다.`
+              : undefined
+          }
+        />
         <div>
           <NativeSelect
             size="md"

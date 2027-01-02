@@ -2,109 +2,118 @@
 @use "mixins";
 
 .gallery {
-  margin: 0;
-  background: var(--color-surface-muted);
+  container-type: inline-size;
+  background: var(--color-accent-surface);
+  border-radius: var(--radius-sm);
 }
 
-.stage {
-  position: relative;
-  aspect-ratio: var(--layout-gallery-ratio);
-  border-top: var(--border-width) solid var(--color-border-muted);
-}
-
-.visuallyHidden {
-  @include mixins.visually-hidden;
-}
-
-.image {
-  object-fit: contain;
-}
-
-// 이미지가 없는 동안의 중립 패널이다. 높이는 스테이지 비율이 정하므로 레이아웃이 움직이지 않는다
-.placeholder {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.caption {
+// 이전/다음 버튼이 있으므로 스크롤바는 숨긴다. 크게 보기 버튼은 키보드로 계속 닿는다
+.strip {
   display: flex;
-  gap: var(--space-1-5);
-  align-items: center;
-  padding: var(--space-1-25) var(--space-3);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-role);
-  color: var(--color-text-secondary);
-  background: var(--color-surface-raised);
-  border-top: var(--border-width) solid var(--color-border-muted);
+  margin: 0;
+  padding: var(--space-6) 0 var(--space-3);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 
-  @include tokens.respond-up(sm) {
-    gap: var(--space-2-25);
-    font-size: var(--font-size-caption);
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
   }
 }
 
-.counter {
-  font-size: var(--font-size-2xs);
-  color: var(--color-text-muted);
+.item {
+  flex: 0 0 100%;
+  align-self: center;
+  scroll-snap-align: start;
 }
 
-.title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+// 세로로 긴 휴대폰 화면은 자리가 넓으면 한 번에 세 장을 보인다
+.tall {
+  @include tokens.container-up(row) {
+    flex-basis: var(--layout-gallery-item);
+  }
 }
 
-.tools {
-  display: flex;
-  margin-left: auto;
-}
-
-.control {
-  position: relative;
+.figure {
   display: grid;
-  place-items: center;
-  width: var(--layout-gallery-control-width);
-  height: var(--layout-gallery-control-height);
+  justify-items: center;
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+
+.open {
+  // 높이를 맞추되 칸보다 넓어지지 않는다. 비율은 화면마다 넘긴다
+  width: min(100%, calc(var(--layout-gallery-height) * var(--image-ratio)));
   padding: 0;
-  font: inherit;
-  font-size: var(--font-size-2xl);
-  line-height: var(--line-height-none);
-  color: var(--color-text-secondary);
-  cursor: pointer;
+  cursor: zoom-in;
   background: none;
   border: 0;
   border-radius: var(--radius-sm);
-  transition:
-    color var(--duration-fast),
-    background var(--duration-fast);
+  transition: transform var(--duration-normal) var(--ease-out);
 
   &:hover {
-    color: var(--color-ink);
-    background: var(--color-border-muted);
-  }
-
-  // 보이는 크기는 그대로 두고 세로 누름 영역만 터치 대상 크기로 넓힌다
-  &::after {
-    content: "";
-    position: absolute;
-    inset-block: calc((var(--layout-touch-target) - var(--layout-gallery-control-height)) / -2);
-    inset-inline: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
   }
 }
 
-.play {
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.caption {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-touch-target);
+  padding: 0 var(--space-4) var(--space-3);
   font-size: var(--font-size-caption);
 }
 
-// 움직임을 줄이는 설정에서는 자동 재생을 제공하지 않는다
-@media (prefers-reduced-motion: reduce) {
-  .play {
-    display: none;
+.zoom {
+  width: var(--layout-zoom-width);
+  max-width: none;
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  &::backdrop {
+    background: var(--color-backdrop);
   }
+}
+
+.zoomStage {
+  position: relative;
+  height: var(--layout-zoom-height);
+  margin: var(--space-4);
+}
+
+.zoomImage {
+  object-fit: contain;
+}
+
+.zoomControls {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.control {
+  @include mixins.round-control;
 }

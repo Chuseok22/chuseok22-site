@@ -7,6 +7,8 @@ public record ProjectSlideResponse(
     String caption,
     String alt,
     String imageUrl,
+    Integer width,
+    Integer height,
     // 편집 화면이 저장할 때 그대로 돌려보내야 이미지가 유지된다
     UUID storedFileId
 ) {

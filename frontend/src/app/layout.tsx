@@ -16,7 +16,8 @@ export const metadata: Metadata = { metadataBase: new URL(siteUrl), title: siteN
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // 관리자 화면의 Mantine은 이 속성이 있어야 첫 화면부터 밝은 색을 쓴다. 공개 화면은 읽지 않는다
-    <html lang="ko" className={notoSansKorean.variable} data-mantine-color-scheme="light">
+    // data-scroll-behavior는 화면을 옮길 때 부드러운 스크롤을 잠시 꺼서 새 화면이 맨 위에서 시작하게 한다
+    <html lang="ko" className={notoSansKorean.variable} data-mantine-color-scheme="light" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

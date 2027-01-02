@@ -10,7 +10,7 @@ const filled: CareerFeatureFormValues = {
 };
 
 describe("findFeatureProblems", () => {
-  it("모두 채웠거나 숫자와 펼침 항목이 없으면 고칠 것이 없다", () => {
+  it("모두 채웠거나 숫자와 세부 항목이 없으면 고칠 것이 없다", () => {
     expect(findFeatureProblems(filled)).toEqual([]);
     expect(findFeatureProblems({ ...filled, stats: [], rows: [] })).toEqual([]);
   });
@@ -25,7 +25,7 @@ describe("findFeatureProblems", () => {
         stats: [...filled.stats, { value: "3", label: " " }],
         rows: [{ label: "이름", summary: "요약", body: "" }],
       }),
-    ).toEqual(["제목", "본문", "숫자", "펼침 항목"]);
+    ).toEqual(["제목", "본문", "숫자", "세부 항목"]);
   });
 
   it("본문 길이는 조각을 더해 센다", () => {

@@ -2,12 +2,12 @@
 
 import { Textarea, TextInput } from "@mantine/core";
 import { type Control, Controller, useForm, type UseFormRegister, useWatch } from "react-hook-form";
-import { AccordionRowFields } from "@/shared/components/AccordionRowFields";
+import { DetailRowFields } from "@/shared/components/DetailRowFields";
 import { AdminForm, AdminFormSection, wideField } from "@/shared/components/AdminForm";
 import { RichTextField } from "@/shared/components/RichTextField";
 import { SortableFieldList } from "@/shared/components/SortableFieldList";
 import { useSaveEntry } from "@/shared/hooks/useSaveEntry";
-import { emptyAccordionRow } from "@/shared/lib/accordionRow";
+import { emptyDetailRow } from "@/shared/lib/detailRow";
 import { createCareer, updateCareer } from "../api/actions";
 import {
   careerAdminPath,
@@ -19,7 +19,6 @@ import {
   findFeatureProblems,
 } from "../model/careerForm";
 import { CareerEntry } from "./CareerEntry";
-import styles from "./CareerForm.module.scss";
 
 export function CareerForm({ id, initialValues }: { id?: string; initialValues: CareerFormValues }) {
   const { control, register, handleSubmit, reset, getValues, formState } = useForm<CareerFormValues>({
@@ -40,11 +39,7 @@ export function CareerForm({ id, initialValues }: { id?: string; initialValues: 
       isSaving={formState.isSubmitting}
       onSubmit={save}
       onReset={() => reset()}
-      preview={
-        <div className={styles.preview}>
-          <CareerEntry entry={draft} isCompact />
-        </div>
-      }
+      preview={<CareerEntry entry={draft} />}
     >
       <AdminFormSection title="기관">
         <TextInput label="기관 이름" required maxLength={careerMaxLength.organization} {...register("organization")} />
@@ -101,7 +96,7 @@ function CareerFeatureFields({ control, register, index }: CareerFeatureFieldsPr
       />
       <TextInput
         label="숫자 묶음의 제목"
-        description="숫자가 없으면 보이지 않습니다"
+        description="숫자가 없으면 보이지 않습니다. 비우면 '숫자'로 나옵니다"
         placeholder="운영 규모"
         className={wideField}
         maxLength={careerFeatureMaxLength.statsTitle}
@@ -127,8 +122,8 @@ function CareerFeatureFields({ control, register, index }: CareerFeatureFieldsPr
           </>
         )}
       </SortableFieldList>
-      <SortableFieldList control={control} name={`${feature}.rows`} label="펼침 항목" emptyRow={emptyAccordionRow}>
-        {(row) => <AccordionRowFields register={(field) => register(`${feature}.rows.${row}.${field}`)} />}
+      <SortableFieldList control={control} name={`${feature}.rows`} label="세부 항목" emptyRow={emptyDetailRow}>
+        {(row) => <DetailRowFields register={(field) => register(`${feature}.rows.${row}.${field}`)} />}
       </SortableFieldList>
     </>
   );

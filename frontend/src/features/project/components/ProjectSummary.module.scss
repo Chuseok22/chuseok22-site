@@ -1,0 +1,179 @@
+@use "tokens";
+
+.summary {
+  container-type: inline-size;
+
+  & + & {
+    border-top: var(--border-width) solid var(--color-border-muted);
+  }
+}
+
+// 좁은 칸은 그림 옆에 이름을 두고 나머지를 아래에 쌓는다. 넓으면 그림, 소개, 한 일, 화살표의 네 칸이다
+.columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--layout-project-tile-compact) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  padding: var(--space-5) 0;
+
+  @include tokens.container-up(summary) {
+    grid-template-columns: var(--layout-project-tile) minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    gap: var(--space-6);
+    padding: var(--space-6-5) 0;
+  }
+}
+
+.main {
+  display: contents;
+
+  @include tokens.container-up(summary) {
+    display: grid;
+    gap: var(--space-0-5);
+  }
+}
+
+.meta,
+.line,
+.achievement,
+.work {
+  grid-column: 1 / -1;
+  margin: 0;
+
+  @include tokens.container-up(summary) {
+    grid-column: auto;
+  }
+}
+
+.title {
+  margin: 0;
+  padding-right: var(--space-7);
+  font-size: var(--font-size-entry-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-role);
+  letter-spacing: var(--letter-spacing-group);
+
+  @include tokens.container-up(summary) {
+    padding-right: 0;
+  }
+}
+
+// 링크의 누르는 영역을 줄 전체로 넓힌다
+.link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: var(--border-width-strong) solid var(--color-focus);
+      outline-offset: calc(-1 * var(--border-width-strong));
+    }
+  }
+}
+
+.meta {
+  display: grid;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-desc);
+  color: var(--color-text-muted);
+
+  @include tokens.container-up(summary) {
+    order: -1;
+    font-size: var(--font-size-caption);
+  }
+
+  @include tokens.container-up(split) {
+    display: flex;
+    gap: var(--space-2-5);
+
+    > * + * {
+      padding-left: var(--space-2-5);
+      border-left: var(--border-width) solid var(--color-control-line);
+      line-height: var(--line-height-none);
+      align-self: center;
+    }
+  }
+}
+
+.line {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.achievement {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+  text-wrap: balance;
+}
+
+.work {
+  font-size: var(--font-size-sm);
+}
+
+.workTitle {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
+.workItems {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+
+  li {
+    position: relative;
+    padding-left: var(--space-3-5);
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.7em;
+      left: var(--space-0-5);
+      width: var(--space-1);
+      height: var(--space-1);
+      background: var(--color-control-line);
+      border-radius: var(--radius-full);
+    }
+  }
+}
+
+.arrow {
+  position: absolute;
+  top: var(--space-10);
+  right: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+
+  @include tokens.container-up(summary) {
+    position: static;
+  }
+}
+
+.columns:hover {
+  .title {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .arrow {
+    color: var(--color-accent);
+    transform: translateX(var(--space-1));
+  }
+}

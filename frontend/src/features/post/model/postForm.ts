@@ -33,11 +33,7 @@ export const emptyPost: PostFormValues = {
 };
 
 // 백엔드 검증과 같은 길이다
-export const postMaxLength = { title: 200, slug: 100, summary: 300, tag: 50, tagCount: 20, heading: 50, detail: 200, categoryName: 50 };
-
-// 입력 칸의 pattern에 쓴다. 백엔드의 SlugPattern과 같다
-export const slugPattern = "[a-z0-9]+(-[a-z0-9]+)*";
-export const slugHint = "영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다";
+export const postMaxLength = { title: 200, summary: 300, tag: 50, tagCount: 20, heading: 50, detail: 200, categoryName: 50 };
 
 export const statusLabels: Record<PostStatus, string> = { draft: "초안", scheduled: "예약", published: "공개" };
 
@@ -80,13 +76,6 @@ export function toPostRequest(values: PostFormValues, savedPublishedAt: string, 
 }
 
 export type PostRequest = ReturnType<typeof toPostRequest>;
-
-// 제목의 영문과 숫자로 주소를 제안한다. 영문 낱말이 없으면 뜻 모를 주소가 되므로 제안하지 않는다
-export function suggestSlug(title: string): string {
-  const words = title.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  if (!words.some((word) => /[a-z]{2}/.test(word))) return "";
-  return words.join("-").slice(0, postMaxLength.slug).replace(/-$/, "");
-}
 
 // 공개 버튼의 글자. 누르면 생기는 일을 그대로 적는다
 export function getPublishLabel(status: PostStatus, isFuture: boolean): string {

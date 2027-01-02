@@ -1,0 +1,53 @@
+@use "tokens";
+
+.rows {
+  container-type: inline-size;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width) solid var(--color-border-muted);
+
+  // 위아래 여백과 선은 목록을 놓는 곳이 정한다
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  @include tokens.container-up(row) {
+    grid-template-columns: var(--layout-labeled-row) minmax(0, 1fr);
+  }
+}
+
+.label {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-fold);
+  white-space: pre-line;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+.content {
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+
+  > * {
+    margin: 0;
+  }
+}

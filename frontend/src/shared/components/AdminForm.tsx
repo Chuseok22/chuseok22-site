@@ -13,13 +13,15 @@ interface AdminFormProps {
   onReset: () => void;
   // 넓은 화면에서는 폼 옆에, 좁은 화면에서는 아래에 놓인다
   preview?: ReactNode;
+  // 미리보기에서 볼 것을 고르는 입력
+  previewControl?: ReactNode;
   // 저장 방법이 여럿인 폼이 저장 버튼 대신 넣는다. 이미지를 올리는 동안에는 잠가야 한다
   renderActions?: (isUploading: boolean) => ReactNode;
   children: ReactNode;
 }
 
 // 관리자 편집 폼의 틀. 저장 막대는 길게 스크롤해도 아래에 붙어 있고, 저장하지 않고 떠나면 먼저 묻는다
-export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, renderActions, children }: AdminFormProps) {
+export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, previewControl, renderActions, children }: AdminFormProps) {
   useUnsavedChanges(isDirty, onReset);
   // 올리는 도중에 저장하면 새 이미지가 빠진 채 저장된다
   const [uploadCount, setUploadCount] = useState(0);
@@ -33,7 +35,10 @@ export function AdminForm({ isDirty, isSaving, onSubmit, onReset, preview, rende
         </div>
         {preview ? (
           <Paper component="aside" withBorder className={styles.preview} aria-label="미리보기">
-            <p className={styles.previewLabel}>미리보기</p>
+            <div className={styles.previewHead}>
+              <p className={styles.previewLabel}>미리보기</p>
+              {previewControl}
+            </div>
             {/* 보기만 하는 화면이라 키보드와 보조 기술이 들어가지 않게 한다 */}
             <div className={styles.previewBody} inert>
               {preview}

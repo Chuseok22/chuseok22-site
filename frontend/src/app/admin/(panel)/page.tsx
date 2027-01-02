@@ -41,9 +41,9 @@ async function Overview() {
     <AdminOverview
       areas={[
         { ...adminAreas.profile, ...getProfileStatus(profile) },
-        { ...adminAreas.approach, ...getApproachStatus(approach) },
         { ...adminAreas.projects, ...getProjectStatus(projects) },
         { ...adminAreas.career, ...getCareerStatus(career) },
+        { ...adminAreas.approach, ...getApproachStatus(approach) },
         { ...adminAreas.background, ...getBackgroundStatus(background) },
         { ...adminAreas.awards, ...getAwardStatus(awards) },
         { ...adminAreas.posts, ...getPostStatus(drafts.items, allPosts.totalItems, publishedPosts.totalItems) },
