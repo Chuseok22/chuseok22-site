@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useActiveSectionId } from "@/shared/hooks/useActiveSectionId";
 import { useHashTarget } from "@/shared/hooks/useHashTarget";
 import { useScrollFrame } from "@/shared/hooks/useScrollFrame";
+import { siteLogo } from "@/shared/lib/site";
 import type { NavigationItem } from "./navigationItems";
 import { getReadingProgress } from "./readingProgress";
 import styles from "./SiteHeader.module.scss";
@@ -61,10 +62,8 @@ export function SiteHeader({ items = noItems, currentId, backLink }: SiteHeaderP
       </a>
       <header className={styles.mast} data-part="mast" onKeyDown={closeMenuOnEscape}>
         <div className={styles.inner}>
-          <Link className={styles.logo} href="/" data-part="logo" aria-label="chuseok22 홈">
-            <span data-part="signature">
-              chuseok22<span className={styles.dot}>.</span>
-            </span>
+          <Link className={styles.logo} href="/" data-part="logo" aria-label={`${siteLogo} 홈`}>
+            <span data-part="signature">{siteLogo}</span>
           </Link>
           {backLink ? (
             <Link className={styles.back} href={backLink.href}>

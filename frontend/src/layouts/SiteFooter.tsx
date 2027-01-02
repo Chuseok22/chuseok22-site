@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ExternalLink } from "@/shared/lib/externalLink";
 import { sectionIds } from "@/shared/lib/sectionIds";
+import { siteLogo } from "@/shared/lib/site";
 import styles from "./SiteFooter.module.scss";
 
 interface SiteFooterProps {
@@ -14,8 +15,8 @@ export function SiteFooter({ name, links, isUnderShore = false }: SiteFooterProp
   return (
     <footer className={isUnderShore ? `${styles.footer} ${styles.underShore}` : styles.footer} id={sectionIds.footer} data-part="footer">
       <div className={styles.inner} data-part="footerInner">
-        <Link className={styles.logo} href="/" aria-label="chuseok22 홈">
-          chuseok22.
+        <Link className={styles.logo} href="/" aria-label={`${siteLogo} 홈`}>
+          {siteLogo}
         </Link>
         <ul className={styles.links}>
           {links.map((link) => (

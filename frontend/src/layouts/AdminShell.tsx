@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useTransition } from "react";
 import { runAction } from "@/shared/lib/runAction";
 import { confirmDiscard } from "@/shared/lib/unsavedChanges";
+import { siteLogo } from "@/shared/lib/site";
 import { type AdminArea, adminHomePath } from "./adminAreas";
 import styles from "./AdminShell.module.scss";
 
@@ -57,7 +58,7 @@ export function AdminShell({ areas, onLogOut, children }: AdminShellProps) {
   );
   const brand = (
     <span className={styles.brand}>
-      chuseok22. <small>관리자</small>
+      {siteLogo} <small>관리자</small>
     </span>
   );
 
