@@ -1,7 +1,7 @@
 package com.chuseok22.www.career.infrastructure.entity;
 
 import com.chuseok22.www.career.core.type.CareerStat;
-import com.chuseok22.www.common.core.type.DetailRow;
+import com.chuseok22.www.career.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import com.chuseok22.www.common.infrastructure.persistence.SortableEntity;
 import jakarta.persistence.Column;

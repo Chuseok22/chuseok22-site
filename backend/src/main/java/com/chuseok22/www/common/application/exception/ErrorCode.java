@@ -36,7 +36,7 @@ public enum ErrorCode {
   PROJECT_SLUG_DUPLICATED(HttpStatus.BAD_REQUEST, "다른 프로젝트가 쓰고 있는 주소입니다"),
   POST_NOT_FOUND(HttpStatus.NOT_FOUND, "글을 찾을 수 없습니다"),
   POST_SLUG_DUPLICATED(HttpStatus.BAD_REQUEST, "다른 글이 쓰고 있는 주소입니다"),
-  POST_CONTENT_IMAGE_NOT_FOUND(HttpStatus.BAD_REQUEST, "본문이 가리키는 이미지를 찾을 수 없습니다. 본문의 media: 주소를 확인하거나 이미지를 다시 올려 주세요"),
+  CONTENT_IMAGE_NOT_FOUND(HttpStatus.BAD_REQUEST, "본문이 가리키는 이미지를 찾을 수 없습니다. 본문의 media: 주소를 확인하거나 이미지를 다시 올려 주세요"),
   POST_CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "글 분류를 찾을 수 없습니다"),
   POST_CATEGORY_NOT_SELECTABLE(HttpStatus.BAD_REQUEST, "선택한 분류가 없습니다. 분류를 다시 선택해 주세요"),
   POST_CATEGORY_DUPLICATED(HttpStatus.BAD_REQUEST, "이름이나 주소가 같은 분류가 이미 있습니다"),

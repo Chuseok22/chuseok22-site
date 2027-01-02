@@ -1,47 +1,37 @@
 "use client";
 
-import { Button, SegmentedControl, TextInput } from "@mantine/core";
+import { Button, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { type ReactNode, type SyntheticEvent, type UIEvent, useRef, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { AdminForm } from "@/shared/components/AdminForm";
+import { MarkdownWorkspace } from "@/shared/components/MarkdownWorkspace";
 import { runAction } from "@/shared/lib/runAction";
+import type { SizedImage } from "@/shared/lib/storedImage";
 import { savePost, type SavePostResult } from "../api/actions";
 import { useIsFuture } from "../hooks/useIsFuture";
 import { getPublishLabel, postAdminPath, type PostFormValues, postMaxLength, toPostRequest, toSeoulDateTime } from "../model/postForm";
-import type { PostCategory, PostImage, PostStatus } from "../model/types";
+import type { PostCategory, PostStatus } from "../model/types";
 import styles from "./PostForm.module.scss";
-import { PostPreview } from "./PostPreview";
 import { PostSettings } from "./PostSettings";
-
-// 편집기는 커서, 글을 쓰는 화면에서만 내려받는다
-const MarkdownEditor = dynamic(() => import("./MarkdownEditor").then((module) => module.MarkdownEditor), {
-  ssr: false,
-  loading: () => <p className={styles.loading}>편집기를 불러오고 있습니다.</p>,
-});
 
 interface PostFormProps {
   id?: string;
   status: PostStatus;
   initialValues: PostFormValues;
-  initialImages: readonly PostImage[];
+  images: readonly SizedImage[];
   initialPreview: ReactNode;
   categories: readonly PostCategory[];
 }
 
-export function PostForm({ id, status, initialValues, initialImages, initialPreview, categories }: PostFormProps) {
+export function PostForm({ id, status, initialValues, images, initialPreview, categories }: PostFormProps) {
   const router = useRouter();
   const { control, register, handleSubmit, reset, getValues, setValue, formState } = useForm<PostFormValues>({
     defaultValues: initialValues,
   });
   const { isDirty, isSubmitting, defaultValues } = formState;
-  const [images, setImages] = useState(initialImages);
-  // 좁은 화면에서 보이는 쪽. 넓은 화면에서는 둘 다 보인다
-  const [pane, setPane] = useState("write");
   const settingsRef = useRef<HTMLDetailsElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
   const isFuture = useIsFuture(useWatch({ control, name: "publishedAt" }));
 
   const save = (published: boolean) =>
@@ -59,9 +49,6 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
         router.replace(`${postAdminPath}/${saved.id}`);
         return;
       }
-      // 다른 글에서 가져온 media: 이미지는 저장해야 주소를 안다
-      const newImages = saved.contentImages.filter((image) => !images.some(({ storedFileId }) => storedFileId === image.storedFileId));
-      if (newImages.length > 0) setImages((current) => [...current, ...newImages]);
       const publishedAt = saved.publishedAt ? toSeoulDateTime(saved.publishedAt) : "";
       const isTimeUntouched = getValues("publishedAt") === values.publishedAt;
       // 기준값만 바꾼다. 저장하는 동안 더 고친 입력은 미저장으로 남는다
@@ -90,14 +77,6 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
   const openInvalidSettings = (event: SyntheticEvent) => {
     const settings = settingsRef.current;
     if (settings?.contains(event.target as Node)) settings.open = true;
-  };
-
-  // 긴 글에서 고치는 곳과 보이는 곳이 멀어지지 않게 비율로 맞춘다
-  const followScroll = ({ target }: UIEvent) => {
-    const preview = previewRef.current;
-    if (!preview || !(target instanceof HTMLElement)) return;
-    const ratio = target.scrollTop / Math.max(target.scrollHeight - target.clientHeight, 1);
-    preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight);
   };
 
   const renderActions = (isUploading: boolean) => {
@@ -142,42 +121,19 @@ export function PostForm({ id, status, initialValues, initialImages, initialPrev
           hasPublishedAt={Boolean(defaultValues?.publishedAt)}
           categories={categories}
         />
-        <div>
-          <SegmentedControl
-            fullWidth
-            className={styles.paneSwitch}
-            aria-label="보기"
-            value={pane}
-            onChange={setPane}
-            data={[
-              { value: "write", label: "쓰기" },
-              { value: "preview", label: "미리보기" },
-            ]}
-          />
-          <div className={styles.workspace} data-pane={pane}>
-            <section className={styles.write} aria-label="본문 쓰기" onScrollCapture={followScroll}>
-              <Controller
-                control={control}
-                name="content"
-                render={({ field }) => (
-                  <MarkdownEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    onUpload={(image) => setImages((current) => [...current, image])}
-                  />
-                )}
-              />
-            </section>
-            <PostPreview
-              ref={previewRef}
-              className={styles.preview}
-              control={control}
+        <Controller
+          control={control}
+          name="content"
+          render={({ field }) => (
+            <MarkdownWorkspace
+              value={field.value}
+              onChange={field.onChange}
               images={images}
-              initialContent={initialValues.content}
+              layout="article"
               initialPreview={initialPreview}
             />
-          </div>
-        </div>
+          )}
+        />
       </AdminForm>
     </div>
   );

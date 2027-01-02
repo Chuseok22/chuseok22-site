@@ -1,4 +1,3 @@
-import type { DetailRow } from "@/shared/lib/detailRow";
 import type { ContentStatus } from "@/shared/lib/contentStatus";
 import type { RichText } from "@/shared/lib/richText";
 import type { SizedImage } from "@/shared/lib/storedImage";
@@ -28,7 +27,7 @@ export interface ProjectFormValues {
   slides: SlideFormValues[];
   // 종류를 바꿔도 쓴 글이 남게 두 종류가 같은 칸을 쓴다
   panel: { kind: "none" | ProjectPanel["kind"]; title: string; rows: LabeledValue[] };
-  detailGroups: { title: string; rows: DetailRow[] }[];
+  content: string;
 }
 
 export const projectAdminPath = "/admin/projects";
@@ -50,7 +49,7 @@ export const emptyProject: ProjectFormValues = {
   techGroups: [],
   slides: [],
   panel: { kind: "none", title: "", rows: [emptyLabeledValue] },
-  detailGroups: [],
+  content: "",
 };
 
 // 백엔드 검증과 같은 길이와 개수다
@@ -73,7 +72,7 @@ export const projectMaxLength = {
 
 export function toProjectFormValues(project: Project): ProjectFormValues {
   const { slug, kicker, title, englishName, summary, role, achievement, workTitle, workItems } = project;
-  const { paragraphs, facts, links, techGroups, slides, panel, detailGroups } = project;
+  const { paragraphs, facts, links, techGroups, slides, panel, content } = project;
   return {
     slug,
     kicker,
@@ -97,12 +96,12 @@ export function toProjectFormValues(project: Project): ProjectFormValues {
     panel: panel
       ? { kind: panel.kind, title: panel.title, rows: [...(panel.kind === "scope" ? panel.rows : panel.figures)] }
       : emptyProject.panel,
-    detailGroups: detailGroups.map((group) => ({ title: group.title, rows: [...group.rows] })),
+    content,
   };
 }
 
 // 미리보기가 공개 화면과 같은 모양으로 그린다
-export function toProjectDraft({ workItems, paragraphs, slides, panel, ...fields }: ProjectFormValues): Omit<Project, "id"> {
+export function toProjectDraft({ workItems, paragraphs, slides, panel, ...fields }: ProjectFormValues): Omit<Project, "id" | "contentImages"> {
   return {
     ...fields,
     workItems: workItems.map(({ text }) => text),
@@ -132,11 +131,6 @@ function toPanel({ kind, title, rows }: ProjectFormValues["panel"]): ProjectPane
 // 저장을 막는 빈 입력의 이름. 접힌 줄에도 보여 준다
 export function findSlideProblems({ caption, alt }: SlideFormValues): string[] {
   return [...(caption.trim() ? [] : ["설명"]), ...(alt.trim() ? [] : ["대체 글"])];
-}
-
-export function findDetailGroupProblems({ title, rows }: ProjectFormValues["detailGroups"][number]): string[] {
-  const hasBlankRow = rows.some(({ label, summary, body }) => !label.trim() || !summary.trim() || !body.trim());
-  return [...(title.trim() ? [] : ["묶음 제목"]), ...(rows.length === 0 || hasBlankRow ? ["세부 항목"] : [])];
 }
 
 function toOneLine(title: string): string {

@@ -2,7 +2,7 @@ package com.chuseok22.www.career.application.dto.response;
 
 import com.chuseok22.www.career.core.type.CareerStat;
 import com.chuseok22.www.career.infrastructure.entity.CareerFeature;
-import com.chuseok22.www.common.core.type.DetailRow;
+import com.chuseok22.www.career.core.type.DetailRow;
 import com.chuseok22.www.common.core.type.RichText;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;

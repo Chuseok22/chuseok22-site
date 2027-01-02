@@ -10,9 +10,25 @@
   }
 }
 
-.kind {
+// 고르는 막대
+.segments {
   justify-self: start;
   max-width: 100%;
   // 부품 안의 겹침 순서가 위쪽 막대 위로 올라오지 않게 가둔다
   isolation: isolate;
+}
+
+.storyGuide,
+.storyNote {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.storyGuide {
+  margin-bottom: var(--space-3);
+}
+
+.storyNote {
+  padding-bottom: var(--space-6);
 }

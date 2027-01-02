@@ -18,8 +18,6 @@ export const loadingProject: Project = {
   techGroups: [{ label: "기술", items: ["불러오고 있습니다"] }],
   slides: [],
   panel: { kind: "scope", title: "담당 범위", rows: Array.from({ length: 4 }, () => ({ label: "이름", value: "내용" })) },
-  detailGroups: Array.from({ length: 2 }, () => ({
-    title: "상세",
-    rows: Array.from({ length: 3 }, () => ({ label: "항목", summary: "", body: "불러오고 있습니다" })),
-  })),
+  content: "",
+  contentImages: [],
 };

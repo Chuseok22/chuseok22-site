@@ -7,14 +7,15 @@ import com.chuseok22.www.storedfile.core.constant.StoredFileKind;
 import com.chuseok22.www.storedfile.core.constant.StoredFileVisibility;
 import com.chuseok22.www.storedfile.core.type.ImageFormat;
 import com.chuseok22.www.storedfile.core.type.ImageHeader;
+import com.chuseok22.www.storedfile.core.type.MediaReferences;
 import com.chuseok22.www.storedfile.infrastructure.entity.StoredFile;
 import com.chuseok22.www.storedfile.infrastructure.repository.StoredFileRepository;
 import com.chuseok22.www.storedfile.infrastructure.repository.UnusedStoredFileFinder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -73,10 +74,15 @@ public class StoredFileService {
         .orElseThrow(() -> new CustomException(ErrorCode.IMAGE_FILE_NOT_FOUND));
   }
 
-  /** 없거나 화면에 보일 수 없는 파일은 결과에서 빠진다. */
+  /** 마크다운 본문이 가리키는 이미지. 하나라도 없으면 본문을 저장하지 못하게 한다. */
   @Transactional(readOnly = true)
-  public List<StoredFile> findPublicImages(Collection<UUID> ids) {
-    return storedFileRepository.findAllById(ids).stream().filter(this::isPublicImage).toList();
+  public List<StoredFile> getContentImages(String content) {
+    Set<UUID> ids = MediaReferences.findFileIds(content);
+    List<StoredFile> images = storedFileRepository.findAllById(ids).stream().filter(this::isPublicImage).toList();
+    if (images.size() != ids.size()) {
+      throw new CustomException(ErrorCode.CONTENT_IMAGE_NOT_FOUND);
+    }
+    return images;
   }
 
   @Transactional(readOnly = true)

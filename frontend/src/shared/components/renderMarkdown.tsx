@@ -9,13 +9,13 @@ import rehypeSlug from "rehype-slug";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 import { createCssVariablesTheme } from "shiki";
-import { collectHeadings, frameCodeBlocks, lowerHeadings, mermaidLanguage, resolveMediaImages } from "../model/markdownTree";
-import type { PostHeading, PostImage } from "../model/types";
+import { collectHeadings, frameCodeBlocks, groupSections, lowerHeadings, type MarkdownHeading, mermaidLanguage, resolveMediaImages } from "../lib/markdownTree";
+import type { SizedImage } from "../lib/storedImage";
 import { CopyButton } from "./CopyButton";
 import { MermaidDiagram } from "./MermaidDiagram";
-import styles from "./renderPostBody.module.scss";
+import styles from "./renderMarkdown.module.scss";
 
-// 본문 폭(--layout-post-prose)과 같다
+// 본문 폭(--layout-prose)과 같다
 const bodyImageSizes = "(min-width: 48rem) 44rem, 90vw";
 
 // 색은 디자인 토큰이 정한다. shiki는 글자마다 변수 이름만 적는다
@@ -80,13 +80,17 @@ const components: Components = {
   input: TaskCheckbox,
 };
 
-// 마크다운을 화면으로 바꾸는 단 하나의 길이다. 공개 글과 관리자 미리보기가 함께 쓴다.
+// article은 한 단으로 이어지는 글, sections는 큰 제목마다 왼쪽에 제목, 오른쪽에 내용을 두는 글이다
+export type MarkdownLayout = "article" | "sections";
+
+// 마크다운을 화면으로 바꾸는 단 하나의 길이다. 공개 화면과 관리자 미리보기가 함께 쓴다.
 // 원시 HTML은 react-markdown이 글자로만 그리고, 위험한 주소는 기본 urlTransform이 비운다
-export async function renderPostBody(
+export async function renderMarkdown(
   content: string,
-  images: readonly PostImage[],
-): Promise<{ body: ReactElement; headings: readonly PostHeading[] }> {
-  const headings: PostHeading[] = [];
+  images: readonly SizedImage[],
+  layout: MarkdownLayout,
+): Promise<{ body: ReactElement; headings: readonly MarkdownHeading[] }> {
+  const headings: MarkdownHeading[] = [];
   const markdown = await MarkdownAsync({
     children: content,
     components,
@@ -98,9 +102,10 @@ export async function renderPostBody(
       [collectHeadings, { headings }],
       [resolveMediaImages, { images }],
       frameCodeBlocks,
+      ...(layout === "sections" ? [groupSections] : []),
       // 언어 문법은 글에 나온 것만 불러온다
       [rehypeShiki, { theme: codeTheme, langs: [], lazy: true, fallbackLanguage: "text" }],
     ],
   });
-  return { body: <div className={styles.body}>{markdown}</div>, headings };
+  return { body: <div className={layout === "sections" ? `${styles.body} ${styles.sections}` : styles.body}>{markdown}</div>, headings };
 }

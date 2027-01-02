@@ -6,11 +6,9 @@ import com.chuseok22.www.common.application.exception.ErrorCode;
 import com.chuseok22.www.post.application.dto.request.PostSaveRequest;
 import com.chuseok22.www.post.application.dto.request.PostSearchRequest;
 import com.chuseok22.www.post.application.dto.response.PostCategorySummary;
-import com.chuseok22.www.post.application.dto.response.PostImageResponse;
 import com.chuseok22.www.post.application.dto.response.PostResponse;
 import com.chuseok22.www.post.application.dto.response.PostSummaryResponse;
 import com.chuseok22.www.post.core.constant.PostStatus;
-import com.chuseok22.www.post.core.type.MediaReferences;
 import com.chuseok22.www.post.infrastructure.entity.Post;
 import com.chuseok22.www.post.infrastructure.entity.PostCategory;
 import com.chuseok22.www.post.infrastructure.entity.PostTag;
@@ -124,7 +122,7 @@ public class PostService {
         .orElseThrow(() -> new CustomException(ErrorCode.POST_CATEGORY_NOT_SELECTABLE));
     StoredFile coverImage =
         request.coverImageId() == null ? null : storedFileService.getPublicImage(request.coverImageId());
-    List<StoredFile> contentImages = findContentImages(request.content());
+    List<StoredFile> contentImages = storedFileService.getContentImages(request.content());
     Collection<PostTag> tags = findOrCreateTags(request.tags());
     Instant now = clock.instant();
 
@@ -135,15 +133,6 @@ public class PostService {
     Post saved = postRepository.saveAndFlush(post);
     postTagRepository.deleteUnused();
     return toResponse(saved, now);
-  }
-
-  private List<StoredFile> findContentImages(String content) {
-    Set<UUID> ids = MediaReferences.findFileIds(content);
-    List<StoredFile> images = storedFileService.findPublicImages(ids);
-    if (images.size() != ids.size()) {
-      throw new CustomException(ErrorCode.POST_CONTENT_IMAGE_NOT_FOUND);
-    }
-    return images;
   }
 
   // 이미 있는 태그는 처음 쓴 표기를 유지한다
@@ -169,7 +158,7 @@ public class PostService {
         post.statusAt(now),
         post.getPublishedAt(),
         post.getUpdatedAt(),
-        toImageResponse(post.getCoverImage()),
+        storedFileUrlResolver.toImageResponse(post.getCoverImage()),
         post.getThumbnail());
   }
 
@@ -185,17 +174,12 @@ public class PostService {
         post.statusAt(now),
         post.getPublishedAt(),
         post.getUpdatedAt(),
-        toImageResponse(post.getCoverImage()),
+        storedFileUrlResolver.toImageResponse(post.getCoverImage()),
         post.getThumbnail(),
-        post.getContentImages().stream().map(this::toImageResponse).toList());
+        post.getContentImages().stream().map(storedFileUrlResolver::toImageResponse).toList());
   }
 
   private List<String> toTagNames(Post post) {
     return post.getTags().stream().map(PostTag::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList();
-  }
-
-  private PostImageResponse toImageResponse(StoredFile file) {
-    return file == null ? null : new PostImageResponse(
-        file.getId(), storedFileUrlResolver.publicUrl(file).orElse(null), file.getWidth(), file.getHeight());
   }
 }

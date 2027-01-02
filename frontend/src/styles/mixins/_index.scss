@@ -52,6 +52,30 @@
   }
 }
 
+// 상세 화면의 한 구역. 넓은 칸에서는 제목이 왼쪽, 내용이 오른쪽이다
+@mixin detail-section {
+  display: grid;
+  gap: var(--space-5) var(--layout-split-gap);
+  padding: var(--space-10) 0;
+  border-top: var(--border-width) solid var(--color-line);
+
+  @include tokens.container-up(split) {
+    grid-template-columns: var(--layout-split-title) minmax(0, 1fr);
+  }
+}
+
+@mixin detail-section-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-record);
+  letter-spacing: var(--letter-spacing-record);
+
+  @include tokens.container-up(split) {
+    font-size: var(--font-size-2xl);
+  }
+}
+
 // 글이 도착할 때 아래 섹션이 밀리지 않게 자리를 잡아 두고, 그 자리에 글 줄 모양의 막대를 그린다
 @mixin loading-lines($color: var(--color-border-muted)) {
   position: relative;

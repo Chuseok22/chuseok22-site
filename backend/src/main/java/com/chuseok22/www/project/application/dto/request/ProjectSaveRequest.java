@@ -2,7 +2,6 @@ package com.chuseok22.www.project.application.dto.request;
 
 import com.chuseok22.www.common.core.constant.SlugPattern;
 import com.chuseok22.www.common.core.type.RichText;
-import com.chuseok22.www.project.core.type.DetailGroup;
 import com.chuseok22.www.project.core.type.LabeledValue;
 import com.chuseok22.www.project.core.type.ProjectLink;
 import com.chuseok22.www.project.core.type.ProjectPanel;
@@ -73,7 +72,8 @@ public record ProjectSaveRequest(
     @Valid
     ProjectPanel panel,
 
-    @NotNull(message = "상세 내용 목록이 필요합니다")
-    List<@NotNull(message = "상세 묶음을 입력해 주세요") @Valid DetailGroup> detailGroups
+    // 비우면 상세 화면에 이야기가 없다
+    @NotNull(message = "상세 글이 필요합니다")
+    String content
 ) {
 }

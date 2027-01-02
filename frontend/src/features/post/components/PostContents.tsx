@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useActiveSectionId } from "@/shared/hooks/useActiveSectionId";
-import type { PostHeading } from "../model/types";
+import type { MarkdownHeading } from "@/shared/lib/markdownTree";
 import styles from "./PostContents.module.scss";
 
-function HeadingLinks({ headings, activeId }: { headings: readonly PostHeading[]; activeId?: string | null }) {
+function HeadingLinks({ headings, activeId }: { headings: readonly MarkdownHeading[]; activeId?: string | null }) {
   return (
     <ul className={styles.headings}>
       {headings.map(({ id, text, level }) => (
@@ -20,7 +20,7 @@ function HeadingLinks({ headings, activeId }: { headings: readonly PostHeading[]
 }
 
 // 좁은 화면에서는 본문 앞에 접어 둔다
-export function FoldedContents({ headings }: { headings: readonly PostHeading[] }) {
+export function FoldedContents({ headings }: { headings: readonly MarkdownHeading[] }) {
   return (
     <details className={styles.folded}>
       <summary className={styles.summary}>목차</summary>
@@ -32,7 +32,7 @@ export function FoldedContents({ headings }: { headings: readonly PostHeading[] 
 }
 
 // 넓은 화면에서는 본문 옆에서 지금 읽는 제목의 눈금이 길어진다
-export function PostContents({ headings }: { headings: readonly PostHeading[] }) {
+export function PostContents({ headings }: { headings: readonly MarkdownHeading[] }) {
   const navRef = useRef<HTMLElement>(null);
   const activeId = useActiveSectionId(headings.map(({ id }) => id));
 

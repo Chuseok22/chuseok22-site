@@ -1,4 +1,4 @@
-import { LabeledRow, LabeledRows } from "@/shared/components/LabeledRows";
+import type { ReactNode } from "react";
 import { Rich } from "@/shared/components/Rich";
 import { toProjectImages } from "../model/projectView";
 import type { Project } from "../model/types";
@@ -7,8 +7,14 @@ import { ProjectGallery } from "./ProjectGallery";
 import { ProjectPanelView } from "./ProjectPanelView";
 import { TechStack } from "./TechStack";
 
-export function ProjectDetail({ project }: { project: Project }) {
-  const { kicker, title, englishName, facts, links, paragraphs, achievement, panel, detailGroups, techGroups } = project;
+interface ProjectDetailProps {
+  project: Project;
+  // 마크다운으로 쓴 상세 글을 그린 것. 글이 없으면 null이다
+  story: ReactNode;
+}
+
+export function ProjectDetail({ project, story }: ProjectDetailProps) {
+  const { kicker, title, englishName, facts, links, paragraphs, achievement, panel, techGroups } = project;
   const images = toProjectImages(project.slides);
   const shownPanel = images.length === 0 ? panel : undefined;
   const hasMedia = images.length > 0 || shownPanel !== undefined;
@@ -58,18 +64,7 @@ export function ProjectDetail({ project }: { project: Project }) {
         {shownPanel ? <ProjectPanelView panel={shownPanel} /> : null}
       </div>
       {hasAchievement ? <p className={styles.achievement}>{achievement}</p> : null}
-      {detailGroups.map((group, index) => (
-        <section className={styles.section} key={index}>
-          <h2 className={styles.sectionTitle}>{group.title}</h2>
-          <LabeledRows>
-            {group.rows.map((row, rowIndex) => (
-              <LabeledRow key={rowIndex} label={row.label} note={row.summary}>
-                <p>{row.body}</p>
-              </LabeledRow>
-            ))}
-          </LabeledRows>
-        </section>
-      ))}
+      {story}
       {techGroups.length > 0 ? (
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>사용 기술</h2>
